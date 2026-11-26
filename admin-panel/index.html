@@ -208,7 +208,7 @@
       <button data-tab="topups">Top-ups</button>
       <button data-tab="payments">Payments</button>
       <button data-tab="keys">Key pool</button>
-      <button data-tab="decart">DeCart keys</button>
+      <button data-tab="decart">Trial keys</button>
       <button data-tab="engines">Engines</button>
       <button data-tab="voices">Voices</button>
       <button data-tab="split">Trial vs Paid</button>
@@ -347,8 +347,7 @@
 
           <div style="border-top:1px solid #1d2733;margin-top:12px;padding-top:12px">
             <div class="row" style="align-items:center">
-              <div style="flex:0 0 220px"><label style="margin-top:0">Video service</label><select id="detEngine"><option value="">Automatic (the normal rule)</option><option value="fal">Paid service</option><option value="decart">Free-trial pool</option></select></div>
-              <div style="flex:0 0 auto"><button id="detSaveEngine">Save video service</button></div>
+              <div style="flex:0 0 190px"><label style="margin-top:0">Picture line</label><div class="muted" style="margin:2px 0 0">decided by the wallet, not a box</div></div>
               <div class="muted" id="detEngineNow" style="flex:1 1 240px"></div>
             </div>
             <div class="row" style="align-items:center;margin-top:10px">
@@ -400,7 +399,7 @@
         <div class="row" style="justify-content:space-between;align-items:center">
           <h2 style="font-size:14px;margin:0">All accounts</h2>
           <div style="flex:1 1 260px"><input id="acctSearch" placeholder="Search by email…" /></div>
-          <div style="flex:0 0 150px"><label style="margin-top:0">Served by</label><select id="acctEngine"><option value="">all accounts</option><option value="trial">the trial pool</option><option value="paid">the paid service</option><option value="pinned">pinned by you</option></select></div>
+          <div style="flex:0 0 150px"><label style="margin-top:0">Served by</label><select id="acctEngine"><option value="">all accounts</option><option value="trial">the free minute</option><option value="paid">the paid service</option></select></div>
           <button id="acctSearchBtn">Search</button>
           <button id="acctRefresh">Refresh</button>
         </div>
@@ -583,7 +582,7 @@
 
       <div class="card">
         <h2 style="font-size:14px;margin:0 0 4px">Add a key pair</h2>
-        <p class="muted" style="margin:0 0 14px">Paste each provider's key and press <b>Verify</b> — that asks the provider itself, right now, without billing a single second of inference. When every box you filled turns green, save. One row can carry all three, and the table below shows the tail of each so nothing is hidden. <b>DeCart trial keys have their own tab</b>; a row stored here can still carry one too.</p>
+        <p class="muted" style="margin:0 0 14px">Paste each provider's key and press <b>Verify</b> — that asks the provider itself, right now, without billing a single second of inference. When every box you filled turns green, save. One row can carry all three, and the table below shows the tail of each so nothing is hidden. <b>The keys the free minute runs on have their own tab</b>; a row stored here can carry one of those too, and the mark is made on that tab.</p>
         <input type="hidden" id="kId" />
         <div class="grid2">
           <div class="prov">
@@ -659,7 +658,7 @@
         <p class="muted" style="margin:6px 0 12px">Only the last four characters ever reach this page. <b>Verify</b> re-checks the stored copy against the provider; <span class="pill ok">live</span> means no failure was recorded against it in the last 24 hours.</p>
         <div style="overflow:auto">
           <table id="keysTable">
-            <thead><tr><th>Label</th><th>Video · fal.ai</th><th id="thReactorKey" title="The third picture line. It opens when Lucy turns a press away, or first if the Gateway tab says Lucy is off. Several rows can each hold one of these keys — the pool tries them in priority order, exactly like the fal.ai column beside it.">New line · Reactor</th><th id="thTrialKey">Trial · DeCart</th><th id="thTrialLeft">Trial left</th><th>Voice · ElevenLabs</th><th>Enabled</th><th id="thForUnl" title="Ticked: this key is one of the keys Unlimited accounts are allowed to dial, on whichever picture line it carries. Unticked: ordinary minute-buyers use it, and an Unlimited account dials it only when you attach it to that account on its own page. Picture keys only — voice keys are never fenced.">For unlimited</th><th>Priority</th><th>Today / cap</th><th>Failures 24h</th><th>Last error</th><th></th></tr></thead>
+            <thead><tr><th>Label</th><th>Video · fal.ai</th><th id="thReactorKey" title="The third picture line. It opens when Lucy turns a press away, or first if the Gateway tab says Lucy is off. Several rows can each hold one of these keys — the pool tries them in priority order, exactly like the fal.ai column beside it. A row that also serves the free minute says so under its tail; the shelf itself is the Trial keys tab.">New line · Reactor</th><th>Voice · ElevenLabs</th><th>Enabled</th><th id="thForUnl" title="Ticked: this key is one of the keys Unlimited accounts are allowed to dial, on whichever picture line it carries. Unticked: ordinary minute-buyers use it, and an Unlimited account dials it only when you attach it to that account on its own page. Picture keys only — voice keys are never fenced.">For unlimited</th><th>Priority</th><th>Today / cap</th><th>Failures 24h</th><th>Last error</th><th></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -673,7 +672,7 @@
         <p class="muted" style="margin:6px 0 12px">Assign one key per provider to one account (e.g. a customer who bought their own ElevenLabs voice). Assigned keys are tried first for that account; everything else still fails over to the pool.</p>
         <div class="row">
           <div><label>User email</label><input id="asEmail" type="email" placeholder="customer@domain.com" /></div>
-          <div><label>Provider</label><select id="asProvider"><option value="fal">fal (paid video)</option><option value="reactor">reactor (new picture line)</option><option value="decart">decart (trial video)</option><option value="elevenlabs">elevenlabs (voice)</option></select></div>
+          <div><label>Provider</label><select id="asProvider"><option value="fal">fal (paid video)</option><option value="reactor">reactor (new picture line)</option><option value="elevenlabs">elevenlabs (voice)</option></select></div>
           <div><label>Key</label><select id="asKey"></select></div>
           <div style="flex:0 0 auto"><button id="addAssignment">Assign</button></div>
         </div>
@@ -723,13 +722,14 @@
       </div>
     </section>
 
-    <!-- ══ TAB: DECART KEYS ══════════════════════════════════════════════════ -->
+    <!-- ══ TAB: TRIAL KEYS ═══════════════════════════════════════════════════ -->
     <section id="tab-decart" class="hidden">
       <div class="card">
-        <h2 style="font-size:14px;margin:0 0 6px">DeCart keys — the free-trial supply</h2>
-        <p class="muted" style="margin:0 0 10px">Add as many as you like. Every brand new account's free 1 minute of video is served from this list, and <b>only</b> from this list, so trial traffic never puts a cent of charge on your fal.ai account.</p>
-        <p class="muted" style="margin:0 0 10px">The gateway works down this table in <b>priority</b> order: a key that is disabled, that has already spent its trial-minute budget, or that hit its daily cap is skipped and the next one is tried inside the same call. Only when <b>no</b> key here can serve does a trial account get "lines are busy" — the trial is refused, never billed to fal.</p>
-        <p class="muted" style="margin:0"><b>Rough sizing:</b> 1 DeCart key ≈ 1,000 credits ≈ 8 minutes of video ≈ 8 free trials. Type that 8 into the budget when you link a fresh key and the panel will tell you when it runs dry.</p>
+        <h2 style="font-size:14px;margin:0 0 6px">Trial keys — what the free minute is served from</h2>
+        <p class="muted" style="margin:0 0 10px">Add as many as you like. Every brand new account's free minute of video is served from this list and <b>only</b> from this list: a key marked here can never answer a paying call, and a key not marked here can never be spent on a free minute. That single mark is the whole wall between the free minute and your paid balance.</p>
+        <p class="muted" style="margin:0 0 10px">These are the picture line's own keys — the same kind the <b>Key pool</b> tab holds for paying calls — and a free minute dials <b>one</b> model on them: the one that builds the picture from a photo of the caller. A press that arrives without a usable photo is refused in one sentence and the held minute goes straight back, so nobody stands watching a countdown for a call the line will not make.</p>
+        <p class="muted" style="margin:0 0 10px">The gateway works down this table in <b>priority</b> order: a key that is disabled, that has reached its cap for today, or that the line itself turned away is skipped and the next one is tried inside the same call. Only when <b>no</b> key here can serve does a new account hear that the lines are busy — and a paid key is never billed for that refusal.</p>
+        <p class="muted" style="margin:0"><b>What one key is worth:</b> its <b>cap for today</b> is the figure the gateway respects, because every delivered window is booked against the key that served it and the count rolls over on the UTC day. Blank means the key is never skipped for running low — fine on a key with room, risky on an empty one.</p>
       </div>
 
       <div class="card">
@@ -737,22 +737,22 @@
           <h2 style="font-size:14px;margin:0">Trial capacity right now</h2>
           <button id="engineRefresh">Refresh</button>
         </div>
-        <p class="muted" style="margin:6px 0 12px">The gateway's own count, not arithmetic done on this page. A minute a customer stopped streaming early goes back into the key it came from, so this figure tracks what DeCart actually owes you.</p>
+        <p class="muted" style="margin:6px 0 12px">The gateway's own count, not arithmetic done on this page. A minute a customer stopped streaming early goes back into the key it came from, so this figure tracks what the line actually still owes you.</p>
         <div class="grid4" id="supplyCards"></div>
         <div id="supplyMsg"></div>
       </div>
 
       <div class="card">
-        <h2 style="font-size:14px;margin:0 0 4px">Add a DeCart key</h2>
-        <p class="muted" style="margin:0 0 14px">Get it from <b>decart.ai → dashboard → API keys</b>. Press <b>Verify</b> first: that asks DeCart for a short call token — a handshake, not a generation, so it costs no credits. Save it only when the box turns green.</p>
+        <h2 style="font-size:14px;margin:0 0 4px">Add a trial key</h2>
+        <p class="muted" style="margin:0 0 14px">Paste the picture line's key for the free minute, from that service's own dashboard. Press <b>Verify</b> first: that asks the service for a short call pass — a handshake, not a generation, so it bills nothing. Save it only when the box turns green.</p>
         <input type="hidden" id="tkId" />
         <div class="prov" style="max-width:640px">
           <div class="phead">
             <span class="pdot" id="tkDot"></span>
-            <b>Trial video</b><span class="pmeta">DeCart · Lucy 2.5</span>
+            <b>Free-minute picture key</b><span class="pmeta" id="tkModelMeta">picture line · the photo model</span>
             <span class="chip" id="tkChip">not tested</span>
           </div>
-          <label>DeCart API key</label>
+          <label>Picture-line API key</label>
           <div class="secret">
             <input id="tkKey" type="password" autocomplete="off" spellcheck="false" placeholder="blank = keep the stored key" />
             <button type="button" data-show="tkKey">show</button>
@@ -762,30 +762,30 @@
         </div>
         <div class="row" style="margin-top:14px">
           <div><label>Label</label><input id="tkLabel" placeholder="e.g. Trial key 3" /></div>
-          <div><label>Trial minute budget</label><input id="tkBudget" type="number" min="0" step="1" placeholder="blank = uncapped" /></div>
+          <div><label>Cap for today (minutes)</label><input id="tkBudget" type="number" min="0" step="1" placeholder="blank = uncapped" /></div>
           <div><label>Priority (lower tried first)</label><input id="tkPriority" type="number" min="0" step="1" value="100" /></div>
           <div style="flex:0 0 auto;display:flex;align-items:center">
             <label class="feat" style="margin:0"><input type="checkbox" id="tkEnabled" checked /> enabled</label>
           </div>
         </div>
-        <p class="muted" style="margin:8px 0 0">The <b>trial minute budget</b> is how many free minutes this key may still serve before the gateway moves on to the next one. Blank means never skip it for running low — fine for a key with a big credit balance, risky for an empty one.</p>
+        <p class="muted" style="margin:8px 0 0">The <b>cap for today</b> is how many free minutes this key may still serve before the gateway moves on to the next one. It resets with the day, and the count it is measured against is the same one the <b>Today / cap</b> column on the Key pool tab prints.</p>
         <div class="btns" style="margin-top:12px">
-          <button id="tkSave" class="primary">Save DeCart key</button>
+          <button id="tkSave" class="primary">Save trial key</button>
           <button id="tkClear">Clear form</button>
         </div>
         <div id="tkMsg"></div>
       </div>
 
       <div class="card">
-        <h2 style="font-size:14px;margin:0 0 6px">DeCart keys in the pool</h2>
+        <h2 style="font-size:14px;margin:0 0 6px">Trial keys in the pool</h2>
         <p class="muted" style="margin:0 0 12px">Only the last four characters ever reach this page. <span class="pill ok">live</span> means no failure was recorded against that key in the last 24 hours.</p>
         <div style="overflow:auto">
           <table id="decartTable">
-            <thead><tr><th>Label</th><th>DeCart key</th><th>Budget</th><th>Used</th><th>Minutes left</th><th>Priority</th><th>Enabled</th><th>Failures 24h</th><th>Last error</th><th></th></tr></thead>
+            <thead><tr><th>Label</th><th>Picture-line key</th><th>Cap for today</th><th>Used today</th><th>Left today</th><th>Priority</th><th>Enabled</th><th>Failures 24h</th><th>Last error</th><th></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
-        <p class="muted" style="margin-top:10px">A trial that ends early hands its unused minutes back to the exact key they came from, so <b>Minutes left</b> only ever goes down when someone really streamed them.</p>
+        <p class="muted" style="margin-top:10px">A free minute that ends early hands its unused seconds back to the exact key they came from, so <b>Used today</b> only ever goes up when someone really streamed them. A row that also holds a paid key keeps those keys where they are: taking a row off the trial shelf does not delete it, and deleting it deletes everything on the row.</p>
       </div>
     </section>
 
@@ -796,23 +796,23 @@
         <p class="muted" style="margin:0 0 12px">Two suppliers, one product. The customer sees the same Start button either way and never learns which one served them.</p>
         <div class="grid2">
           <div class="prov">
-            <div class="phead"><b>Trial pool</b><span class="pmeta">DeCart · Lucy 2.5</span></div>
-            <p class="phint" style="margin-top:0">Serves <b>every brand new account</b> and nothing else: the free 1 minute of video, <b>video only</b>, once per account, for as long as that account has never been credited or bought a minute. A trial minute is metered at the burn rate on the <b>Burn rates</b> tab, exactly as a paid call is, so at 1.25x the minute you grant is forty-eight seconds of video.</p>
+            <div class="phead"><b>Trial keys</b><span class="pmeta">picture line · the photo model</span></div>
+            <p class="phint" style="margin-top:0">Serves <b>every brand new account</b> and nothing else: the free 1 minute of video, <b>video only</b>, once per account, for as long as that account has never been credited or bought a minute. It dials the one model on this line that builds the picture from a photo of the caller, and it is spent only from the keys on the <b>Trial keys</b> tab — never from a key your paying customers run on. A free minute is metered at the burn rate on the <b>Burn rates</b> tab, exactly as a paid call is, so at 1.25x the minute you grant is forty-eight seconds of video.</p>
           </div>
           <div class="prov">
             <div class="phead"><b>Paid service</b><span class="pmeta">fal.ai · Lucy 2.5 and 2.6 realtime</span></div>
-            <p class="phint" style="margin-top:0">Serves <b>anyone who has ever had minutes credited or bought</b>, plus every voice call. That switch is permanent in both directions of bookkeeping: an account that paid once is never moved back to the trial pool, even if its balance later reaches zero.</p>
-            <p class="phint">Both picture models cost the same per second, so choosing one for an account moves nothing about what he is charged or what your meter books. Which of the two an account dials is set on his own account, under <b>Picture model</b> (that box is beside the <b>Video service</b> one, which decides paid-versus-trial, not which model); which one a call actually ran is written on the call and printed in the Calls list.</p>
+            <p class="phint" style="margin-top:0">Serves <b>anyone who has ever had minutes credited or bought</b>, plus every voice call. That switch is permanent in both directions of bookkeeping: an account that paid once is never moved back onto a free minute, even if its balance later reaches zero.</p>
+            <p class="phint">Which picture model a paying account dials is set on his own page, under <b>Picture model</b>; which one a call actually ran is written on the call and printed in the Calls list. A free minute is not offered that choice — it runs its own single model.</p>
           </div>
         </div>
-        <p class="muted" style="margin:12px 0 0">When the trial pool has no key left, a trial account is told the lines are busy and <b>nothing is billed to fal.ai</b>. That refusal is the protection on your fal balance — turning on the fallback below removes it.</p>
+        <p class="muted" style="margin:12px 0 0">When no key on the trial shelf can serve, a new account is told the lines are busy in one sentence and <b>nothing is billed to fal.ai</b>. That refusal is the protection on your paid balance, and there is no switch that trades it away.</p>
       </div>
 
       <div class="card">
         <div class="row" style="justify-content:space-between;align-items:center">
-          <h2 style="font-size:14px;margin:0">Where the trial supply comes from</h2>
+          <h2 style="font-size:14px;margin:0">Where the free minute's supply comes from</h2>
         </div>
-        <p class="muted" style="margin:6px 0 0">DeCart keys, their budgets and the live capacity count all live on the <b>DeCart keys</b> tab. Nothing here needs to know how many keys you have.</p>
+        <p class="muted" style="margin:6px 0 0">The keys, their caps for today and the live capacity count all live on the <b>Trial keys</b> tab, and the capacity figure there is the gateway's own count rather than arithmetic done on this page. Nothing here needs to know how many keys you have.</p>
       </div>
 
       <div class="card">
@@ -830,15 +830,9 @@
             <div class="muted" style="margin-top:6px">0 or blank = no limit. The third caller is told "lines are busy" instead of burning a lease and failing.</div>
           </div>
         </div>
-        <div class="grid2" style="margin-top:12px">
-          <div style="border:1px solid #1d2733;border-radius:10px;padding:10px">
-            <label class="feat" style="margin:0"><input type="checkbox" id="engTrialEnabled" /> Free trial is live</label>
-            <div class="muted" style="margin-top:6px">Off = nobody is ever granted a trial minute, every account behaves exactly as it did before, and no DeCart key is used. Switch it on when the pool is linked and verified.</div>
-          </div>
-          <div style="border:1px solid #6b2233;border-radius:10px;padding:10px">
-            <label class="feat" style="margin:0"><input type="checkbox" id="engFalFallback" /> Fall back to the paid service when the trial pool is empty</label>
-            <div class="muted" style="margin-top:6px"><b>Costs you money.</b> Every free trial then bills fal.ai at the paid rate. Leave this off unless you have decided to pay for that.</div>
-          </div>
+        <div style="margin-top:12px;border:1px solid #1d2733;border-radius:10px;padding:10px;max-width:560px">
+          <label class="feat" style="margin:0"><input type="checkbox" id="engTrialEnabled" /> Free trial is live</label>
+          <div class="muted" style="margin-top:6px">Off = nobody is ever granted a free minute, every account behaves exactly as it did before, and no trial key is dialled. Switch it on when the shelf holds a verified key.</div>
         </div>
         <div class="btns" style="margin-top:14px"><button id="engSave" class="primary">Save trial settings</button></div>
         <div id="engMsg"></div>
@@ -964,10 +958,10 @@
     <!-- ══ TAB: TRIAL VS PAID ═══════════════════════════════════════════════ -->
     <section id="tab-split" class="hidden">
       <div class="card">
-        <h2 style="font-size:14px;margin:0 0 6px">Every account, split by the video service that serves it</h2>
-        <p class="muted" style="margin:0 0 10px">Left is the <b>trial pool</b> (DeCart): accounts that have only ever had their free minute. Right is the <b>paid service</b> (fal.ai): anyone who has been credited or bought a real amount of minutes, plus anything you pin there.</p>
+        <h2 style="font-size:14px;margin:0 0 6px">Every account, split by the picture line that serves it</h2>
+        <p class="muted" style="margin:0 0 10px">Left is the <b>free minute</b>: accounts that have only ever had their granted minute. Right is the <b>paid service</b>: anyone who has been credited or bought a real amount of minutes.</p>
         <p class="muted" style="margin:0">Crossing to the paid side is <b>permanent</b> — crediting one real minute moves an account across for good, even if its balance later falls to zero, so an account never drifts back onto the trial keys. This list is the same decision the gateway makes when a call starts; it is computed here, not stored, so it cannot go stale.</p>
-        <p class="muted" style="margin:8px 0 0"><b>Served by</b> is a switch you can throw. <b>Automatic</b> lets the normal rule decide; <b>Paid service</b> or <b>Trial pool</b> pins that one account. A pin holds until you put the account back on Automatic — with one exception: pinning an already-credited account to the trial pool has no effect, because real minutes always mean the paid service.</p>
+        <p class="muted" style="margin:8px 0 0"><b>There is nothing to set on this tab.</b> A granted minute runs on the picture line and can only be served by a key marked on the <b>Trial keys</b> tab; a paid account runs on a paid line. An account that still carries a pin from before the change shows that pin in its own row, and the gate reads it as no pin at all.</p>
       </div>
 
       <div class="card">
@@ -983,8 +977,8 @@
       </div>
 
       <div class="card">
-        <h2 style="font-size:14px;margin:0 0 4px"><span class="pill past_due">Trial pool</span> <span id="esTrialCount">0</span> accounts · served by DeCart</h2>
-        <p class="muted" style="margin:0 0 12px">These cost you nothing on fal.ai. Their free minute is already in his pool; when it is gone they stay here until somebody credits them.</p>
+        <h2 style="font-size:14px;margin:0 0 4px"><span class="pill past_due">Free minute</span> <span id="esTrialCount">0</span> accounts · served by the trial keys</h2>
+        <p class="muted" style="margin:0 0 12px">These cost you nothing on the paid balance. Their free minute is already in his pool; when it is gone they stay here until somebody credits them.</p>
         <div style="overflow:auto">
           <table id="esTrialTable">
             <thead><tr><th>Account</th><th>Joined</th><th>Plan</th><th>Status</th><th>Minutes left in the pool</th><th>Minutes spent</th><th>Served by</th><th>Why it is here</th><th></th></tr></thead>
@@ -1859,8 +1853,12 @@
   // use these words: a user sees one Start button and no service name.
   // The third is the new paid picture line. It is paid like the first, so its pill is a colour of its
   // own rather than green (which would read as the same service) or amber (which reads as a fault).
-  const ENGINE_LABEL = { fal: "Paid service", decart: "Trial pool", reactor: "New picture line (Reactor)" };
-  const ENGINE_PILL = { fal: "yes", decart: "past_due", reactor: "line3" };
+  // `trial` is this page's own word, not a stored one: a free minute is served by the picture line on a
+  // key marked for it, so its CALL ROW says 'reactor' and only the account split knows whose minute it
+  // is. `decart` is kept for the rows written before the free minute moved: no call is served by that
+  // name any more, and a table that dropped it would show those calls with no line at all.
+  const ENGINE_LABEL = { fal: "Paid service", reactor: "New picture line (Reactor)", trial: "Free minute · trial keys", decart: "Retired trial line" };
+  const ENGINE_PILL = { fal: "yes", reactor: "line3", trial: "past_due", decart: "n" };
   // The two paid picture services, named by the tokens the call row is written with. Only this
   // page ever prints them; a customer sees one Start button.
   // The four model ids a call row can carry, as the panel names them. The third company's line has
@@ -1870,14 +1868,17 @@
   const VIDEO_MODEL_NAME = { "lucy-2-5": "Lucy 2.5", "lucy-2-6": "Lucy 2.6", "xmax-x2": "Reactor xmax-x2 (new line)", "xmax-x2-1": "Reactor xmax-x2-1 (new line)", "vidu-s2-editing": "Reactor Vidu S2 (new line, photo model)" };
   const FIRST_VIDEO_MODEL = "lucy-2-5";
   const FIRST_REACTOR_MODEL = "xmax-x2";
-  // Same decision the gateway makes: credited minutes mean the paid service for
-  // good; otherwise the pin wins and the default is the trial pool.
-  // Mirrors the gateway's decision exactly, so this page can never show an engine
-  // that a call start would not pick: credited minutes mean the paid service for
-  // good; otherwise an explicit pin wins; and the default is the trial pool ONLY
-  // for an account that was actually granted a free trial and is not an admin.
+  // The one model a free minute may dial: the picture line's model built from a reference photo. Named
+  // here because three cards say it (the trial tab, the Engines card, the account readout) and a
+  // spelling typed twice is a spelling that can drift.
+  const PHOTO_MODEL = "vidu-s2-editing";
+  // Same decision the gateway makes, read the same way it reads it now: a granted minute of a
+  // non-admin account is served by the picture line on the trial shelf, and anything that has ever
+  // been credited or bought real minutes is served by a paid line. The stored pin is deliberately not
+  // consulted: the gate treats every pin — including a leftover one naming the retired line — as no
+  // pin at all, so a box that honoured it here would show an engine no call start would pick.
   const engineOf = (isPaid, override, granted, admin) =>
-    isPaid ? "fal" : (override || (granted && !admin ? "decart" : "fal"));
+    isPaid ? "fal" : (granted && !admin ? "trial" : "fal");
 
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const mask = (v) => (v ? "••••" + String(v).slice(-4) : "—");
@@ -2046,6 +2047,9 @@
   let AIR_ROWS = [];
   let AIR_TRUNC = false;
   let HIST = [];
+  // Whether the call rows could be read with their free-minute mark on them. Set by the same read
+  // that fills HIST, so a row list and its pills can never disagree about which calls they hold.
+  let CALL_TRIAL_FLAG = false;
   // What each call in the table below did with its picture on the customer's machine, by session id.
   // Absent rows are calls the app never reported — a voice-only call, an older app, or a database
   // whose picture table has not been created yet — and the column says so instead of guessing.
@@ -2054,19 +2058,27 @@
   // only when the read asked and nothing was there; when the read was refused, that is a different
   // fact about a different thing, and the page now says which one it has.
   let PIC_NOTE = "";
-  let hasEngineCols = false;
-  // Same rule as the engine pin: the picture-model columns only exist once their migration has
-  // run, and this page can be deployed ahead of it. The switch stays visible either way — hiding
+  // The same step-down rule the subscriptions read uses: the picture-model columns only exist once
+  // their migration has run, and this page can be deployed ahead of it. The switch stays visible
+  // either way — hiding
   // it read as "the panel has no model choice" — and the Calls list prints "—" on rows the
   // database cannot name a model for, which are the calls made before this was recorded.
   let hasVideoModelCols = false;
   let hasReactorModelCols = false;
-  let hasTrialCols = false;
   let hasUnlCol = false;
   // The third picture line's key tail arrives with its own migration, and this page can be deployed
   // before that SQL runs, so the column is probed rather than assumed: without it the whole read
   // fails and the Key pool tab goes blank, which is worse than one column he cannot see yet.
   let hasReactorCol = false;
+  // The trial shelf — the flag that puts a key on the free minute's own shelf instead of the paid
+  // pool — arrives with the same migration as the new gate. Without it the read fails and every
+  // account looks like it has no subscription, so it is probed the same way and the Trial-keys tab
+  // says plainly that the migration has not run rather than offering a form that cannot save.
+  let hasShelfCol = false;
+  // Whether a running call can be told apart as a free minute at all. The count on the Engines card
+  // used to infer it from the retired line's name; since the minute moved it is a mark the gate writes,
+  // and until that column exists the old inference is the only reading there is.
+  let hasTrialFlag = false;
   let hasTrialCfg = false;
   // Which computer each account was created on, and whether that computer is already in
   // the trial register — without these the panel cannot say why an account got no minute.
@@ -2311,17 +2323,17 @@
     const subCols = "user_id, plan_id, status, video_enabled, audio_enabled, video_audio_enabled, max_concurrent_sessions";
     const [subsRes, balRes, paidRes] = await Promise.all([
       (async () => {
-        // engine_override, trial_granted_at and cloning_mode only exist once their migration
+        // trial_granted_at, engine_override and cloning_mode only exist once their migration
         // has run, and a select that names a missing column fails the
         // whole query — so ask with them, remember whether that worked, and fall
         // back to without them rather than showing every account as having no
-        // subscription.
+        // subscription. The pin column is still asked for: the gate ignores an old one, but the
+        // accounts list is where he finds out an account is carrying it.
         const withAll = await sb.from("subscriptions").select(subCols + ", engine_override, trial_granted_at, cloning_mode").in("user_id", ids);
-        if (!withAll.error) { hasEngineCols = true; hasCloneModeSub = true; return withAll; }
+        if (!withAll.error) { hasCloneModeSub = true; return withAll; }
         hasCloneModeSub = false;
         const withPin = await sb.from("subscriptions").select(subCols + ", engine_override, trial_granted_at").in("user_id", ids);
-        if (!withPin.error) { hasEngineCols = true; return withPin; }
-        hasEngineCols = false;
+        if (!withPin.error) return withPin;
         return sb.from("subscriptions").select(subCols).in("user_id", ids);
       })(),
       sb.from("credit_balances").select("user_id, modality, balance, unlimited, total_credited, total_spent").in("user_id", ids),
@@ -2354,7 +2366,7 @@
     const whyOf = (id, created) => {
       const s = subOf[id];
       if (paid.has(id)) return "it has been credited or bought real minutes, so the paid service for good";
-      if (s?.engine_override) return "you pinned it to " + ENGINE_LABEL[s.engine_override].toLowerCase();
+      if (s?.engine_override) return "it was pinned by you once, and the gate now reads that pin as no pin at all: the line follows the money, not the box";
       if (ADMIN_OF[id]) return "it is an admin account, so trial keys never serve it";
       if (s?.trial_granted_at) return "it holds a granted free trial minute";
       // Never granted. Say which of these the panel can actually see, instead of a story
@@ -2420,9 +2432,11 @@
 
     const shown = ACCT_ROWS.filter((p) => {
       if (!filter) return true;
-      const override = subOf[p.id]?.engine_override ?? null;
-      if (filter === "pinned") return override !== null;
-      return engineOfAcct(p.id) === filter;
+      // The box offers the two groups a customer's money divides into, and this is the only place
+      // that maps them onto the engine word, so the accounts table and the Trial vs Paid tab cannot
+      // disagree about who is in which list.
+      const eng = engineOfAcct(p.id);
+      return filter === "paid" ? eng === "fal" : eng === "trial";
     });
 
     $("acctTable").querySelector("tbody").innerHTML = shown.map((p) => {
@@ -2443,7 +2457,6 @@
       const spent = MODALITIES.reduce((a, m) => a + N(w[m]?.total_spent), 0);
       const bought = paid.has(p.id);
       const eng = engineOfAcct(p.id);
-      const pin = s?.engine_override ? ' <span class="pill n" title="you pinned this account">pinned</span>' : "";
       // Which list he taps for himself. Neither this nor the country above decides a price:
       // the shelf is his own tap, and a wrong country costs him nothing but a moment of
       // curiosity.
@@ -2459,7 +2472,7 @@
         <td><b>${esc(p.email)}</b>${from}<div class="muted">since ${esc((p.created_at || "").slice(0, 10))}</div>${shelf}</td>
         <td class="muted">${s ? esc(plans[s.plan_id]?.name || s.plan_id) + (bought ? "" : '<div class="muted">stamped at sign-up, nothing bought</div>') : '<span class="pill none">no subscription</span>'}</td>
         <td>${s ? `<span class="pill ${s.status}">${s.status}</span>` + (bought ? "" : '<div class="muted">every new account gets this</div>') : "—"}</td>
-        <td><span class="pill ${ENGINE_PILL[eng]}">${eng === "fal" && !bought ? "Paid service (nothing bought)" : ENGINE_LABEL[eng]}</span>${pin}<div class="muted">${esc(whyOf(p.id, p.created_at))}</div>${devOf(p.id, p.created_at)}${netOf(p)}</td>
+        <td><span class="pill ${ENGINE_PILL[eng]}">${eng === "fal" && !bought ? "Paid service (nothing bought)" : ENGINE_LABEL[eng]}</span><div class="muted">${esc(whyOf(p.id, p.created_at))}</div>${devOf(p.id, p.created_at)}${netOf(p)}</td>
         <td>${cell("video", s?.video_enabled)}</td>
         <td>${cloneCell(s)}</td>
         <td class="muted mono">+${mins1(credited)} / −${mins1(spent)}</td>
@@ -2478,27 +2491,24 @@
     <td><span class="pill ${esc(a.status)}">${esc(a.status)}</span></td>
     <td class="mono">${a.videoLeft == null ? '<span class="pill yes">unlimited</span>' : clock(a.videoLeft)}</td>
     <td class="mono">${mins1(a.spent)}</td>
-    <td>${esPin(a)}</td>
+    <td>${esServed(a)}</td>
     <td class="muted">${esc(a.why)}</td>
     <td style="white-space:nowrap"><button data-act="jump" data-id="${a.id}" class="primary">Open</button></td></tr>`;
 
-  // The pin, on every row. It stays visible before the dual-engine migration has
-  // run, because hiding it made the control look missing rather than not yet
-  // wired up; a save then fails with the database's own complaint about the
-  // missing column, which is the thing to fix.
-  function esPin(a) {
-    const opt = (v, label, dis) =>
-      `<option value="${v}"${a.pinned === (v || null) ? " selected" : ""}${dis ? " disabled" : ""}>${label}</option>`;
-    const sel = `<select data-es-pin="${a.id}"${a.isPaid ? ' title="this account has real minutes, so the trial pool cannot serve it"' : ""}>`
-      + opt("", "Automatic") + opt("fal", "Paid service") + opt("decart", "Trial pool", a.isPaid)
-      + "</select>";
-    return hasEngineCols ? sel : sel + '<div class="muted" style="font-size:11px">needs the dual-engine migration</div>';
+  // Which line serves the account, as a readout rather than a box. The two lists on this tab are the
+  // money: an account that has ever been credited or bought a minute is served by a paid line, and one
+  // holding only its granted minute is served by the picture line off the trial shelf. Nothing here
+  // can be moved from this page, because the gate decides it from the wallet, so a select would offer
+  // a choice the next call start ignores.
+  function esServed(a) {
+    return `<span class="pill ${ENGINE_PILL[a.eng]}">${ENGINE_LABEL[a.eng]}</span>`
+      + (a.pinned ? '<div class="muted" style="font-size:11px">an old pin is stored; the gate reads it as no pin</div>' : "");
   }
 
   function renderEngineSplit() {
     const q = ($("esSearch").value || "").trim().toLowerCase();
     const rows = SPLIT_ROWS.filter((a) => !q || String(a.email || "").toLowerCase().includes(q));
-    const trial = rows.filter((a) => a.eng === "decart");
+    const trial = rows.filter((a) => a.eng === "trial");
     const paid = rows.filter((a) => a.eng === "fal");
     $("esTrialCount").textContent = trial.length;
     $("esPaidCount").textContent = paid.length;
@@ -2506,41 +2516,19 @@
     const paidSpent = SPLIT_ROWS.filter((a) => a.eng === "fal").reduce((a, r) => a + r.spent, 0);
     $("esStats").innerHTML = [
       [SPLIT_ROWS.length, "accounts total"],
-      [SPLIT_ROWS.filter((a) => a.eng === "decart").length, "on the trial pool"],
+      [SPLIT_ROWS.filter((a) => a.eng === "trial").length, "on the free minute"],
       [SPLIT_ROWS.filter((a) => a.eng === "fal").length, "on the paid service"],
       [mins1(paidSpent) + " min", "streamed on the paid service"],
     ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
 
     const empty = (what) => `<tr><td colspan="9" class="muted">${what}</td></tr>`;
     $("esTrialTable").querySelector("tbody").innerHTML = trial.map(esRow).join("")
-      || empty(q ? "No trial-pool account matches that filter." : "Nobody is on the trial pool. Either the free trial is switched off on the Engines tab, or every account here has been credited real minutes.");
+      || empty(q ? "No account on the free minute matches that filter." : "Nobody is on the free minute. Either the trial is switched off on the Engines tab, or every account here has been credited real minutes.");
     $("esPaidTable").querySelector("tbody").innerHTML = paid.map(esRow).join("")
-      || empty(q ? "No paid-service account matches that filter." : "Nobody is on the paid service yet — every account still has only its free trial minute, so fal.ai has not been billed for a call.");
+      || empty(q ? "No paid-service account matches that filter." : "Nobody is on the paid service yet — every account still has only its free minute, so no paid balance has been spent on a call.");
     msg("esMsg", (q ? `Filtering on “${q}”: ${rows.length} of ${SPLIT_ROWS.length} accounts shown. ` : "")
-      + (pinned ? `${pinned} account${pinned === 1 ? "" : "s"} pinned by you.` : "Nothing is pinned; every account follows the normal rule."), "ok");
-  }
-
-  // Pinning from either place. One function so the detail panel and this table
-  // cannot post two different meanings for the same click.
-  async function pinEngine(userId, choice, box) {
-    const target = choice === "" ? null : choice;
-    const name = EMAIL_OF[userId] || userId;
-    if (target === "fal" && !(await paidOf(userId))) {
-      if (!confirm(`${name} has only ever had free trial minutes. Pinning it to the paid service means that free minute bills fal.ai. Continue?`)) return false;
-    }
-    try {
-      const res = await api({ action: "set_engine", userId, engine: target });
-      if (CUR && CUR.user_id === userId) {
-        CUR.pin = { ...(CUR.pin || {}), engine_override: res.engine_override ?? null, engine_override_at: serverNowIso() };
-        await renderEnginePin();
-      }
-      await Promise.all([loadAccounts(), loadSessions()]);
-      msg(box, `${name} is now ${target === null ? "back on the normal rule (automatic)" : "pinned to the " + ENGINE_LABEL[target].toLowerCase()} (effective: ${res.effective}).`, "ok");
-      return true;
-    } catch (err) {
-      msg(box, err.message);
-      return false;
-    }
+      + (pinned ? `${pinned} account${pinned === 1 ? "" : "s"} still carry a stored pin, which the gate reads as no pin.`
+        : "No stored pin anywhere: every account follows the money."), "ok");
   }
 
   // Choosing the picture service for one account. Nothing here touches a price or a meter
@@ -2585,14 +2573,6 @@
     }
   }
 
-  // A select has no click handler of its own in this panel's delegation, so the
-  // change event is wired separately and re-renders on a cancelled confirmation.
-  document.addEventListener("change", async (e) => {
-    const el = e.target.closest("select[data-es-pin]");
-    if (!el) return;
-    if (!(await pinEngine(el.getAttribute("data-es-pin"), el.value, "esMsg"))) renderEngineSplit();
-  });
-
   $("esSearch").oninput = renderEngineSplit;
   $("esRefresh").onclick = () => loadAccounts();
 
@@ -2628,7 +2608,6 @@
     const { data: pin, error: pinErr } = hasVideoModelCols
       ? pinWith
       : await sb.from("subscriptions").select(pinCols).eq("user_id", userId).maybeSingle();
-    hasEngineCols = !pinErr;
     // This account's OWN cloning line, asked straight off the row. What the snapshot answers with
     // is the folded position — the gateway-wide line has already had its say — and this box edits
     // his account, so opening it while the gateway is closed must not write "closed" into a line
@@ -2695,40 +2674,31 @@
     msg("detMsg", "Account loaded.", "ok");
   }
 
-  // The pin control tracks the database rather than assuming it: these columns
-  // only exist once the dual-engine migration has run, and this page can be
-  // deployed ahead of it, so the block hides itself instead of offering a save
-  // that cannot work.
-  // The pin control is shown whether or not the pin columns exist yet. Hiding it
-  // until the migration ran read as "this panel has no engine switch", so instead
-  // the line says what is missing, and a save reports the database's own error.
+  // Which picture line serves this account, and why. It is a readout, not a control: the gate decides
+  // it from the wallet alone, so the stored pin column is reported only when an account still carries
+  // one — as the fact that the gate ignores it, not as a setting he can lean on.
   async function renderEnginePin() {
     const c = CUR;
     const isPaid = await paidOf(c.user_id);
     const isAdmin = await adminOf(c.user_id);
     const override = c.pin?.engine_override ?? null;
     const granted = !!c.pin?.trial_granted_at;
-    $("detEngine").value = override ?? "";
-    $("detEngine").querySelector('option[value="decart"]').disabled = isPaid;
     const eng = engineOf(isPaid, override, granted, isAdmin);
     $("detEngineNow").innerHTML = `<span class="pill ${ENGINE_PILL[eng]}">${ENGINE_LABEL[eng]}</span> `
-      + (!hasEngineCols
-        ? "this is the gateway's rule applied to what the database holds today; the pin cannot be saved until the dual-engine migration has run."
-        : isPaid
-          ? "on the paid service for good: this account has been credited minutes."
-          : override
-            ? `pinned by you${c.pin.engine_override_at ? " on " + when(c.pin.engine_override_at) : ""}.`
-            : isAdmin
-              ? "automatic: this is an admin account, so trial keys never serve it."
-              : granted
-                ? "automatic: this account holds a granted free minute, so the trial pool serves it."
-                : machineRefused(c.joined_on, c.took_here, c.joined_at, c.user_id) === "before"
-                  ? `automatic: no free minute was granted, because this computer had already drawn its one — ${esc(EMAIL_OF[c.took_here.user_id] || "another account")} on ${esc(when(c.took_here.granted_at))}, before it joined.`
-                  : machineRefused(c.joined_on, c.took_here, c.joined_at, c.user_id) === "late"
-                    ? `automatic: no free minute was granted, and the one-per-computer rule did not refuse it — this computer's minute was only drawn ${esc(when(c.took_here.granted_at))}, ${esc(afterJoin(c.joined_at))}, so the register was still empty when it joined. Something else refused this account.`
-                    : c.joined_on
-                      ? "automatic: this account was never granted a free minute, so it runs on the paid service."
-                      : "automatic: this account was never granted a free minute, and it never named a computer when it joined, so the one-per-computer rule cannot have refused it - only the trial switch or the minute figure could have.")
+      + (isPaid
+        ? "on a paid line for good: this account has been credited or bought real minutes."
+        : isAdmin
+          ? "this is an admin account, so the trial shelf never serves it — its calls go through the paid keys."
+          : granted
+            ? (override ? `an old pin${c.pin.engine_override_at ? " from " + when(c.pin.engine_override_at) : ""} is stored, and the gate reads it as no pin: ` : "")
+              + "this account holds a granted free minute, so its video calls run on the picture line and only on a key marked for the trial."
+            : machineRefused(c.joined_on, c.took_here, c.joined_at, c.user_id) === "before"
+              ? `no free minute was granted, because this computer had already drawn its one — ${esc(EMAIL_OF[c.took_here.user_id] || "another account")} on ${esc(when(c.took_here.granted_at))}, before it joined.`
+              : machineRefused(c.joined_on, c.took_here, c.joined_at, c.user_id) === "late"
+                ? `no free minute was granted, and the one-per-computer rule did not refuse it — this computer's minute was only drawn ${esc(when(c.took_here.granted_at))}, ${esc(afterJoin(c.joined_at))}, so the register was still empty when it joined. Something else refused this account.`
+                : c.joined_on
+                  ? "this account was never granted a free minute, so it runs on a paid line."
+                  : "this account was never granted a free minute, and it never named a computer when it joined, so the one-per-computer rule cannot have refused it - only the trial switch or the minute figure could have.")
       + (c.pin?.trial_granted_at ? `<div class="muted">free trial granted ${when(c.pin.trial_granted_at)}</div>` : "")
       + (c.machine
         ? `<div class="muted">${c.joined_on ? "joined from machine " : "never named a computer at sign-up; its calls came from machine "}<span class="mono" title="${esc(c.machine)}">${esc(c.machine.slice(0, 16))}…</span>`
@@ -2756,12 +2726,12 @@
     const eng = engineOf(isPaid, c.pin?.engine_override ?? null, granted, isAdmin);
     const pinned = c.pin?.video_model ?? null;
     $("detVideoModel").value = pinned ?? "";
-    $("detVideoModelNow").innerHTML = `<span class="pill ${eng === "decart" ? "past_due" : pinned ? "yes" : "none"}">${
-      eng === "decart" ? VIDEO_MODEL_NAME[FIRST_VIDEO_MODEL] : pinned ? VIDEO_MODEL_NAME[pinned] : "Automatic"}</span> `
+    $("detVideoModelNow").innerHTML = `<span class="pill ${eng === "trial" ? "past_due" : pinned ? "yes" : "none"}">${
+      eng === "trial" ? "the free minute's own model" : pinned ? VIDEO_MODEL_NAME[pinned] : "Automatic"}</span> `
       + (!hasVideoModelCols
         ? "this is the picture service he dials today; the choice cannot be saved until the migration that adds it has run."
-        : eng === "decart"
-          ? "this line moves nothing for him right now — he runs on the free-trial pool, which has one picture service of its own. It takes effect the day he is on the paid service."
+        : eng === "trial"
+          ? "this box moves nothing for him right now — his free minute dials the one model on the picture line built from a photo of him, and neither picture-model box can move it. It takes effect the day he is on a paid line."
           : pinned
             ? `chosen by you${c.pin.video_model_at ? " on " + when(c.pin.video_model_at) : ""}. His paid calls dial ${VIDEO_MODEL_NAME[pinned]} every time, and each one is written into the Calls list with it. `
               + (LUCY25_CLOSED === true && pinned === FIRST_VIDEO_MODEL
@@ -2779,11 +2749,15 @@
     $("detReactorModel").value = pinned ?? "";
     $("detReactorModel").disabled = !hasReactorModelCols;
     $("detSaveReactorModel").disabled = !hasReactorModelCols;
-    $("detReactorModelNow").innerHTML = `<span class="pill ${pinned ? "yes" : "none"}">${
-      pinned ? VIDEO_MODEL_NAME[pinned] : "Automatic"}</span> `
+    const trialFree = engineOf(await paidOf(c.user_id), c.pin?.engine_override ?? null,
+      !!c.pin?.trial_granted_at, await adminOf(c.user_id)) === "trial";
+    $("detReactorModelNow").innerHTML = `<span class="pill ${trialFree ? "past_due" : pinned ? "yes" : "none"}">${
+      trialFree ? VIDEO_MODEL_NAME[PHOTO_MODEL] : pinned ? VIDEO_MODEL_NAME[pinned] : "Automatic"}</span> `
       + (!hasReactorModelCols
         ? "the new-line model choice cannot be saved until the migration that adds it has run."
-        : REACTOR_CLOSED === true
+        : trialFree
+          ? "this account is standing on its free minute, and the free minute always dials the model built from a photo of him. This box moves his paid calls only, from the day he has minutes he paid for."
+          : REACTOR_CLOSED === true
           ? "the new line is closed on the Gateway tab right now, so every paid picture call stays on Lucy and this choice moves nothing until you open the line again."
           : pinned && (pinned === "xmax-x2" ? REACTOR_X2_CLOSED : pinned === "xmax-x2-1" ? REACTOR_X21_CLOSED : REACTOR_VIDU_CLOSED) === true
             ? "the model you pinned is closed on the Gateway tab right now, so a call admitted to the new line dials the other open model instead, and a machine that can open only the closed model stays on Lucy. This pin moves nothing until that model's door is opened again."
@@ -3029,12 +3003,6 @@
         : "(this database has no Voice Clone Only lock yet, so his picture tabs were left exactly as they were)",
     ].join(", and ") + ".", "ok");
     await openAccount(CUR.user_id);
-  };
-
-  $("detSaveEngine").onclick = async () => {
-    if (!CUR) return;
-    msg("detMsg", "");
-    await pinEngine(CUR.user_id, $("detEngine").value, "detMsg");
   };
 
   $("detSaveVideoModel").onclick = async () => {
@@ -3819,7 +3787,7 @@
     return s.length > 160 ? esc(s.slice(0, 160)) + "…" : esc(s);
   }
 
-  // The same cell on two tabs: the Key pool tab and the DeCart keys tab read one shared
+  // The same cell on two tabs: the Key pool tab and the Trial keys tab read one shared
   // complaint field per key pair, so they must explain it the same way or disagree.
   function errCell(text) {
     if (!text) return "—";
@@ -4155,7 +4123,7 @@
 
   // Two things this card is deliberately strict about. A minute is priced from the packages he
   // sets on the Plans tab - not from the margin box, which is a wish, not a price - and trial
-  // calls are not listed, because they run on the trial machine and were never sold.
+  // calls are not listed, because they spend a granted free minute on a trial key and were never sold.
   //
   // What the paid machine shows is decided by the engine alone, never by whether an order
   // exists: an account you credited by hand, or your own test account, still cost you real fal
@@ -4367,9 +4335,9 @@
       box.innerHTML = door + `<p class="muted" style="margin:12px 0 0">${!CALL_TOTAL
         ? "Nothing has been booked on the video service at all — no call is recorded. If someone is on air while you read this, that call was never written down, and the fault is in the gateway, not on this page."
         : !CALL_PAID
-          ? `No call has run on a paid picture line. ${CALL_TOTAL} call(s) are on record: ${CALL_SKIPPED} on the trial machine, which is not listed here.`
+          ? `No call has run on a paid picture line. ${CALL_TOTAL} call(s) are on record: ${CALL_SKIPPED} served from the trial keys, which is not listed here.`
           : !onMachine
-            ? `No ${meta.name} has run on a paid picture line. The ${CALL_PAID} paid call(s) split ${CALL_KINDS.video} natural-voice, ${CALL_KINDS.video_audio} picture-and-voice, ${CALL_KINDS.audio} Voice Clone Only${CALL_SKIPPED ? `, with ${CALL_SKIPPED} more on the trial machine` : ""}.`
+            ? `No ${meta.name} has run on a paid picture line. The ${CALL_PAID} paid call(s) split ${CALL_KINDS.video} natural-voice, ${CALL_KINDS.video_audio} picture-and-voice, ${CALL_KINDS.audio} Voice Clone Only${CALL_SKIPPED ? `, with ${CALL_SKIPPED} more served from the trial keys` : ""}.`
             : `${onMachine} ${meta.name}(s) ran on the paid video service and none reached this newest list.`}</p>`;
       paintFold();
       return;
@@ -4640,33 +4608,33 @@
   async function loadKeys() {
     const base = "id, label, enabled, priority, daily_minute_cap, minutes_today, usage_day, last_error, last_error_at, is_default, created_at, video_key_tail, voice_key_tail, recent_failures";
     const ordered = (cols) => sb.from("admin_key_health").select(cols).order("priority", { ascending: true });
-    let { data, error } = await ordered(base + ", for_unlimited_accounts, trial_key_tail, trial_minutes_budget, trial_minutes_used, reactor_key_tail");
-    if (!error) { hasReactorCol = true; hasUnlCol = true; hasTrialCols = true; }
+    let { data, error } = await ordered(base + ", for_trial_key, for_unlimited_accounts, reactor_key_tail");
+    if (!error) { hasShelfCol = hasReactorCol = hasUnlCol = true; }
     else {
       // Each migration added its own columns, and this page can be deployed ahead of any of them, so
       // the read is stepped down one column set at a time. The order matters: a failure on the first
       // query says nothing about WHICH column is missing, and asking without the newest one is what
-      // tells a not-yet-migrated Reactor column apart from a not-yet-migrated Unlimited tick.
-      ({ data, error } = await ordered(base + ", for_unlimited_accounts, trial_key_tail, trial_minutes_budget, trial_minutes_used"));
-      if (!error) { hasUnlCol = true; hasTrialCols = true; }
+      // tells a not-yet-migrated Reactor column apart from a not-yet-migrated Unlimited tick. The
+      // newest of all is the trial shelf's mark, so its absence — and only its absence — is what
+      // turns the Trial keys tab into "run the migration" instead of an empty table.
+      ({ data, error } = await ordered(base + ", for_unlimited_accounts, reactor_key_tail"));
+      hasShelfCol = false;
+      if (!error) { hasReactorCol = true; hasUnlCol = true; }
       else {
-        ({ data, error } = await ordered(base + ", trial_key_tail, trial_minutes_budget, trial_minutes_used"));
-        hasTrialCols = !error;
-        if (!hasTrialCols) ({ data, error } = await ordered(base));
+        ({ data, error } = await ordered(base + ", reactor_key_tail"));
+        hasUnlCol = false;
+        if (error) { hasReactorCol = false; ({ data, error } = await ordered(base)); }
+        else hasReactorCol = true;
       }
     }
     if (error) return msg("poolMsg", "Could not read the key pool: " + error.message);
     msg("poolMsg", "");
     KEY_ROWS = data || [];
-    ["thTrialKey", "thTrialLeft"].forEach((id) => $(id).classList.toggle("hidden", !hasTrialCols));
     $("thForUnl").classList.toggle("hidden", !hasUnlCol);
     $("thReactorKey").classList.toggle("hidden", !hasReactorCol);
     renderDecartKeys();
 
     const live = KEY_ROWS.filter((k) => k.enabled !== false);
-    const trialLive = live.filter((k) => k.trial_key_tail);
-    const uncapped = trialLive.filter((k) => k.trial_minutes_budget == null).length;
-    const left = trialLive.reduce((a, k) => a + (k.trial_minutes_budget == null ? 0 : Math.max(0, N(k.trial_minutes_budget) - N(k.trial_minutes_used))), 0);
     const stats = [
       [KEY_ROWS.length, "pairs stored"],
       [live.filter((k) => k.video_key_tail).length, "paid video keys live"],
@@ -4680,9 +4648,10 @@
       const n = live.filter((k) => k.for_unlimited_accounts && (k.video_key_tail || k.reactor_key_tail)).length;
       stats.push([n || '<span style="color:#fb7185">0</span>', "keys serve Unlimited accounts"]);
     }
-    if (hasTrialCols) {
-      stats.push([trialLive.length, "trial keys live"]);
-      stats.push([uncapped ? "uncapped" : mins(left) + " min", "trial minutes left"]);
+    if (hasShelfCol) {
+      // Counted off the shelf mark rather than off a stored secret: a row he marked for the free
+      // minute but has not pasted a key into is not capacity, and saying so here is the point.
+      stats.push([live.filter((k) => k.for_trial_key && k.reactor_key_tail).length, "trial keys live"]);
     }
     stats.push([live.filter((k) => k.voice_key_tail).length, "voice keys live"]);
     stats.push([KEY_ROWS.reduce((a, k) => a + N(k.recent_failures), 0), "failures in 24h"]);
@@ -4697,34 +4666,23 @@
       </div>
       <div class="muted" data-vres="${provider}:${k.id}" style="font-size:11px;margin-top:3px"></div>`;
 
-    $("keysTable").querySelector("tbody").innerHTML = KEY_ROWS.map((k) => {
-      const used = N(k.minutes_today), cap = k.daily_minute_cap;
-      const tRow = `<td>${cell(k, "decart", k.trial_key_tail)}</td>`;
-      const tLeft = k.trial_key_tail
-        ? (k.trial_minutes_budget == null
-          ? '<span class="pill n" title="no budget typed, so this key is never skipped for running low">uncapped</span>'
-          : `<span class="mono" style="color:${Math.max(0, N(k.trial_minutes_budget) - N(k.trial_minutes_used)) <= 0 ? "#fb7185" : "#cfe6ef"}">${mins(Math.max(0, N(k.trial_minutes_budget) - N(k.trial_minutes_used)))}</span><div class="muted">of ${mins(k.trial_minutes_budget)} · ${mins(k.trial_minutes_used)} used</div>`)
-        : '<span class="muted">—</span>';
-      return `<tr data-key="${k.id}">
+    $("keysTable").querySelector("tbody").innerHTML = KEY_ROWS.map((k) => `<tr data-key="${k.id}">
         <td><b>${esc(k.label || "(unlabeled)")}</b>${k.is_default ? ' <span class="pill yes">default</span>' : ""}</td>
         <td>${cell(k, "fal", k.video_key_tail)}</td>
-        ${hasReactorCol ? `<td>${cell(k, "reactor", k.reactor_key_tail)}</td>` : ""}
-        ${hasTrialCols ? tRow : ""}
-        ${hasTrialCols ? `<td>${tLeft}</td>` : ""}
+        ${hasReactorCol ? `<td>${cell(k, "reactor", k.reactor_key_tail)}${k.for_trial_key === true ? '<div class="muted" style="font-size:11px;margin-top:3px"><span class="pill past_due">free minute</span> this key also serves the trial — manage it on the Trial keys tab</div>' : ""}</td>` : ""}
         <td>${cell(k, "elevenlabs", k.voice_key_tail)}</td>
         <td style="white-space:nowrap">${k.enabled === false ? '<span class="pill no">disabled</span>' : '<span class="pill yes">enabled</span>'} <button data-act="toggle" data-id="${k.id}">${k.enabled === false ? "enable" : "disable"}</button></td>
         ${hasUnlCol ? `<td>${k.for_unlimited_accounts
           ? `<span class="pill yes" title="Unlimited accounts dial this key and no other${k.reactor_key_tail ? ", on both picture lines it carries" : ""}">unlimited</span>${!k.video_key_tail && !k.reactor_key_tail ? '<div class="muted" style="font-size:11px">ticked, but this row holds no picture key, so no Unlimited account can dial it</div>' : ""}`
           : '<span class="muted" title="ordinary minute-buying customers use this key; an Unlimited account only touches it if you attach it to that account on its own page">—</span>'}</td>` : ""}
         <td class="mono">${N(k.priority, 100)}</td>
-        <td class="mono" data-usage="${k.id}">${cap == null ? "uncapped" : mins(used) + " / " + mins(cap)}${cap != null && used >= N(cap) ? ' <span class="pill warn">capped</span>' : ""}</td>
+        <td class="mono" data-usage="${k.id}">${k.daily_minute_cap == null ? "uncapped" : mins(N(k.minutes_today)) + " / " + mins(k.daily_minute_cap)}${k.daily_minute_cap != null && N(k.minutes_today) >= N(k.daily_minute_cap) ? ' <span class="pill warn">capped</span>' : ""}</td>
         <td class="mono">${N(k.recent_failures) ? `<span class="pill fail">${k.recent_failures}</span>` : '<span class="pill ok">0</span>'}</td>
         <td class="muted">${errCell(k.last_error)}${k.last_error_at ? `<div class="muted">${when(k.last_error_at)}</div>` : ""}</td>
         <td style="white-space:nowrap">
           <button data-act="edit" data-id="${k.id}">Edit</button>
           <button data-act="del" data-id="${k.id}" class="danger">Delete</button>
-        </td></tr>`;
-    }).join("") || '<tr><td colspan="13" class="muted">The pool is empty, so every call falls back to the FAL_KEY / REACTOR_KEY / ELEVENLABS_KEY env secrets. Add a pair above and press Verify.</td></tr>';
+        </td></tr>`).join("") || '<tr><td colspan="11" class="muted">The pool is empty, so every call falls back to the FAL_KEY / REACTOR_KEY / ELEVENLABS_KEY env secrets. Add a pair above and press Verify.</td></tr>';
 
     // Opens empty for the same reason as the plan and package boxes: this used to default
     // to whichever key the pool listed first, and Assign writes a live key.
@@ -4916,7 +4874,7 @@
   }
 
   async function runVerify(provider, key, keyId, ui) {
-    const name = provider === "fal" ? "fal.ai" : provider === "decart" ? "DeCart" : provider === "reactor" ? "Reactor" : "ElevenLabs";
+    const name = provider === "fal" ? "fal.ai" : provider === "reactor" ? "Reactor" : "ElevenLabs";
     if (ui.prefix) setChip(ui.prefix, "busy", "checking");
     ui.box.className = "presult show";
     ui.box.textContent = "Asking " + name + "…";
@@ -5135,34 +5093,38 @@
   };
   $("clearKeyForm").onclick = clearKeyForm;
 
-  // ══ DECART KEYS TAB ═══════════════════════════════════════════════════════
-  // One row in gateway_keys can carry all three providers, so this table is a
-  // filtered view of KEY_ROWS rather than a second query — the two tabs can then
-  // never disagree about how many trial keys exist or how much they have spent.
+  // ══ TRIAL KEYS TAB ════════════════════════════════════════════════════════
+  // One row in gateway_keys can carry every provider's secret, so this table is a filtered view of
+  // KEY_ROWS rather than a second query — the two tabs can then never disagree about how many trial
+  // keys exist or how much they have spent. The filter is the shelf mark alone: a row he marked for
+  // the free minute shows here even when it holds no picture key yet, because the empty tail is the
+  // thing he needs to see and fix.
   function renderDecartKeys() {
-    ["tkBudget", "tkSave"].forEach((i) => { $(i).disabled = !hasTrialCols; });
-    if (!hasTrialCols) {
+    ["tkBudget", "tkSave"].forEach((i) => { $(i).disabled = !hasShelfCol; });
+    if (!hasShelfCol) {
       $("decartTable").querySelector("tbody").innerHTML =
-        '<tr><td colspan="10" class="muted">The DeCart columns are not in the database yet — run the dual-engine migration, then reload this page.</td></tr>';
+        '<tr><td colspan="10" class="muted">The trial shelf is not in the database yet — apply the free-minute migration, then reload this page.</td></tr>';
       return;
     }
-    const rows = KEY_ROWS.filter((k) => k.trial_key_tail);
+    const rows = KEY_ROWS.filter((k) => k.for_trial_key === true);
     $("decartTable").querySelector("tbody").innerHTML = rows.map((k) => {
-      const left = k.trial_minutes_budget == null
-        ? null
-        : Math.max(0, N(k.trial_minutes_budget) - N(k.trial_minutes_used));
+      const cap = k.daily_minute_cap;
+      const used = N(k.minutes_today);
+      const left = cap == null ? null : Math.max(0, N(cap) - used);
       return `<tr data-key="${k.id}">
-        <td><b>${esc(k.label || "(unlabeled)")}</b></td>
+        <td><b>${esc(k.label || "(unlabeled)")}</b>${k.video_key_tail || k.voice_key_tail ? ' <span class="pill n" title="This row carries paid keys too. Taking it off the trial shelf leaves them exactly where they are.">also holds paid keys</span>' : ""}</td>
         <td>
           <div style="display:flex;align-items:center;gap:7px;white-space:nowrap">
-            <span class="pdot ${N(k.recent_failures) ? "fail" : "ok"}"></span>
-            <span class="mono">${esc(k.trial_key_tail)}</span>
+            <span class="pdot ${N(k.recent_failures) ? "fail" : "ok"}" title="${N(k.recent_failures) ? "failed on a live call within the last 24 hours" : "no failure recorded against this key in the last 24 hours"}"></span>
+            ${k.reactor_key_tail
+              ? `<span class="mono">${esc(k.reactor_key_tail)}</span>`
+              : '<span class="pill none">no picture key on this row</span>'}
             <button data-act="tk-verify" data-id="${k.id}" style="padding:4px 9px;font-size:11px">Verify</button>
           </div>
           <div class="muted" data-vres="tk:${k.id}" style="font-size:11px;margin-top:3px"></div>
         </td>
-        <td class="mono">${k.trial_minutes_budget == null ? '<span class="pill n" title="no budget typed, so this key is never skipped for running low">uncapped</span>' : mins(k.trial_minutes_budget) + " min"}</td>
-        <td class="mono">${mins(k.trial_minutes_used)}</td>
+        <td class="mono">${cap == null ? '<span class="pill n" title="no cap typed, so this key is never skipped for running low">uncapped</span>' : mins(cap) + " min"}</td>
+        <td class="mono">${mins(used)}</td>
         <td class="mono" style="color:${left != null && left <= 0 ? "#fb7185" : "#cfe6ef"}">${left == null ? "uncapped" : mins(left) + " min"}</td>
         <td class="mono">${N(k.priority, 100)}</td>
         <td style="white-space:nowrap">${k.enabled === false ? '<span class="pill no">disabled</span>' : '<span class="pill yes">enabled</span>'} <button data-act="tk-toggle" data-id="${k.id}">${k.enabled === false ? "enable" : "disable"}</button></td>
@@ -5170,9 +5132,10 @@
         <td class="muted">${errCell(k.last_error)}${k.last_error_at ? `<div class="muted">${when(k.last_error_at)}</div>` : ""}</td>
         <td style="white-space:nowrap">
           <button data-act="tk-edit" data-id="${k.id}">Edit</button>
+          <button data-act="tk-off" data-id="${k.id}">off shelf</button>
           <button data-act="tk-del" data-id="${k.id}" class="danger">Delete</button>
         </td></tr>`;
-    }).join("") || '<tr><td colspan="10" class="muted">No DeCart key is linked, so every new account is told the lines are busy and fal.ai is billed nothing. Add one above and press Verify.</td></tr>';
+    }).join("") || '<tr><td colspan="10" class="muted">No key is on the trial shelf, so every new account is told the lines are busy and your paid balance is billed nothing. Add one above and press Verify.</td></tr>';
   }
 
   function clearTkForm() {
@@ -5184,30 +5147,34 @@
     msg("tkMsg", "");
   }
 
-  $("tkVerify").onclick = () => runVerify("decart", $("tkKey").value.trim(), $("tkId").value, { prefix: "tk", box: $("tkResult") });
+  // The free-minute key IS a picture-line key, so the check asks the picture line. Nothing about the
+  // verification is trial-specific: it is the same handshake the Key pool tab runs on its Reactor
+  // column, and it bills no inference either way.
+  $("tkVerify").onclick = () => runVerify("reactor", $("tkKey").value.trim(), $("tkId").value, { prefix: "tk", box: $("tkResult") });
   $("tkKey").oninput = () => { setChip("tk", "", "not tested"); $("tkResult").className = "presult"; };
   $("tkClear").onclick = clearTkForm;
 
   $("tkSave").onclick = async () => {
     msg("tkMsg", "");
-    if (!hasTrialCols) return msg("tkMsg", "The DeCart columns are not in the database yet — run the dual-engine migration, then reload this page.");
+    if (!hasShelfCol) return msg("tkMsg", "The trial shelf is not in the database yet — apply the free-minute migration, then reload this page.");
     const id = $("tkId").value;
     const key = $("tkKey").value.trim();
     const label = $("tkLabel").value.trim();
     if (!label) return msg("tkMsg", "Give the key a label, e.g. “Trial key 3”.");
-    if (!id && !key) return msg("tkMsg", "Paste the DeCart API key you want to add.");
+    if (!id && !key) return msg("tkMsg", "Paste the picture-line API key you want the free minute to run on.");
     const row = {
       label,
       enabled: $("tkEnabled").checked,
       priority: N($("tkPriority").value, 100),
-      trial_minutes_budget: $("tkBudget").value.trim() === "" ? null : N($("tkBudget").value),
+      daily_minute_cap: $("tkBudget").value.trim() === "" ? null : Math.max(0, N($("tkBudget").value)),
+      for_trial_key: true,
     };
-    if (key) row.decart_key = key;
+    if (key) row.reactor_key = key;
     const res = id ? await sb.from("gateway_keys").update(row).eq("id", id) : await sb.from("gateway_keys").insert(row);
     if (res.error) return msg("tkMsg", res.error.message);
     msg("tkMsg", id
       ? "Updated. The stored key stays as it is unless you pasted over it — press Verify on the row to re-check it."
-      : "Saved to the trial pool. Press Verify on the new row before trusting it with a trial.", "ok");
+      : "Saved on the trial shelf. Press Verify on the new row before trusting it with a free minute.", "ok");
     clearTkForm();
     await Promise.all([loadKeys(), loadSupply()]);
   };
@@ -5250,32 +5217,53 @@
       if (first) cards.innerHTML = "";
       return msg("supplyMsg", err.message + (err instanceof SignedOut ? " — the numbers above are the last ones read." : ""));
     }
-    const { data: open } = await sb.from("admin_live_sessions").select("engine");
-    const onTrial = (open || []).filter((r) => r.engine === "decart").length;
+    // The open calls are read off the call rows themselves, not the view: the view carries no
+    // free-minute mark, and a call on the picture line is a free minute only when the gate said so at
+    // the moment it was booked. A database the migration has not reached has no such column, so the
+    // read is repeated without it and the oldest counting rule — that line's name meant a trial —
+    // stands in for it, which is exactly what it did before the minute moved.
+    let open = null;
+    {
+      const live = (cols) => sb.from("usage_sessions").select(cols).is("ended_at", null);
+      const withFlag = await live("engine, on_trial");
+      if (withFlag.error) {
+        const plain = await live("engine");
+        open = plain.data || [];
+        hasTrialFlag = !plain.error;
+        if (plain.error) return msg("supplyMsg", plain.error.message);
+      } else {
+        open = withFlag.data || [];
+        hasTrialFlag = true;
+      }
+    }
+    const isOpenTrial = (r) => hasTrialFlag ? r.on_trial === true : r.engine === "decart";
+    const onTrial = open.filter(isOpenTrial).length;
     // Three lines, three numbers. Counting a new-line call as "paid" here would hide the one figure
-    // he needs the moment he closes Lucy: how much of the fleet is sitting on the new service.
-    const onLucy = (open || []).filter((r) => r.engine === "fal").length;
-    const onNewLine = (open || []).filter((r) => r.engine === "reactor").length;
+    // he needs the moment he closes Lucy: how much of the fleet is sitting on the new service. A
+    // free minute is counted apart even though it now runs on the same line, because it is his trial
+    // supply being spent, not a paying customer.
+    const onLucy = open.filter((r) => r.engine === "fal").length;
+    const onNewLine = open.filter((r) => r.engine === "reactor" && !isOpenTrial(r)).length;
     $("supplyCards").innerHTML = [
       [N(supply.keys_ready), "trial keys able to serve"],
-      [mins(supply.minutes_remaining) + " min", "budgeted minutes left"],
+      [mins(supply.minutes_remaining) + " min", "free minutes left on today's caps"],
       [N(supply.uncapped_keys), "of those keys uncapped"],
-      // Three lines, three numbers, in the order the app names them. Counting a new-line call as
+      // Three numbers, in the order the app names them. Counting a new-line call as
       // "paid" would hide the one figure he needs the moment he closes Lucy.
-      [onTrial + " / " + onLucy + " / " + onNewLine, "calls running now: trial / Lucy / new line"],
+      [onTrial + " / " + onLucy + " / " + onNewLine, "calls running now: free minute / Lucy / new line"],
     ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
     if (N(supply.keys_ready) === 0) {
-      msg("supplyMsg", "Not one trial key can serve a call right now, so a new account is told the lines are busy and fal.ai is billed nothing. Add or re-enable a DeCart key above.");
+      msg("supplyMsg", "Not one key on the trial shelf can serve a call right now, so a new account is told the lines are busy and your paid balance is billed nothing. Add, re-enable, or raise the cap on a trial key above.");
     } else {
       msg("supplyMsg", N(supply.uncapped_keys) > 0
-        ? "At least one key has no budget typed, so the minutes figure above counts only the keys you gave a budget to."
+        ? "At least one key has no cap typed for today, so the minutes figure above counts only the keys you gave a cap to."
         : "", "ok");
     }
   }
   $("engineRefresh").onclick = () => loadSupply();
 
   function setTrialInputs(on) {
-    ["engTrialEnabled", "engTrialMinutes", "engTrialCeiling", "engFalFallback", "engSave"].forEach((id) => { $(id).disabled = !on; });
+    ["engTrialEnabled", "engTrialMinutes", "engTrialCeiling", "engSave"].forEach((id) => { $(id).disabled = !on; });
   }
 
   $("engSave").onclick = async () => {
@@ -5291,14 +5279,14 @@
       trial_enabled: $("engTrialEnabled").checked,
       trial_video_minutes: Math.max(0, N(trialMinutes, 0)),
       max_concurrent_trial_sessions: N($("engTrialCeiling").value, 0) > 0 ? Math.floor(N($("engTrialCeiling").value)) : null,
-      allow_fal_when_no_decart: $("engFalFallback").checked,
     };
-    if (row.allow_fal_when_no_decart && !confirm("Fall back to the paid service when the trial pool is empty? Every free trial after that bills fal.ai at the paid rate.")) return;
+    // No fallback row is written: the gate has no clause that spends a paid balance on a free minute,
+    // so an old `allow_fal_when_no_decart` setting left in the config changes nothing about a call.
     const { error } = await sb.from("app_config").update(row).eq("id", 1);
     if (error) return msg("engMsg", error.message);
     msg("engMsg", row.trial_enabled
-      ? `Saved. New accounts get ${mins(row.trial_video_minutes)} free video minute${row.trial_video_minutes === 1 ? "" : "s"} served by the trial pool, starting now.`
-      : "Saved. The free trial is off: no account is granted trial minutes and no DeCart key is used.", "ok");
+      ? `Saved. New accounts get ${mins(row.trial_video_minutes)} free video minute${row.trial_video_minutes === 1 ? "" : "s"} served by the trial keys, starting now.`
+      : "Saved. The free trial is off: no account is granted a free minute and no trial key is dialled.", "ok");
     await Promise.all([loadSupply(), loadKeys()]);
   };
 
@@ -5690,21 +5678,30 @@
   // for.
   async function loadSessions() {
     const since = new Date(serverNowMs() - 3 * 86_400_000).toISOString();
-    const cols = "id, user_id, tab, modality, device_id, engine, decart_key_id, reactor_key_id, started_at, lease_started_at, lease_expires_at, real_minutes, billed_minutes, pending_debit, ended_at";
+    const cols = "id, user_id, tab, modality, device_id, engine, decart_key_id, reactor_key_id, started_at, lease_started_at, lease_expires_at, real_minutes, billed_minutes, pending_debit, ended_at, on_trial";
     let { data, error } = await sb.from("usage_sessions")
       .select(cols)
       .gte("started_at", since)
       .order("started_at", { ascending: false })
       .limit(1000);
-    // A panel redeployed before the third-line migration runs must still show this table, so the new
-    // column is dropped and the read repeated rather than leaving an error where the calls are.
+    // on_trial is the newest column named here and arrives with the free-minute migration, so it is
+    // dropped first; reactor_key_id came one build earlier and goes next. A panel redeployed ahead of
+    // either must still show this table rather than leave an error where the calls are.
     if (error) {
+      CALL_TRIAL_FLAG = false;
       ({ data, error } = await sb.from("usage_sessions")
-        .select(cols.replace(", reactor_key_id", ""))
+        .select(cols.replace(", on_trial", ""))
         .gte("started_at", since)
         .order("started_at", { ascending: false })
         .limit(1000));
-    }
+      if (error) {
+        ({ data, error } = await sb.from("usage_sessions")
+          .select(cols.replace(", on_trial", "").replace(", reactor_key_id", ""))
+          .gte("started_at", since)
+          .order("started_at", { ascending: false })
+          .limit(1000));
+      }
+    } else CALL_TRIAL_FLAG = true;
     if (error) return msg("sessMsg", error.message);
     HIST = data || [];
     await emailsOf(HIST.map((r) => r.user_id));
@@ -5734,11 +5731,14 @@
   }
 
   function engCell(r) {
-    // A trial call and a new-line call each name the key that carried them, because both keys are
-    // separate accounts at their own service. A paid-line call is left as it has always been read.
+    // A free minute and a paid call can now share one line name, so the row says whose minute it was
+    // rather than only which line carried it. Each line names the key that served it, because every
+    // one of these keys is a separate account at its own service.
+    const free = CALL_TRIAL_FLAG ? r.on_trial === true : r.engine === "decart";
+    const eng = free && r.engine === "reactor" ? "trial" : r.engine;
     const keyId = r.engine === "decart" ? r.decart_key_id : r.engine === "reactor" ? r.reactor_key_id : null;
     return r.engine
-      ? `<span class="pill ${ENGINE_PILL[r.engine] || "n"}">${ENGINE_LABEL[r.engine] || r.engine}</span>${keyId ? `<div class="muted">key ${shortId(keyId)}</div>` : ""}`
+      ? `<span class="pill ${ENGINE_PILL[eng] || "n"}">${ENGINE_LABEL[eng] || r.engine}</span>${keyId ? `<div class="muted">key ${shortId(keyId)}</div>` : ""}`
       : '<span class="muted">—</span>';
   }
 
@@ -7030,7 +7030,7 @@
       $("kDefault").checked = !!row.is_default;
       $("kForUnlimited").checked = !!row.for_unlimited_accounts;
       setChip("vid", "", "not tested"); setChip("voice", "", "not tested"); setChip("new", "", "not tested");
-      msg("keyMsg", `Editing “${row.label || shortId(id)}”. Stored keys stay exactly as they are unless you paste over them${row.trial_key_tail ? ", and its DeCart trial key is edited on the DeCart keys tab" : ""}${row.reactor_key_tail ? ` — this row already holds a new-line key ending ${row.reactor_key_tail}` : ""}.`, "ok");
+      msg("keyMsg", `Editing “${row.label || shortId(id)}”. Stored keys stay exactly as they are unless you paste over them${row.for_trial_key ? ", and its free-minute key is edited on the Trial keys tab" : ""}${row.reactor_key_tail ? ` — this row already holds a new-line key ending ${row.reactor_key_tail}` : ""}.`, "ok");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -7038,7 +7038,7 @@
       const box = document.querySelector(`[data-vres="tk:${id}"]`);
       if (!box) return;
       b.disabled = true;
-      await runVerify("decart", "", id, { box });
+      await runVerify("reactor", "", id, { box });
       b.disabled = false;
       await loadSupply();
       return;
@@ -7048,12 +7048,12 @@
       if (!row) return;
       $("tkId").value = row.id; $("tkLabel").value = row.label || "";
       $("tkKey").value = "";
-      $("tkBudget").value = row.trial_minutes_budget ?? "";
+      $("tkBudget").value = row.daily_minute_cap ?? "";
       $("tkPriority").value = N(row.priority, 100);
       $("tkEnabled").checked = row.enabled !== false;
       setChip("tk", "", "not tested");
       $("tkResult").className = "presult";
-      msg("tkMsg", `Editing “${row.label || shortId(id)}” (${row.trial_key_tail}). The stored DeCart key stays as it is unless you paste a new one.`, "ok");
+      msg("tkMsg", `Editing “${row.label || shortId(id)}”${row.reactor_key_tail ? ` (key ending ${row.reactor_key_tail})` : " (no key stored on this row yet)"}. The stored picture-line key stays as it is unless you paste a new one.`, "ok");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -7061,16 +7061,31 @@
       const row = KEY_ROWS.find((k) => k.id === id);
       const { error } = await sb.from("gateway_keys").update({ enabled: !(row?.enabled !== false) }).eq("id", id);
       if (error) return msg("tkMsg", error.message);
-      msg("tkMsg", row?.enabled === false ? "Enabled — this key is back in the trial rotation." : "Disabled — no trial call will be served by this key again.", "ok");
+      msg("tkMsg", row?.enabled === false ? "Enabled — this key is back in the free-minute rotation." : "Disabled — no free minute will be served by this key again.", "ok");
+      await Promise.all([loadKeys(), loadSupply()]);
+      return;
+    }
+    // Taking a row OFF the shelf is the reversible half of removing a trial key: every secret on the
+    // row stays where it is, the paid columns on the Key pool tab keep working, and the free minute
+    // simply stops being served from it. Deleting is the other thing, and when the row also carries a
+    // paid key the confirm says which of his money is on the line.
+    if (b.dataset.act === "tk-off") {
+      const row = KEY_ROWS.find((k) => k.id === id);
+      const { error } = await sb.from("gateway_keys").update({ for_trial_key: false }).eq("id", id);
+      if (error) return msg("tkMsg", error.message);
+      msg("tkMsg", `“${row?.label || shortId(id)}” is off the trial shelf. Its keys are untouched, and the free minute no longer dials it.`, "ok");
       await Promise.all([loadKeys(), loadSupply()]);
       return;
     }
     if (b.dataset.act === "tk-del") {
       const row = KEY_ROWS.find((k) => k.id === id);
-      if (!confirm(`Delete “${row?.label || shortId(id)}” (${row?.trial_key_tail})? Trials already served by it are not changed.`)) return;
+      const also = [row?.video_key_tail && "a paid video key", row?.reactor_key_tail && "a new-line key", row?.voice_key_tail && "a voice key"].filter(Boolean);
+      if (!confirm(also.length
+        ? `Delete the WHOLE row “${row?.label || shortId(id)}”? It also carries ${also.join(" and ")}, and deleting removes those too — press Cancel and take it off the trial shelf instead if you only mean the free minute.`
+        : `Delete “${row?.label || shortId(id)}”${row?.reactor_key_tail ? ` (key ending ${row.reactor_key_tail})` : ""}? Free minutes already served by it are not changed.`)) return;
       const { error } = await sb.from("gateway_keys").delete().eq("id", id);
       if (error) return msg("tkMsg", error.message);
-      msg("tkMsg", "Deleted from the trial pool.", "ok");
+      msg("tkMsg", "Deleted from the trial shelf.", "ok");
       await Promise.all([loadKeys(), loadSupply()]);
       return;
     }
@@ -7195,8 +7210,7 @@
     $("engTrialEnabled").checked = data.trial_enabled === true;
     $("engTrialMinutes").value = N(data.trial_video_minutes, 1);
     $("engTrialCeiling").value = data.max_concurrent_trial_sessions ?? 0;
-    $("engFalFallback").checked = data.allow_fal_when_no_decart === true;
-    if (!hasTrialCfg) msg("engMsg", "The trial columns are not in the database yet — run the dual-engine migration, then reload this page.");
+    if (!hasTrialCfg) msg("engMsg", "The trial columns are not in the database yet — apply the migration, then reload this page.");
 
     // The first-call line: same probe-then-fallback, because a panel redeployed before
     // 20261111120000 would fail the whole save by naming a column that is not there yet.
@@ -7392,10 +7406,12 @@
   }
 
   // Which line a call runs on, named the way the Key pool tab names it, and never as a bare engine
-  // string: 'trial' here means the free-video machine, which no picture switch ever touches.
+  // string. The free minute is not one of this card's answers any more — it is served by the trial
+  // keys, and this read is of paid accounts — so the only legacy name left to spell out is a row
+  // written before the free minute moved, which no picture switch touches.
   function linePill(e) {
     if (e === "reactor") return '<span class="pill yes">new line</span>';
-    if (e === "decart") return '<span class="pill n">trial machine</span>';
+    if (e === "decart") return '<span class="pill n">retired trial line</span>';
     if (e === "fal") return '<span class="pill warn">Lucy</span>';
     return '<span class="muted">—</span>';
   }
