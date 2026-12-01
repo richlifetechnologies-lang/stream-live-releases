@@ -4873,19 +4873,9 @@
     // to whichever key the pool listed first, and Assign writes a live key.
     $("asKey").innerHTML = '<option value="">pick a key</option>'
       + KEY_ROWS.map((k) => `<option value="${k.id}">${esc(k.label || shortId(k.id))}</option>`).join("");
-    // His rule, twice now: the switched-off calls must SHOW on this tab, the way a line-busy or an
-    // error message shows, not wait for a click. So a key with anything wrong on it opens its own list
-    // after every refresh. A clean key stays folded, and its + still reads all of its calls.
-    if (hasCallsCol) {
-      const open = KEY_ROWS.filter((k) => N(k.blank_24h) + N(k.lost_24h) > 0);
-      open.forEach((k) => {
-        const row = $("keysTable").querySelector(`[data-keycalls="${k.id}"]`);
-        const btn = $("keysTable").querySelector(`button[data-calls="${k.id}"]`);
-        if (row) row.style.display = "";
-        if (btn) btn.textContent = "−";
-      });
-      await Promise.all(open.map((k) => openKeyCalls(k.id)));
-    }
+    // The calls stay behind the + on every key, problem ones included: his rule is that a list on
+    // this tab folds, because the page cannot be allowed to run down the screen. What shows without a
+    // click is the count itself — the no-picture and switched-off pills in the Calls cell above.
     stamp("poolWhen");
     await Promise.all([loadKeyUsage(), loadAssignments(), loadCallFailures()]);
   }
