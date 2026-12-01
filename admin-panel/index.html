@@ -214,6 +214,7 @@
       <button data-tab="split">Trial vs Paid</button>
       <button data-tab="burn">Burn rates</button>
       <button data-tab="sessions">Calls</button>
+      <button data-tab="picture">Picture</button>
       <button data-tab="ends">Call ends</button>
       <button data-tab="busy">Busy line</button>
       <button data-tab="airtime">Airtime</button>
@@ -1069,6 +1070,7 @@
         <div id="sessMsg"></div>
       </div>
 
+
       <div class="card">
         <div class="row" style="justify-content:space-between;align-items:center">
           <h2 style="font-size:14px;margin:0">Every call in the last 3 days</h2>
@@ -1092,6 +1094,43 @@
           </table>
         </div>
         <div id="histMsg"></div>
+      </div>
+    </section>
+
+    <!-- ══ TAB: PICTURE ═══════════════════════════════════════════════════════════ -->
+    <section id="tab-picture" class="hidden">
+      <div class="card">
+        <h2 style="font-size:14px;margin:0 0 10px">Picture quality, read per account</h2>
+        <p class="muted" style="margin:0 0 6px">
+          <b>Per account, not per call.</b> The Calls tab is the right shape for one customer's
+          complaint and the wrong shape for a pattern: twenty calls of his that each showed six
+          frames of twenty-two is one line to fix, while twenty customers showing it once each is a fleet and a
+          different fix entirely. These are the same reports, grouped by who dialled. The <b>+</b> opens that
+          account's own calls. A <b>—</b> means that install has not reported the figure yet, not that the
+          line measured nothing.
+        </p>
+        <div style="overflow:auto">
+          <table id="slowTable">
+            <thead><tr><th>Account</th><th style="text-align:right">Calls reported</th><th style="text-align:right">Showed less than arrived</th><th style="text-align:right">Picture gave ground</th><th style="text-align:right">Usual delay</th><th style="text-align:right">Usual rate the line sent</th><th style="text-align:right">Photo dialled</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="slowMsg"></div>
+
+        <p class="muted" style="margin:16px 0 6px">
+          <b>Photos refused before the dial.</b> A refused photo never becomes a call, so this list is the only
+          place the picture gate can be seen at all: how often it fires, on whom, and for which of its reasons.
+          Read it against the calls on the Calls tab — a gate firing on nearly everybody is set too tight, and
+          one that has never fired is set too loose. Each refusal is a photo he was asked to replace, never a
+          fault on his machine.
+        </p>
+        <div style="overflow:auto">
+          <table id="refusalTable">
+            <thead><tr><th>Account</th><th style="text-align:right">Refused</th><th style="text-align:right">Too small</th><th style="text-align:right">Busy background</th><th style="text-align:right">Too large</th><th style="text-align:right">Could not read</th><th style="text-align:right">Busiest refused</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="refusalMsg"></div>
       </div>
     </section>
 
@@ -1668,6 +1707,16 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = (id) => document.getElementById(id);
   const N = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
+  // Number(null) is 0, so N cannot tell "measured as nothing" from "never measured" — and a column the
+  // app has only just started filling is empty for every install that has not updated yet. Absent
+  // figures must stay absent here: an account whose line never reported a delay has to read as a dash,
+  // not as "0 ms", which is a measurement of a healthy line rather than the absence of one.
+  const NUM = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+  // "Nothing has been reported yet" is not a fault, and a red line under a card that is simply empty
+  // sends him looking for a break that is not there. Only a read that genuinely failed keeps the alarm
+  // colour, so the test names those branches' own wording and never the bare word "refused" — half the
+  // honest sentences on this tab are about photos the gate refused, and none of them is a fault.
+  const noteCls = (t) => (/could not|was refused:|none of them|signed out/i.test(String(t || "")) ? "err" : "muted");
   const FEATURES = ["video", "voice", "portrait_obs"];
   const FEATURE_LABEL = { video: "Video calls", voice: "Voice / audio", portrait_obs: "Portrait OBS output" };
   const MODALITIES = ["video", "audio", "video_audio"];
@@ -2058,6 +2107,11 @@
   // only when the read asked and nothing was there; when the read was refused, that is a different
   // fact about a different thing, and the page now says which one it has.
   let PIC_NOTE = "";
+  // The photos the app refused before a call opened, for the same window. A refusal is the one
+  // picture-side fault that never reaches the call list — there is no session to hang it on — so
+  // without this the photo gate is a number nobody can see the effect of.
+  let REFUSALS = [];
+  let REFUSAL_NOTE = "";
   // The same step-down rule the subscriptions read uses: the picture-model columns only exist once
   // their migration has run, and this page can be deployed ahead of it. The switch stays visible
   // either way — hiding
@@ -2182,6 +2236,7 @@
     voices: [loadVoices],
     burn: [loadRates, loadUnlimitedRate],
     sessions: [loadSessions],
+    picture: [loadSessions],
     ends: [loadEnds],
     busy: [loadBusy],
     airtime: [loadAirtime],
@@ -5726,8 +5781,31 @@
         ? String(err.message)
         : `the picture read was refused: ${String(err.message || err)}`;
     }
+    // The refusals read runs after the reports because the accounts it names are the ones the
+    // picture rows just filled the email map with. It answers empty, not broken, when its table has
+    // not been created yet: a card that says it has nothing is the truth about that database.
+    REFUSALS = [];
+    REFUSAL_NOTE = "";
+    try {
+      const f = await api({ action: "refusals", since });
+      REFUSALS = (f.rows || []).filter((r) => r && r.user_id);
+      if (f.missing) REFUSAL_NOTE = `the photo refusals could not be read: ${f.missing}`;
+      // Nothing refused needs saying once, and the table under it already says it. This note is kept
+      // for the case the table cannot tell apart: records came back, but none of them names an
+      // account, so an empty list here is a broken read rather than a quiet gate.
+      else if (!REFUSALS.length && (f.rows || []).length) REFUSAL_NOTE = `the refusal read returned ${f.rows.length} records and none of them names an account`;
+      await emailsOf(REFUSALS.map((r) => r.user_id));
+    } catch (err) {
+      REFUSALS = [];
+      REFUSAL_NOTE = err instanceof SignedOut
+        ? String(err.message)
+        : `the photo refusal read was refused: ${String(err.message || err)}`;
+    }
+    await emailsOf(Object.values(PICTURE).map((r) => r.user_id));
     renderOpenLeases();
     renderHist();
+    renderSlow();
+    renderRefusals();
   }
 
   function engCell(r) {
@@ -5784,13 +5862,32 @@
   // The whole of it, folded shut under its own call: the format that arrived, the decoder that
   // answered, what the startup measurement said this machine could afford, and whether the app put
   // the formats in this machine's order or was refused and left it alone.
+  // "1088x1920" as an area, so two size strings can be compared. An unparsable one is 0, which every
+  // caller treats as "not reported" rather than as "shrank to nothing".
+  function picArea(size) {
+    const m = /^(\d+)\s*[x×]\s*(\d+)$/.exec(String(size || "").trim());
+    return m ? Number(m[1]) * Number(m[2]) : 0;
+  }
+
   function picDetailRow(r) {
     const p = PICTURE[String(r.id)];
     if (!p) return "";
     const cell = (l, v) => (v ? `<span class="muted">${l}:</span> <b>${esc(String(v))}</b>` : "");
+    // The call's ending size against the largest it was shown: the line giving ground mid-call, in
+    // the machine's own numbers rather than in the customer's description of a stutter.
+    const peak = picArea(p.peak_size), last = picArea(p.frame_size);
+    const shrank = peak > 0 && last > 0 && last < peak * 0.75;
     const bits = [
       cell("decoded", N(p.decoded_fps, -1) >= 0 ? p.decoded_fps + " fps" : ""),
       cell("frames this machine threw away", p.dropped_frames),
+      cell("delay", p.rtt_ms != null ? p.rtt_ms + " ms" : ""),
+      cell("jitter", p.jitter_ms != null ? p.jitter_ms + " ms" : ""),
+      p.packets_lost != null ? cell("packets lost", p.packets_lost) : "",
+      cell("the line sent", p.incoming_kbps != null ? p.incoming_kbps + " kbps" : ""),
+      cell("largest picture it got", p.peak_size),
+      shrank ? `<span class="muted">the picture gave ground:</span> <b>${esc(p.peak_size)} → ${esc(p.frame_size)}</b>` : "",
+      cell("dialled with a photo of", p.photo_width ? `${p.photo_width}x${p.photo_height}` : ""),
+      p.photo_busy != null ? cell("how crowded that photo was", p.photo_busy) : "",
       cell("decoder", p.decoder),
       cell("this machine was measured as", p.budget_tier),
       cell("what it can decode", p.formats),
@@ -5817,8 +5914,16 @@
       // to look at without anybody having to describe a stutter first.
       [rows.filter((r) => {
         const p = PICTURE[String(r.id)];
-        return p && N(p.arrived_fps, -1) >= 3 && N(p.shown_fps, -1) >= 0 && N(p.shown_fps) < N(p.arrived_fps) * 0.6;
+        const a = p && NUM(p.arrived_fps), s = p && NUM(p.shown_fps);
+        return a !== null && a >= 3 && s !== null && s < a * 0.6;
       }).length, "calls that showed less than arrived"],
+      // The same fault from the line's side: the picture arrived and then was made smaller to stay in
+      // the call. Counted off the reports, not off a customer's description, because the two ends of
+      // the cable are fixed by different people.
+      [Object.values(PICTURE).filter((p) => {
+        const peak = picArea(p.peak_size), last = picArea(p.frame_size);
+        return peak > 0 && last > 0 && last < peak * 0.75;
+      }).length, "calls where the picture gave ground"],
     ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
     $("histTable").querySelector("tbody").innerHTML = shown.map((r) => `<tr>
         <td><b>${esc(EMAIL_OF[r.user_id] || shortId(r.user_id))}</b></td>
@@ -5851,6 +5956,150 @@
     const open = row.style.display === "none";
     row.style.display = open ? "" : "none";
     btn.textContent = open ? "−" : "+";
+  });
+
+  // ── the picture reports read per account ────────────────────────────────────────────────
+  //
+  // One customer whose calls all arrive short is a line, a key or a place to fix; the same figure
+  // spread thin across a hundred customers is a fleet, and the two are fixed by different people in
+  // different weeks. The per-call table cannot show the difference at all, because it has no view of
+  // a customer's calls as a set. Worst first, and each account's own calls folded under a plus so the
+  // list costs no page length until somebody asks for it.
+  function renderSlow() {
+    const by = {};
+    for (const p of Object.values(PICTURE)) {
+      if (!p.user_id) continue;
+      (by[p.user_id] = by[p.user_id] || []).push(p);
+    }
+    const groups = Object.keys(by).map((uid) => {
+      const list = by[uid];
+      const gave = (p) => {
+        const peak = picArea(p.peak_size), last = picArea(p.frame_size);
+        return peak > 0 && last > 0 && last < peak * 0.75;
+      };
+      const mid = (vals) => {
+        const a = vals.slice().sort((x, y) => x - y);
+        return a.length ? a[Math.floor(a.length / 2)] : null;
+      };
+      // The middle call's figure, not the average: one long call should not carry an account's number.
+      const edges = list.map((p) => Math.max(NUM(p.photo_width) ?? 0, NUM(p.photo_height) ?? 0)).filter((v) => v > 0);
+      const busy = list.map((p) => NUM(p.photo_busy)).filter((v) => v !== null);
+      const known = (vals) => vals.map((p) => NUM(p)).filter((v) => v !== null);
+      return {
+        uid, list,
+        thin: list.filter((p) => {
+          const a = NUM(p.arrived_fps), s = NUM(p.shown_fps);
+          return a !== null && a >= 3 && s !== null && s < a * 0.6;
+        }).length,
+        gave: list.filter(gave).length,
+        rtt: mid(known(list.map((p) => p.rtt_ms))),
+        kbps: mid(known(list.map((p) => p.incoming_kbps))),
+        edge: edges.length ? Math.min(...edges) + "–" + Math.max(...edges) : "",
+        busiest: busy.length ? Math.max(...busy) : null,
+      };
+    }).sort((a, b) => (b.thin - a.thin) || (b.gave - a.gave) || (b.list.length - a.list.length));
+    const shown = groups.slice(0, 60);
+    const pill = (n) => (n ? `<span class="pill ${n >= 3 ? "warn" : "n"}">${n}</span>` : "0");
+    $("slowTable").querySelector("tbody").innerHTML = shown.map((g) => `<tr>
+        <td><b>${esc(EMAIL_OF[g.uid] || shortId(g.uid))}</b></td>
+        <td class="mono" style="text-align:right">${g.list.length}</td>
+        <td class="mono" style="text-align:right">${pill(g.thin)}</td>
+        <td class="mono" style="text-align:right">${pill(g.gave)}</td>
+        <td class="mono" style="text-align:right">${g.rtt == null ? "—" : g.rtt + " ms"}</td>
+        <td class="mono" style="text-align:right">${g.kbps == null ? "—" : g.kbps + " kbps"}</td>
+        <td class="mono" style="text-align:right">${g.edge ? esc(g.edge + " px" + (g.busiest == null ? "" : " · " + g.busiest)) : "—"}</td>
+        <td style="white-space:nowrap"><button data-slow="${esc(g.uid)}" style="padding:1px 6px">+</button></td></tr>${slowDetail(g)}`).join("")
+      || '<tr><td colspan="8" class="muted">No picture report in this window names an account.</td></tr>';
+    const slowNote = groups.length
+      ? (groups.length > shown.length ? `Showing the ${shown.length} accounts with the most reports, of ${groups.length}.` : "")
+      : PIC_NOTE;
+    msg("slowMsg", slowNote, noteCls(slowNote));
+  }
+
+  // That account's own calls, newest first, one line each: the same figures the per-call row prints,
+  // gathered where they can be read as a pattern instead of as an accident.
+  function slowDetail(g) {
+    const list = g.list.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const lines = list.slice(0, 40).map((p) => {
+      const a = N(p.arrived_fps, -1), s = N(p.shown_fps, -1);
+      return `<div>${esc([
+        when(p.created_at),
+        p.line || "—",
+        a >= 0 && s >= 0 ? a.toFixed(1) + " → " + s.toFixed(1) + " fps" : "no count",
+        p.rtt_ms != null ? "delay " + p.rtt_ms + " ms" : "",
+        p.incoming_kbps != null ? "sent " + p.incoming_kbps + " kbps" : "",
+        N(p.packets_lost, 0) > 0 ? "lost " + p.packets_lost : "",
+        p.peak_size && p.frame_size && p.frame_size !== p.peak_size ? p.peak_size + " → " + p.frame_size : (p.frame_size || ""),
+        N(p.photo_width, 0) > 0 ? "photo " + p.photo_width + "x" + p.photo_height + (p.photo_busy != null ? " busy " + p.photo_busy : "") : "",
+      ].filter(Boolean).join("  ·  "))}</div>`;
+    }).join("");
+    const more = list.length > 40 ? `<div class="muted">…and ${list.length - 40} older calls in this window.</div>` : "";
+    return `<tr data-slow-for="${esc(g.uid)}" style="display:none"><td colspan="8" class="muted" style="font-size:11px;line-height:1.7">${lines}${more}</td></tr>`;
+  }
+
+  // ── the photo gate's refusals, read per account ─────────────────────────────────────────
+  //
+  // A refused photo never opens a session, so this list is the only place the gate exists. It is the
+  // difference between a threshold that quietly protects every call and one that quietly turns
+  // customers away, and neither can be argued from the code — only counted.
+  function renderRefusals() {
+    const by = {};
+    for (const r of REFUSALS) (by[r.user_id] = by[r.user_id] || []).push(r);
+    const groups = Object.keys(by).map((uid) => {
+      const list = by[uid];
+      const count = (why) => list.filter((r) => r.reason === why).length;
+      const busy = list.map((r) => NUM(r.busy)).filter((v) => v !== null);
+      return {
+        uid, list,
+        small: count("small"), crowded: count("busy"), big: count("too_big"), unread: count("unreadable"),
+        busiest: busy.length ? Math.max(...busy) : null,
+      };
+    }).sort((a, b) => (b.list.length - a.list.length) || (b.crowded - a.crowded));
+    const shown = groups.slice(0, 60);
+    const num = (n) => (n ? `<span class="pill n">${n}</span>` : "0");
+    $("refusalTable").querySelector("tbody").innerHTML = shown.map((g) => `<tr>
+        <td><b>${esc(EMAIL_OF[g.uid] || shortId(g.uid))}</b></td>
+        <td class="mono" style="text-align:right">${g.list.length}</td>
+        <td class="mono" style="text-align:right">${num(g.small)}</td>
+        <td class="mono" style="text-align:right">${num(g.crowded)}</td>
+        <td class="mono" style="text-align:right">${num(g.big)}</td>
+        <td class="mono" style="text-align:right">${num(g.unread)}</td>
+        <td class="mono" style="text-align:right">${g.busiest == null ? "—" : g.busiest}</td>
+        <td style="white-space:nowrap"><button data-refusal="${esc(g.uid)}" style="padding:1px 6px">+</button></td></tr>${refusalDetail(g)}`).join("")
+      || '<tr><td colspan="8" class="muted">No photo was refused by an account in this window.</td></tr>';
+    const refusalNote = groups.length
+      ? (groups.length > shown.length ? `Showing the ${shown.length} accounts with the most refusals, of ${groups.length}.` : "")
+      : REFUSAL_NOTE;
+    msg("refusalMsg", refusalNote, noteCls(refusalNote));
+  }
+
+  // Each refusal in the account's own words of measurement: the reason, the file as it arrived and how
+  // crowded the scene behind the face scored. These are the rows that decide whether the cut is right.
+  function refusalDetail(g) {
+    const list = g.list.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const lines = list.slice(0, 40).map((r) => `<div>${esc([
+      when(r.created_at),
+      r.reason === "too_big" ? "too large" : r.reason === "busy" ? "busy background" : r.reason === "small" ? "too small" : "could not be read",
+      N(r.width, 0) > 0 ? r.width + "x" + r.height : "no size",
+      N(r.bytes, 0) > 0 ? Math.round(N(r.bytes) / 1024) + " KB" : "",
+      r.busy != null ? "busy " + r.busy : "",
+    ].filter(Boolean).join("  ·  "))}</div>`).join("");
+    const more = list.length > 40 ? `<div class="muted">…and ${list.length - 40} older refusals in this window.</div>` : "";
+    return `<tr data-refusal-for="${esc(g.uid)}" style="display:none"><td colspan="8" class="muted" style="font-size:11px;line-height:1.7">${lines}${more}</td></tr>`;
+  }
+
+  // One fold listener for both grouped tables, opened per press and closed again — the rows fold, the
+  // figures above them never do.
+  [["slowTable", "slow"], ["refusalTable", "refusal"]].forEach(([table, kind]) => {
+    $(table).addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest(`button[data-${kind}]`) : null;
+      if (!btn) return;
+      const row = $(table).querySelector(`tr[data-${kind}-for="${btn.dataset[kind]}"]`);
+      if (!row) return;
+      const open = row.style.display === "none";
+      row.style.display = open ? "" : "none";
+      btn.textContent = open ? "−" : "+";
+    });
   });
 
   $("reapAll").onclick = async () => {
