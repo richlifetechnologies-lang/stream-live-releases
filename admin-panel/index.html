@@ -4731,7 +4731,11 @@
       return;
     }
     const paid = rows.filter((r) => r.on_trial !== true);
-    const shown = rows.slice(0, 40);
+    // The calls that went wrong come first: a cut or a blank line is what he opens this for, and the
+    // healthy calls are only the proof that the key is otherwise working.
+    const wasBad = (r) => !r.media_started_at || (fails || []).some((f) => f.session_id === r.id && (f.detail || "").includes(" s into the call"));
+    const rank = (r) => !r.media_started_at ? 0 : wasBad(r) ? 1 : 2;
+    const shown = rows.slice().sort((a, b) => rank(a) - rank(b) || String(b.started_at).localeCompare(String(a.started_at))).slice(0, 40);
     const airtime = paid.reduce((a, r) => a + N(r.real_minutes), 0);
     const billed = paid.reduce((a, r) => a + N(r.billed_minutes), 0);
     const lost = rows.filter((r) => !r.media_started_at).length;
@@ -4869,6 +4873,19 @@
     // to whichever key the pool listed first, and Assign writes a live key.
     $("asKey").innerHTML = '<option value="">pick a key</option>'
       + KEY_ROWS.map((k) => `<option value="${k.id}">${esc(k.label || shortId(k.id))}</option>`).join("");
+    // His rule, twice now: the switched-off calls must SHOW on this tab, the way a line-busy or an
+    // error message shows, not wait for a click. So a key with anything wrong on it opens its own list
+    // after every refresh. A clean key stays folded, and its + still reads all of its calls.
+    if (hasCallsCol) {
+      const open = KEY_ROWS.filter((k) => N(k.blank_24h) + N(k.lost_24h) > 0);
+      open.forEach((k) => {
+        const row = $("keysTable").querySelector(`[data-keycalls="${k.id}"]`);
+        const btn = $("keysTable").querySelector(`button[data-calls="${k.id}"]`);
+        if (row) row.style.display = "";
+        if (btn) btn.textContent = "−";
+      });
+      await Promise.all(open.map((k) => openKeyCalls(k.id)));
+    }
     stamp("poolWhen");
     await Promise.all([loadKeyUsage(), loadAssignments(), loadCallFailures()]);
   }
