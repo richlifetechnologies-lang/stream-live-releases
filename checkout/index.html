@@ -197,13 +197,15 @@ const urlMarket = (() => {
   return m === "intl" || m === "gh" ? m : null;
 })();
 
-// The opening sentence names only the methods the page actually offers. Because the English
-// string is itself the dictionary key, each of these three needs its own entry in every
-// language (the both-methods one already exists as the STATIC.lede key).
-const LEDE_BOTH = "Pay by card or by mobile money — both are taken by Paystack. Your card or wallet details go to Paystack, never to this app, and your minutes appear in the account as soon as the payment confirms.";
+// The opening sentence names only the method the till actually offers. Which list the app was
+// standing on decides that: the Ghana shelf takes mobile money and the one abroad takes card. A
+// page with neither word on its address sells nothing at all, so it says where money is taken
+// instead - and each of these lines needs its own entry in every language.
 const LEDE_CARD = "Pay by card — Visa, Mastercard or Verve. Your card details go to Paystack, never to this app, and your minutes appear in the account as soon as the payment confirms.";
 const LEDE_MOBILE_MONEY = "Pay by mobile money — MTN MoMo, Telecel Cash or AT Money. Your wallet details go to Paystack, never to this app, and your minutes appear in the account as soon as the payment confirms.";
-const ledeKey = urlWay === "card" ? LEDE_CARD : urlWay === "mobile_money" ? LEDE_MOBILE_MONEY : LEDE_BOTH;
+const APP_ONLY_LEDE = "Prices only — payment is taken inside Stream Live on your computer.";
+const tillShelf = urlMarket || (urlWay === "card" ? "intl" : urlWay === "mobile_money" ? "gh" : null);
+const ledeKey = !tillShelf ? APP_ONLY_LEDE : tillShelf === "intl" ? LEDE_CARD : LEDE_MOBILE_MONEY;
 
 // ── Language ──────────────────────────────────────────────────────────────────
 // The till reads the customer's language the way the app does: `?lang=` on the address,
@@ -259,6 +261,12 @@ const DICT = {
     "The prices you see are the packages and figures on the seller's Plans list, in Ghana cedis at GH₵{rate} to the dollar.": "Los precios que ves son los paquetes y las cifras de la lista de Planes del vendedor, en cedis de Ghana a GH₵{rate} por dólar.",
     "The prices you see are the packages and figures on the seller's Plans list, in US dollars. Payment is taken in Ghana cedis at GH₵{rate} to the dollar.": "Los precios que ves son los paquetes y las cifras de la lista de Planes del vendedor, en dólares estadounidenses. El cobro se hace en cedis de Ghana a GH₵{rate} por dólar.",
     "Pay {amount} by {method}": "Pagar {amount} con {method}",
+    "Prices only — payment is taken inside Stream Live on your computer.": "Los precios se muestran aquí; el pago se realiza dentro de Stream Live en tu ordenador.",
+    "Buy minutes from inside the Stream Live app": "Compra minutos dentro de la aplicación Stream Live",
+    "This page shows the packages and their prices, but it does not take payment.": "Esta página muestra los paquetes y sus precios, pero no recibe pagos.",
+    "Open Stream Live on your computer, go to Plans & prices and tap Buy minutes. The app knows which list your account buys from, so it offers only the payment method that list takes.": "Abre Stream Live en tu ordenador, entra en Planes y precios y pulsa Comprar minutos. La aplicación sabe qué lista puede usar tu cuenta, así que solo ofrece el método de pago que esa lista acepta.",
+    "Download Stream Live": "Descargar Stream Live",
+    "Payment is taken inside Stream Live on your computer: open the app, go to Plans & prices and tap Buy minutes.": "El pago se realiza dentro de Stream Live en tu ordenador: abre la aplicación, entra en Planes y precios y pulsa Comprar minutos.",
     "card": "tarjeta",
     "mobile money": "dinero móvil",
     "Debit or credit card": "Tarjeta de débito o crédito",
@@ -368,6 +376,12 @@ const DICT = {
     "The prices you see are the packages and figures on the seller's Plans list, in Ghana cedis at GH₵{rate} to the dollar.": "Os preços que você vê são os pacotes e os números da lista de Planos do vendedor, em cedis de Gana a GH₵{rate} por dólar.",
     "The prices you see are the packages and figures on the seller's Plans list, in US dollars. Payment is taken in Ghana cedis at GH₵{rate} to the dollar.": "Os preços que você vê são os pacotes e os números da lista de Planos do vendedor, em dólares americanos. A cobrança é feita em cedis de Gana a GH₵{rate} por dólar.",
     "Pay {amount} by {method}": "Pagar {amount} com {method}",
+    "Prices only — payment is taken inside Stream Live on your computer.": "Os preços são mostrados aqui; o pagamento é feito dentro do Stream Live no seu computador.",
+    "Buy minutes from inside the Stream Live app": "Compre minutos dentro do aplicativo Stream Live",
+    "This page shows the packages and their prices, but it does not take payment.": "Esta página mostra os pacotes e seus preços, mas não recebe pagamentos.",
+    "Open Stream Live on your computer, go to Plans & prices and tap Buy minutes. The app knows which list your account buys from, so it offers only the payment method that list takes.": "Abra o Stream Live no seu computador, entre em Planos e preços e toque em Comprar minutos. O aplicativo sabe qual lista a sua conta pode usar, então oferece apenas o método de pagamento que essa lista aceita.",
+    "Download Stream Live": "Baixar o Stream Live",
+    "Payment is taken inside Stream Live on your computer: open the app, go to Plans & prices and tap Buy minutes.": "O pagamento é feito dentro do Stream Live no seu computador: abra o aplicativo, entre em Planos e preços e toque em Comprar minutos.",
     "card": "cartão",
     "mobile money": "dinheiro móvel",
     "Debit or credit card": "Cartão de débito ou crédito",
@@ -477,6 +491,12 @@ const DICT = {
     "The prices you see are the packages and figures on the seller's Plans list, in Ghana cedis at GH₵{rate} to the dollar.": "Les prix que tu vois sont les forfaits et les chiffres de la liste Forfaits du vendeur, en cedis ghanéens à GH₵{rate} le dollar.",
     "The prices you see are the packages and figures on the seller's Plans list, in US dollars. Payment is taken in Ghana cedis at GH₵{rate} to the dollar.": "Les prix que tu vois sont les forfaits et les chiffres de la liste Forfaits du vendeur, en dollars américains. Le paiement est prélevé en cedis ghanéens à GH₵{rate} le dollar.",
     "Pay {amount} by {method}": "Payer {amount} par {method}",
+    "Prices only — payment is taken inside Stream Live on your computer.": "Les prix sont affichés ici ; le paiement se fait dans Stream Live sur votre ordinateur.",
+    "Buy minutes from inside the Stream Live app": "Achetez des minutes dans l'application Stream Live",
+    "This page shows the packages and their prices, but it does not take payment.": "Cette page affiche les forfaits et leurs prix, mais elle n'encaisse pas de paiement.",
+    "Open Stream Live on your computer, go to Plans & prices and tap Buy minutes. The app knows which list your account buys from, so it offers only the payment method that list takes.": "Ouvrez Stream Live sur votre ordinateur, allez dans Forfaits & prix puis touchez Acheter des minutes. L'application sait quelle liste votre compte peut utiliser, elle ne propose donc que le moyen de paiement accepté par cette liste.",
+    "Download Stream Live": "Télécharger Stream Live",
+    "Payment is taken inside Stream Live on your computer: open the app, go to Plans & prices and tap Buy minutes.": "Le paiement se fait dans Stream Live sur votre ordinateur : ouvrez l'application, allez dans Forfaits & prix puis touchez Acheter des minutes.",
     "card": "carte",
     "mobile money": "mobile money",
     "Debit or credit card": "Carte de débit ou de crédit",
@@ -586,6 +606,12 @@ const DICT = {
     "The prices you see are the packages and figures on the seller's Plans list, in Ghana cedis at GH₵{rate} to the dollar.": "الأسعار التي تراها هي الحزم والأرقام الواردة في قائمة الخطط لدى البائع، بالسيدي الغاني بسعر GH₵{rate} للدولار.",
     "The prices you see are the packages and figures on the seller's Plans list, in US dollars. Payment is taken in Ghana cedis at GH₵{rate} to the dollar.": "الأسعار التي تراها هي الحزم والأرقام الواردة في قائمة الخطط لدى البائع، بالدولار الأمريكي. يُحصَّل المبلغ بالسيدي الغاني بسعر GH₵{rate} للدولار.",
     "Pay {amount} by {method}": "ادفع {amount} عبر {method}",
+    "Prices only — payment is taken inside Stream Live on your computer.": "الأسعار معروضة هنا فقط؛ يتم الدفع داخل Stream Live على حاسوبك.",
+    "Buy minutes from inside the Stream Live app": "اشترِ الدقائق من داخل تطبيق Stream Live",
+    "This page shows the packages and their prices, but it does not take payment.": "تعرض هذه الصفحة الباقات وأسعارها، لكنها لا تتولّى الدفع.",
+    "Open Stream Live on your computer, go to Plans & prices and tap Buy minutes. The app knows which list your account buys from, so it offers only the payment method that list takes.": "افتح Stream Live على حاسوبك، ثم اذهب إلى الخطط والأسعار واضغط «اشترِ دقائق». يعرف التطبيق القائمة التي يحق لحسابك الشراء منها، لذلك لا يعرض إلا طريقة الدفع التي تقبلها تلك القائمة.",
+    "Download Stream Live": "تنزيل Stream Live",
+    "Payment is taken inside Stream Live on your computer: open the app, go to Plans & prices and tap Buy minutes.": "يتم الدفع داخل Stream Live على حاسوبك: افتح التطبيق، ثم اذهب إلى الخطط والأسعار واضغط «اشترِ دقائق».",
     "card": "البطاقة",
     "mobile money": "المحفظة المحمولة",
     "Debit or credit card": "بطاقة خصم أو ائتمان",
@@ -695,6 +721,12 @@ const DICT = {
     "The prices you see are the packages and figures on the seller's Plans list, in Ghana cedis at GH₵{rate} to the dollar.": "Harga yang Anda lihat adalah paket dan angka dalam daftar Plans penjual, dalam cedi Ghana dengan kurs GH₵{rate} per dolar.",
     "The prices you see are the packages and figures on the seller's Plans list, in US dollars. Payment is taken in Ghana cedis at GH₵{rate} to the dollar.": "Harga yang Anda lihat adalah paket dan angka dalam daftar Plans penjual, dalam dolar AS. Pembayaran ditagih dalam cedi Ghana dengan kurs GH₵{rate} per dolar.",
     "Pay {amount} by {method}": "Bayar {amount} dengan {method}",
+    "Prices only — payment is taken inside Stream Live on your computer.": "Halaman ini hanya menampilkan harga; pembayaran dilakukan di dalam Stream Live di komputer Anda.",
+    "Buy minutes from inside the Stream Live app": "Beli menit dari dalam aplikasi Stream Live",
+    "This page shows the packages and their prices, but it does not take payment.": "Halaman ini menampilkan paket dan harganya, tetapi tidak menerima pembayaran.",
+    "Open Stream Live on your computer, go to Plans & prices and tap Buy minutes. The app knows which list your account buys from, so it offers only the payment method that list takes.": "Buka Stream Live di komputer Anda, masuk ke Paket & harga, lalu ketuk Beli menit. Aplikasi tahu daftar mana yang bisa dibeli akun Anda, jadi hanya metode pembayaran yang diterima daftar itu yang ditawarkan.",
+    "Download Stream Live": "Unduh Stream Live",
+    "Payment is taken inside Stream Live on your computer: open the app, go to Plans & prices and tap Buy minutes.": "Pembayaran dilakukan di dalam Stream Live di komputer Anda: buka aplikasi, masuk ke Paket & harga, lalu ketuk Beli menit.",
     "card": "kartu",
     "mobile money": "mobile money",
     "Debit or credit card": "Kartu debit atau kredit",
@@ -1003,17 +1035,31 @@ function renderWays() {
 }
 
 async function renderPackages() {
+  // The till sells the shelf the app named on the address, and the door that shelf takes is
+  // decided from it. A page opened straight from a link - shared, bookmarked, typed - names no
+  // shelf, so it is left as a price list and says where money is actually taken. The seller's
+  // server refuses such an order too; this is the same rule met before the button is ever built.
+  if (!tillShelf) {
+    return paint(() => '<div class="card"><h2>' + esc(tr("Buy minutes from inside the Stream Live app"))
+      + '</h2><p class="muted">' + esc(tr("This page shows the packages and their prices, but it does not take payment."))
+      + '</p><p class="muted">' + esc(tr("Open Stream Live on your computer, go to Plans & prices and tap Buy minutes. The app knows which list your account buys from, so it offers only the payment method that list takes."))
+      + '</p><p><a href="https://streamlive.download/" style="color:var(--cyan);font-weight:700">'
+      + esc(tr("Download Stream Live")) + "</a></p></div>");
+  }
   let data;
-  // The shelf he chose in the app is the shelf the seller's server answers for. Asked with no
-  // market on the address, the service answers with its own default list, so a till opened
-  // straight from a link still works exactly as it did before.
-  try { data = await api(urlMarket ? "?market=" + urlMarket : ""); }
+  // The shelf he chose in the app is the shelf the seller's server answers for, and either word
+  // the app puts on the address says it: `market` names the list, `way` names the method of one
+  // list and one only.
+  try { data = await api("?market=" + tillShelf); }
   catch (e) {
     return paint(() => '<div class="card"><h2>' + tr("Payment is not available right now")
       + '</h2><p class="muted">' + tr(e.message) + "</p></div>");
   }
 
-  if (!data.enabled || !data.packages.length) {
+  // No online payment, no packages, or no door the shelf is allowed to use: all three mean the
+  // same thing to a buyer - there is nothing this page can take money for. A button for a method
+  // the server would refuse is worse than no button at all.
+  if (!data.enabled || !data.packages.length || !(data.channels || []).length) {
     return paint(() => '<div class="card"><h2>' + tr("Nothing is on sale online yet")
       + '</h2><p class="muted">'
       + tr("Minutes can still be added to your account by the seller — use the contact details inside the app.")
@@ -1032,17 +1078,10 @@ async function renderPackages() {
 /** The shop, painted from the list we already hold: choosing a language redraws the cards,
  *  the buttons and the figures in the new words without asking the seller again. */
 function paintShop(data) {
-  ways = Array.isArray(data.channels) && data.channels.length ? data.channels : ["card"];
-
-  // When the app pins the till to one method, only that channel is offered and renderWays()
-  // switches to it on its own. But if the seller's server has not actually got that method
-  // open, the pinned filter would leave an empty button row - so the force is dropped and
-  // the server's own list stands, because a buyer with no way to pay is worse than a buyer
-  // shown one method the app did not intend.
-  if (urlWay) {
-    const pinned = ways.filter((c) => c === urlWay);
-    if (pinned.length) ways = pinned;
-  }
+  // The shelf's one door, exactly as the seller's server named it. A `way=` on the address that
+  // the list does not take cannot put a second button on the page, because the server would
+  // refuse the order it belongs to - renderWays() switches to the single door on its own.
+  ways = Array.isArray(data.channels) ? data.channels.slice() : [];
   // Every package the seller lists is on this page. The ones the server will not take
   // money for are shown with the reason and cannot be chosen.
   const off = data.packages.map((p) => notBuyable(p) !== null);
@@ -1322,13 +1361,10 @@ $("go").onclick = async () => {
   $("go").disabled = true;
   setErr("");
   try {
-    // Which shelf he tapped is sent with the order, so the seller's server checks the door
-    // against the list he actually bought from. It is sent only when this page was opened
-    // from one of the two shelves: a bookmarked till or an older app has no shelf on its
-    // address, and answering for it would take away the card-and-momo choice it has always
-    // given. Either way the server picks the door from the package itself if this is absent.
-    const shelf = urlMarket ? { market: urlMarket } : {};
-    const r = await post("", { method: "POST", body: JSON.stringify({ email, plan_id: chosen.id, method, ...shelf }) });
+    // Which shelf he is buying from goes with the order, so the seller's server checks the door
+    // against the list the money is actually being taken on. It is never left off: a till that
+    // cannot say its shelf is not owed an order, and the server says so.
+    const r = await post("", { method: "POST", body: JSON.stringify({ email, plan_id: chosen.id, method, market: tillShelf }) });
     location.href = r.checkout_url;
   } catch (e) {
     setErr(e.message);
