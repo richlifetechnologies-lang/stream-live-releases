@@ -9411,11 +9411,14 @@
           : `<span class="pill pending">pending</span>`}</td></tr>`;
     }).join("") || `<tr><td colspan="5" class="muted">No credited payment since this book opened, so nothing is owed.</td></tr>`;
 
+    const burn = N(r.burn_multiplier) > 0 ? N(r.burn_multiplier) : 1;
+    const burnTxt = (Math.round(burn * 100) / 100).toFixed(2).replace(/0$/, "");
+    const basis = `Picture min × ${usd(N(r.rate_per_min_usd))} a real minute ÷ your ${burnTxt}x burn = one sold minute's cost, rounded up to the whole dollar that company accepts.`;
     $("bookPress").innerHTML = pending > 0
       ? `One press of your own covers the whole stack: <b>$${Math.ceil(pending)}</b> — the figure is already whole dollars, because that company takes nothing else.`
         + ` Put it on <b>any prepaid key</b> below: rows clear oldest-first as the rise is seen, not one key per payment.`
-      : "Top-up figure = the package's picture minutes × " + usd(N(r.rate_per_min_usd))
-        + " a real minute (your Prices tab rate), rounded up to the whole dollar that company accepts.";
+        + ` <span class="muted">${basis}</span>`
+      : basis;
     $("bookAhead").innerHTML = N(r.ahead_usd) > 0
       ? `<b>${usd(N(r.ahead_usd))}</b> of money you already put on those keys has not been asked for yet. It is spent against your next payments before you are asked for anything.`
       : "";
