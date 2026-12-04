@@ -525,6 +525,10 @@
           </div>
           <div id="bookHero" class="tupbig">$0</div>
           <div id="bookHeroL" class="tupl">Reading the book…</div>
+          <!-- His notebook counts every order the till put in front of a customer, not only the ones
+               that paid. This line carries the other stack and the grand total, so the tab reads the
+               same way his paper does - while the yellow figure above stays the money to send. -->
+          <div id="bookWaiting" class="tupl" style="margin-top:10px"></div>
           <div data-fold style="overflow:auto;margin-top:14px">
             <table id="bookTable">
               <thead><tr><th>Package</th><th>When</th><th class="num">Picture min</th><th class="num">Top up</th><th>State</th></tr></thead>
@@ -9376,7 +9380,9 @@
     BOOK_AT = Date.now();
     const pending = Math.round(N(r.pending_usd) * 100) / 100;
     const rows = (r.rows || []).filter((x) => x.state !== "measuring");
-    const unpaid = rows.filter((x) => x.state === "pending");    const paid = rows.filter((x) => x.state === "cleared");
+    const unpaid = rows.filter((x) => x.state === "pending");
+    const waiting = rows.filter((x) => x.state === "waiting");
+    const paid = rows.filter((x) => x.state === "cleared");
     const hero = $("bookHero");
 
     hero.textContent = pending > 0 ? usd(pending).replace(".00", "") : "$0";
@@ -9385,17 +9391,29 @@
       ? `across <b>${N(r.pending_count)} ${N(r.pending_count) === 1 ? "payment" : "payments"}</b> you have not covered yet`
         + ` · ${N(r.pending_minutes)} picture minutes · oldest waiting <b>${bookHours(r.oldest_waiting_min)}</b>`
       : (N(r.pending_count) === 0
-        ? "Nothing is waiting. Every credited payment has a top-up behind it."
+        ? "Nothing owed. Every payment that arrived has a top-up behind it."
         : "Covered.");
 
-    $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(paid).map((x) => {
+    const wsum = Math.round(N(r.waiting_usd));
+    const psum = Math.round(N(r.pending_usd));
+    $("bookWaiting").innerHTML = wsum > 0
+      ? `On the till, <b>${N(r.waiting_count)}</b> ${N(r.waiting_count) === 1 ? "order" : "orders"} of <b>$${wsum}</b>`
+        + ` (${N(r.waiting_minutes)} picture minutes) carry no money yet, so they sit below and are <b>not</b> in the figure above.`
+        + ` Both stacks together are <b>$${psum + wsum}</b>, of which <b>$${psum}</b> is money that actually arrived.`
+        + ` The Payments tab has the button that asks the payment page, order by order, whether money did come in: a confirmed order joins the stack above on the next read of this tab.`
+      : "";
+
+    $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(waiting).concat(paid).map((x) => {
       const seen = N(x.applied_usd) > 0 && x.state !== "cleared";
-      return `<tr><td>${esc(x.plan)}</td><td class="mono">${new Date(x.credited_at).toLocaleString()}</td>`
+      const when = x.credited_at || x.ordered_at;
+      return `<tr><td>${esc(x.plan)}</td><td class="mono">${when ? new Date(when).toLocaleString() : "—"}</td>`
         + `<td class="num">${N(x.minutes)}</td>`
         + `<td class="num"><b>$${N(x.topup_usd)}</b>${seen ? ` <span class="muted">${usd(N(x.applied_usd))} seen</span>` : ""}</td>`
         + `<td>${x.state === "cleared"
           ? `<span class="pill ok">topped up</span> <span class="muted">${new Date(x.cleared_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
-          : `<span class="pill pending">pending</span>`}</td></tr>`;
+          : x.state === "waiting"
+            ? `<span class="pill n">not paid yet</span>`
+            : `<span class="pill pending">pending</span>`}</td></tr>`;
     }).join("") || `<tr><td colspan="5" class="muted">No credited payment since this book opened, so nothing is owed.</td></tr>`;
 
     $("bookPress").innerHTML = pending > 0
