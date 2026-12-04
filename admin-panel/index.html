@@ -9381,7 +9381,6 @@
     const pending = Math.round(N(r.pending_usd) * 100) / 100;
     const rows = (r.rows || []).filter((x) => x.state !== "measuring");
     const unpaid = rows.filter((x) => x.state === "pending");
-    const waiting = rows.filter((x) => x.state === "waiting");
     const paid = rows.filter((x) => x.state === "cleared");
     const hero = $("bookHero");
 
@@ -9394,16 +9393,14 @@
         ? "Nothing owed. Every payment that arrived has a top-up behind it."
         : "Covered.");
 
-    const wsum = Math.round(N(r.waiting_usd));
-    const psum = Math.round(N(r.pending_usd));
-    $("bookWaiting").innerHTML = wsum > 0
-      ? `On the till, <b>${N(r.waiting_count)}</b> ${N(r.waiting_count) === 1 ? "order" : "orders"} of <b>$${wsum}</b>`
-        + ` (${N(r.waiting_minutes)} picture minutes) carry no money yet, so they sit below and are <b>not</b> in the figure above.`
-        + ` Both stacks together are <b>$${psum + wsum}</b>, of which <b>$${psum}</b> is money that actually arrived.`
-        + ` The Payments tab has the button that asks the payment page, order by order, whether money did come in: a confirmed order joins the stack above on the next read of this tab.`
+    const nsum = Math.round(N(r.unpaid_in_debt_usd));
+    const ncnt = N(r.unpaid_in_debt_count);
+    $("bookWaiting").innerHTML = nsum > 0
+      ? `Of the <b>$${Math.round(N(r.pending_usd))}</b> above, <b>$${nsum}</b> is <b>${ncnt === 1 ? "1 order" : ncnt + " orders"}</b>`
+        + ` the till still shows as unpaid. They are in the figure because your records carry them as money received.`
       : "";
 
-    $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(waiting).concat(paid).map((x) => {
+    $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(paid).map((x) => {
       const seen = N(x.applied_usd) > 0 && x.state !== "cleared";
       const when = x.credited_at || x.ordered_at;
       return `<tr><td>${esc(x.plan)}</td><td class="mono">${when ? new Date(when).toLocaleString() : "—"}</td>`
@@ -9411,9 +9408,7 @@
         + `<td class="num"><b>$${N(x.topup_usd)}</b>${seen ? ` <span class="muted">${usd(N(x.applied_usd))} seen</span>` : ""}</td>`
         + `<td>${x.state === "cleared"
           ? `<span class="pill ok">topped up</span> <span class="muted">${new Date(x.cleared_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
-          : x.state === "waiting"
-            ? `<span class="pill n">not paid yet</span>`
-            : `<span class="pill pending">pending</span>`}</td></tr>`;
+          : `<span class="pill pending">pending</span>`}</td></tr>`;
     }).join("") || `<tr><td colspan="5" class="muted">No credited payment since this book opened, so nothing is owed.</td></tr>`;
 
     $("bookPress").innerHTML = pending > 0
