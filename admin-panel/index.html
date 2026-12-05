@@ -526,7 +526,7 @@
           <div id="bookHeroL" class="tupl">Reading the book…</div>
           <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookPress"></p>
           <div id="bookPrepaidKeys" class="btns" style="gap:8px;margin-top:12px"></div>
-          <p class="muted" style="margin:16px 0 6px;font-size:11.5px">Every payment since this book opened, newest first - the same lines his records carry:</p>
+          <p class="muted" style="margin:16px 0 6px;font-size:11.5px">Every payment since this book opened, newest first - one line per payment, nothing merged:</p>
           <div style="overflow:auto">
             <table id="bookTable">
               <thead><tr><th>Customer</th><th>Package</th><th>When</th><th class="num">Picture min</th><th class="num">Top up</th><th>State</th></tr></thead>
@@ -534,16 +534,9 @@
             </table>
           </div>
           <!-- Everything that explains the figure, kept off the face of the card until he asks for it:
-               the same money grouped per customer, the orders that never arrived, and the pricing rule. -->
+               the orders whose money never arrived, and the pricing rule. No grouping anywhere. -->
           <div data-fold>
             <div id="bookWaiting" class="tupl" style="margin-top:12px"></div>
-            <p class="muted" style="margin:12px 0 6px;font-size:11.5px">Grouped by customer instead:</p>
-            <div style="overflow:auto">
-              <table id="bookDebtTable">
-                <thead><tr><th>Customer</th><th class="num">Payments</th><th class="num">Their packs</th><th class="num">Top up</th></tr></thead>
-                <tbody></tbody>
-              </table>
-            </div>
             <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookBasis"></p>
             <p class="muted" style="margin:8px 0 0;font-size:11.5px" id="bookAhead"></p>
           </div>
@@ -9357,7 +9350,7 @@
   let BOOK = null;
   let BOOK_AT = 0;
   let BOOK_EV_FOLD = true;
-  // The card's face is one figure, one action and the list of customers. Everything that explains how
+  // The card's face is one figure, one action and the list of payments. Everything that explains how
   // the figure was reached starts folded away, and the fold is remembered under its own key.
   let BOOK_FOLD = true;
   try { BOOK_FOLD = localStorage.getItem(BOOK_FOLD_KEY) !== "0"; } catch { }
@@ -9375,8 +9368,8 @@
     if (!m) return;
     const many = ((BOOK && BOOK.rows) || []).length > 0;
     m.style.display = many ? "" : "none";
-    m.textContent = BOOK_FOLD ? "Show the working: grouped by customer, and how the figure is priced" : "Hide the working";
-    m.title = BOOK_FOLD ? "Show the customer grouping, the unconfirmed orders and the pricing rule" : "Hide it again";
+    m.textContent = BOOK_FOLD ? "Show the working: how each line is priced" : "Hide the working";
+    m.title = BOOK_FOLD ? "Show the pricing rule and the orders whose money was never confirmed" : "Hide it again";
     document.querySelectorAll("#tab-book [data-fold]").forEach((n) => { n.style.display = BOOK_FOLD ? "none" : ""; });
   }
 
@@ -9401,42 +9394,20 @@
         ? "Nothing owed. Every payment the gateway has seen money for has a top-up behind it."
         : "Covered.");
 
-    // The figure is one line per payment, because that is what his records are. The grouping per
-    // customer, and the orders whose money never arrived, live in the working, not on the face.
-    const perCust = Math.round(N(r.per_customer_usd));
+    // The payment list is the card's face. The working explains the figure without regrouping it:
+    // how a pack is priced, and which listed orders the payment page has never confirmed.
     const uSum = Math.round(N(r.unpaid_order_usd));
     const uCnt = N(r.unpaid_order_count);
     const uCust = N(r.unpaid_customer_count);
-    const repeat = unpaid.filter((x) => x.state === "pending" && !x.unconfirmed
-      && unpaid.filter((y) => y.email === x.email && !y.unconfirmed).length > 1);
-    const repeatCust = new Set(repeat.map((x) => x.email)).size;
     const parts = [];
-    if (perCust > 0 && perCust !== Math.round(pending)) {
-      parts.push(`Grouped <b>one line per customer</b> instead, the same payments come to <b>$${perCust}</b>`
-        + ` - <b>$${Math.round(pending) - perCust}</b> less, because ${repeatCust === 1 ? "1 customer" : repeatCust + " customers"}`
-        + ` bought more than once. That reading is not used: each payment sold its own minutes,`
-        + ` so each one needs its own airtime.`);
-    }
     if (uSum > 0) {
       parts.push(`<b>$${uSum}</b> in <b>${uCnt === 1 ? "1 order" : uCnt + " orders"}</b>`
         + ` from ${uCust === 1 ? "1 address" : uCust + " addresses"}`
         + ` the payment page has never confirmed. It is listed as pending below, but is not in the figure:`
-        + (uCust === 1
-          ? ` that customer has no pack here that actually paid, so there is nothing to settle.`
-            + ` Run the unpaid-order check on the <b>Payments</b> tab: the day that money is seen, their pack joins the figure.`
-          : ` those customers have no pack here that actually paid.`));
+        + ` the day that money is seen, ${uCust === 1 ? "that line joins the figure" : "those lines join the figure"}.`
+        + ` Run the unpaid-order check on the <b>Payments</b> tab to find out.`);
     }
     $("bookWaiting").innerHTML = parts.join(" ");
-
-    const debtors = r.debtors || [];
-    $("bookDebtTable").querySelector("tbody").innerHTML = debtors.filter((d) => N(d.debt_usd) > 0).map((d) => {
-      const packs = rows.filter((x) => x.email === d.email && N(x.applied_usd) < N(x.topup_usd))
-        .map((x) => `$${N(x.topup_usd)}`).join(" + ");
-      return `<tr><td class="mono" style="font-size:11.5px">${esc(d.email || "no address on the order")}</td>`
-        + `<td class="num">${N(d.orders)}</td>`
-        + `<td class="num muted">${packs || "—"}</td>`
-        + `<td class="num"><b>$${Math.round(N(d.debt_usd))}</b></td></tr>`;
-    }).join("") || `<tr><td colspan="4" class="muted">No customer is owed a top-up.</td></tr>`;
 
     $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(paid).map((x) => {
       const seen = N(x.applied_usd) > 0 && x.state !== "cleared";
