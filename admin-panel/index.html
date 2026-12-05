@@ -520,30 +520,32 @@
             <div class="btns">
               <span class="muted" id="bookWhen" style="align-self:center"></span>
               <button id="bookCheck" title="Re-read the photo model balances and settle whatever has arrived">Check now</button>
-              <button id="bookFold" class="foldbtn" title="Show or hide the list of payments" style="display:none">+</button>
             </div>
           </div>
           <div id="bookHero" class="tupbig">$0</div>
           <div id="bookHeroL" class="tupl">Reading the book…</div>
-          <!-- The book's unit is the customer, not the order, because that is how his records are kept.
-               This line carries the two numbers that figure can be read against: the per-order total,
-               and the orders whose money the payment page has never confirmed. -->
-          <div id="bookWaiting" class="tupl" style="margin-top:10px"></div>
-          <div data-fold style="overflow:auto;margin-top:14px">
-            <p class="muted" style="margin:0 0 6px;font-size:11.5px">One line per customer — the figure above is this column added up.</p>
+          <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookPress"></p>
+          <div id="bookPrepaidKeys" class="btns" style="gap:8px;margin-top:12px"></div>
+          <p class="muted" style="margin:16px 0 6px;font-size:11.5px">Who still needs one, per customer:</p>
+          <div style="overflow:auto">
             <table id="bookDebtTable">
-              <thead><tr><th>Customer</th><th class="num">Orders</th><th class="num">Their packs</th><th class="num">Line</th></tr></thead>
+              <thead><tr><th>Customer</th><th class="num">Orders</th><th class="num">Their packs</th><th class="num">Top up</th></tr></thead>
               <tbody></tbody>
             </table>
-            <p class="muted" style="margin:12px 0 6px;font-size:11.5px">Every order behind those lines, oldest debt first:</p>
+          </div>
+          <!-- Everything that explains the figure, kept off the face of the card until he asks for it:
+               the per-order reading, the orders that never arrived, and the order-by-order list. -->
+          <div data-fold>
+            <div id="bookWaiting" class="tupl" style="margin-top:12px"></div>
+            <p class="muted" style="margin:12px 0 6px;font-size:11.5px">Every order behind those lines:</p>
             <table id="bookTable">
               <thead><tr><th>Package</th><th>When</th><th class="num">Picture min</th><th class="num">Top up</th><th>State</th></tr></thead>
               <tbody></tbody>
             </table>
+            <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookBasis"></p>
+            <p class="muted" style="margin:8px 0 0;font-size:11.5px" id="bookAhead"></p>
           </div>
-          <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookPress"></p>
-          <p class="muted" style="margin:8px 0 0;font-size:11.5px" id="bookAhead"></p>
-          <div id="bookPrepaidKeys" class="btns" style="gap:8px;margin-top:12px"></div>
+          <button id="bookMore" style="margin-top:12px;display:none"></button>
           <div id="bookMsg"></div>
         </div>
 
@@ -9349,19 +9351,14 @@
   // Two stacks, and neither of them takes a figure from this page. What is owed comes from payments
   // the gateway has already credited and the photo line's own rate; what counts as paid comes from
   // the photo model's balance being seen to rise. This tab is the only place the two meet.
-  const BOOK_FOLD_KEY = "streamlive.topupbook.folded";
+  const BOOK_FOLD_KEY = "streamlive.topupbook.working";
   let BOOK = null;
   let BOOK_AT = 0;
   let BOOK_EV_FOLD = true;
-  let BOOK_FOLD = false;
-  try { BOOK_FOLD = localStorage.getItem(BOOK_FOLD_KEY) === "1"; } catch { }
-
-  function bookHours(min) {
-    const m = Math.max(0, Math.round(N(min)));
-    if (m < 60) return `${m} min`;
-    if (m < 60 * 24) return `${Math.floor(m / 60)} h ${m % 60} min`;
-    return `${Math.floor(m / (60 * 24))} days`;
-  }
+  // The card's face is one figure, one action and the list of customers. Everything that explains how
+  // the figure was reached starts folded away, and the fold is remembered under its own key.
+  let BOOK_FOLD = true;
+  try { BOOK_FOLD = localStorage.getItem(BOOK_FOLD_KEY) !== "0"; } catch { }
 
   /** One key, named the way the Key pool tab names it, with the balance behind it if it has one. */
   function bookChip(k) {
@@ -9372,12 +9369,12 @@
   }
 
   function paintFoldBook() {
-    const b = $("bookFold");
-    if (!b) return;
+    const m = $("bookMore");
+    if (!m) return;
     const many = ((BOOK && BOOK.rows) || []).length > 0;
-    b.style.display = many ? "" : "none";
-    b.textContent = BOOK_FOLD ? "+" : "−";
-    b.title = BOOK_FOLD ? "Show the list of payments" : "Hide the list of payments";
+    m.style.display = many ? "" : "none";
+    m.textContent = BOOK_FOLD ? "Show the working: every order, and how the figure is reached" : "Hide the working";
+    m.title = BOOK_FOLD ? "Show the per-order reading and the order list" : "Hide it again";
     document.querySelectorAll("#tab-book [data-fold]").forEach((n) => { n.style.display = BOOK_FOLD ? "none" : ""; });
   }
 
@@ -9394,14 +9391,14 @@
     hero.classList.toggle("zero", pending <= 0);
     const owing = N(r.pending_count);
     $("bookHeroL").innerHTML = pending > 0
-      ? `across <b>${owing} ${owing === 1 ? "customer" : "customers"}</b> you have not covered yet`
-        + ` (${N(r.order_count)} ${N(r.order_count) === 1 ? "order" : "orders"}) · ${N(r.pending_minutes)} picture minutes · oldest <b>${bookHours(r.oldest_waiting_min)}</b>`
+      ? `to put on a picture key, for <b>${owing} ${owing === 1 ? "customer" : "customers"}</b>`
+        + ` · <b>${N(r.pending_minutes)}</b> picture minutes sold`
       : (owing === 0
         ? "Nothing owed. Every customer whose money arrived has a top-up behind them."
         : "Covered.");
 
-    // The two numbers his paper and this book can disagree on, both kept on the card: what the same
-    // orders cost counted one line per order, and the orders whose money the till has never seen.
+    // The reading he asked the figure to be taken in, and the one his paper was not written in. Both
+    // live in the working, not on the face of the card.
     const perOrder = Math.round(N(r.order_usd));
     const uSum = Math.round(N(r.unpaid_order_usd));
     const uCnt = N(r.unpaid_order_count);
@@ -9412,10 +9409,10 @@
     const parts = [];
     if (perOrder > pending) {
       parts.push(`Counted <b>per order</b>, the ${N(r.order_count)} ${N(r.order_count) === 1 ? "order" : "orders"} below come to`
-        + ` <b>$${perOrder}</b> - <b>$${perOrder - Math.round(pending)}</b> above the figure.`
+        + ` <b>$${perOrder}</b> - <b>$${perOrder - Math.round(pending)}</b> more than the figure.`
         + ` <b>$${foldedUsd}</b> of that is ${folded.length === 1 ? "1 repeat pack" : folded.length + " repeat packs"}`
-        + ` from ${foldedCust === 1 ? "1 customer" : foldedCust + " customers"} already in the figure at their bigger pack,`
-        + ` so one press covers them too${uSum > 0 ? `, and <b>$${uSum}</b> is money that has not arrived - named next.` : "."}`);
+        + ` from ${foldedCust === 1 ? "1 customer" : foldedCust + " customers"} already counted at their bigger pack`
+        + `${uSum > 0 ? `, and <b>$${uSum}</b> is money that never arrived - named next.` : "."}`);
     }
     if (uSum > 0) {
       parts.push(`<b>$${uSum}</b> in <b>${uCnt === 1 ? "1 order" : uCnt + " orders"}</b>`
@@ -9456,12 +9453,13 @@
 
     const burn = N(r.burn_multiplier) > 0 ? N(r.burn_multiplier) : 1;
     const burnTxt = (Math.round(burn * 100) / 100).toFixed(2).replace(/0$/, "");
-    const basis = `Picture min × ${usd(N(r.rate_per_min_usd))} a real minute ÷ your ${burnTxt}x burn = one sold minute's cost, rounded up to the whole dollar that company accepts.`;
+    $("bookBasis").innerHTML = `Each customer is counted <b>once</b>, at the biggest pack they paid for, so a second pack from the same`
+      + ` person is never asked for twice. Price of a pack: picture minutes × <b>${usd(N(r.rate_per_min_usd))}</b> a real minute`
+      + ` ÷ your <b>${burnTxt}x</b> burn, rounded up to the whole dollar that company accepts.`;
     $("bookPress").innerHTML = pending > 0
-      ? `One press of your own covers the whole stack: <b>$${Math.ceil(pending)}</b> — the figure is already whole dollars, because that company takes nothing else.`
-        + ` Put it on <b>any prepaid key</b> below: rows clear oldest-first as the rise is seen, not one key per payment.`
-        + ` <span class="muted">${basis}</span>`
-      : basis;
+      ? `Put <b>$${Math.ceil(pending)}</b> on <b>any</b> key below - not one key per customer.`
+        + ` The lines go green on their own, oldest first, as the rise is seen.`
+      : "";
     $("bookAhead").innerHTML = N(r.ahead_usd) > 0
       ? `<b>${usd(N(r.ahead_usd))}</b> of money you already put on those keys has not been asked for yet. It is spent against your next payments before you are asked for anything.`
       : "";
@@ -9525,7 +9523,7 @@
   }
 
   $("bookCheck").onclick = () => loadTopupBook(true);
-  $("bookFold").onclick = () => {
+  $("bookMore").onclick = () => {
     BOOK_FOLD = !BOOK_FOLD;
     try { localStorage.setItem(BOOK_FOLD_KEY, BOOK_FOLD ? "1" : "0"); } catch { }
     paintFoldBook();
