@@ -525,11 +525,17 @@
           </div>
           <div id="bookHero" class="tupbig">$0</div>
           <div id="bookHeroL" class="tupl">Reading the book…</div>
-          <!-- His notebook counts every order the till put in front of a customer, not only the ones
-               that paid. This line carries the other stack and the grand total, so the tab reads the
-               same way his paper does - while the yellow figure above stays the money to send. -->
+          <!-- The book's unit is the customer, not the order, because that is how his records are kept.
+               This line carries the two numbers that figure can be read against: the per-order total,
+               and the orders whose money the payment page has never confirmed. -->
           <div id="bookWaiting" class="tupl" style="margin-top:10px"></div>
           <div data-fold style="overflow:auto;margin-top:14px">
+            <p class="muted" style="margin:0 0 6px;font-size:11.5px">One line per customer — the figure above is this column added up.</p>
+            <table id="bookDebtTable">
+              <thead><tr><th>Customer</th><th class="num">Orders</th><th class="num">Their packs</th><th class="num">Line</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <p class="muted" style="margin:12px 0 6px;font-size:11.5px">Every order behind those lines, oldest debt first:</p>
             <table id="bookTable">
               <thead><tr><th>Package</th><th>When</th><th class="num">Picture min</th><th class="num">Top up</th><th>State</th></tr></thead>
               <tbody></tbody>
@@ -9386,26 +9392,63 @@
 
     hero.textContent = pending > 0 ? usd(pending).replace(".00", "") : "$0";
     hero.classList.toggle("zero", pending <= 0);
+    const owing = N(r.pending_count);
     $("bookHeroL").innerHTML = pending > 0
-      ? `across <b>${N(r.pending_count)} ${N(r.pending_count) === 1 ? "payment" : "payments"}</b> you have not covered yet`
-        + ` · ${N(r.pending_minutes)} picture minutes · oldest waiting <b>${bookHours(r.oldest_waiting_min)}</b>`
-      : (N(r.pending_count) === 0
-        ? "Nothing owed. Every payment that arrived has a top-up behind it."
+      ? `across <b>${owing} ${owing === 1 ? "customer" : "customers"}</b> you have not covered yet`
+        + ` (${N(r.order_count)} ${N(r.order_count) === 1 ? "order" : "orders"}) · ${N(r.pending_minutes)} picture minutes · oldest <b>${bookHours(r.oldest_waiting_min)}</b>`
+      : (owing === 0
+        ? "Nothing owed. Every customer whose money arrived has a top-up behind them."
         : "Covered.");
 
-    const nsum = Math.round(N(r.unpaid_in_debt_usd));
-    const ncnt = N(r.unpaid_in_debt_count);
-    $("bookWaiting").innerHTML = nsum > 0
-      ? `Of the <b>$${Math.round(N(r.pending_usd))}</b> above, <b>$${nsum}</b> is <b>${ncnt === 1 ? "1 order" : ncnt + " orders"}</b>`
-        + ` the till still shows as unpaid. They are in the figure because your records carry them as money received.`
-      : "";
+    // The two numbers his paper and this book can disagree on, both kept on the card: what the same
+    // orders cost counted one line per order, and the orders whose money the till has never seen.
+    const perOrder = Math.round(N(r.order_usd));
+    const uSum = Math.round(N(r.unpaid_order_usd));
+    const uCnt = N(r.unpaid_order_count);
+    const uCust = N(r.unpaid_customer_count);
+    const folded = unpaid.filter((x) => x.carries === false && !x.unconfirmed);
+    const foldedUsd = folded.reduce((a, x) => a + N(x.topup_usd), 0);
+    const foldedCust = new Set(folded.map((x) => x.email)).size;
+    const parts = [];
+    if (perOrder > pending) {
+      parts.push(`Counted <b>per order</b>, the ${N(r.order_count)} ${N(r.order_count) === 1 ? "order" : "orders"} below come to`
+        + ` <b>$${perOrder}</b> - <b>$${perOrder - Math.round(pending)}</b> above the figure.`
+        + ` <b>$${foldedUsd}</b> of that is ${folded.length === 1 ? "1 repeat pack" : folded.length + " repeat packs"}`
+        + ` from ${foldedCust === 1 ? "1 customer" : foldedCust + " customers"} already in the figure at their bigger pack,`
+        + ` so one press covers them too${uSum > 0 ? `, and <b>$${uSum}</b> is money that has not arrived - named next.` : "."}`);
+    }
+    if (uSum > 0) {
+      parts.push(`<b>$${uSum}</b> in <b>${uCnt === 1 ? "1 order" : uCnt + " orders"}</b>`
+        + ` from ${uCust === 1 ? "1 address" : uCust + " addresses"}`
+        + ` the payment page has never confirmed. It is listed as pending below, but is not in the figure:`
+        + (uCust === 1
+          ? ` that customer has no pack here that actually paid, so there is nothing for their line to fold into.`
+            + ` Press <b>Ask every unpaid order</b> on the <b>Payments</b> tab and their pack joins the figure the day the money is seen.`
+          : ` those customers have no pack here that actually paid.`));
+    }
+    $("bookWaiting").innerHTML = parts.join(" ");
+
+    const debtors = r.debtors || [];
+    $("bookDebtTable").querySelector("tbody").innerHTML = debtors.filter((d) => N(d.debt_usd) > 0).map((d) => {
+      const packs = rows.filter((x) => x.email === d.email && N(x.applied_usd) < N(x.topup_usd))
+        .map((x) => `$${N(x.topup_usd)}`).join(" + ");
+      return `<tr><td class="mono" style="font-size:11.5px">${esc(d.email || "no address on the order")}</td>`
+        + `<td class="num">${N(d.orders)}</td>`
+        + `<td class="num muted">${packs || "—"}</td>`
+        + `<td class="num"><b>$${Math.round(N(d.debt_usd))}</b></td></tr>`;
+    }).join("") || `<tr><td colspan="4" class="muted">No customer is owed a top-up.</td></tr>`;
 
     $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(paid).map((x) => {
       const seen = N(x.applied_usd) > 0 && x.state !== "cleared";
       const when = x.credited_at || x.ordered_at;
+      // A repeat pack of a customer already in the figure is still on the card, just not as money to send.
+      const fold = x.state === "pending" && x.carries === false && !x.unconfirmed;
+      const amount = fold ? `<span class="muted">$${N(x.topup_usd)}</span>` : `<b>$${N(x.topup_usd)}</b>`;
       return `<tr><td>${esc(x.plan)}</td><td class="mono">${when ? new Date(when).toLocaleString() : "—"}</td>`
         + `<td class="num">${N(x.minutes)}</td>`
-        + `<td class="num"><b>$${N(x.topup_usd)}</b>${seen ? ` <span class="muted">${usd(N(x.applied_usd))} seen</span>` : ""}</td>`
+        + `<td class="num">${amount}${seen ? ` <span class="muted">${usd(N(x.applied_usd))} seen</span>` : ""}`
+        + `${fold ? ` <span class="muted" title="This customer's line is their biggest pack, already counted">covered by their bigger pack</span>` : ""}`
+        + `${x.unconfirmed && x.state === "pending" ? ` <span class="muted">money not seen</span>` : ""}</td>`
         + `<td>${x.state === "cleared"
           ? `<span class="pill ok">topped up</span> <span class="muted">${new Date(x.cleared_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
           : `<span class="pill pending">pending</span>`}</td></tr>`;
