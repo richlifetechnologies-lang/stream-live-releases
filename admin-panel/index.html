@@ -9423,7 +9423,7 @@
         + ` the payment page has never confirmed. It is listed as pending below, but is not in the figure:`
         + (uCust === 1
           ? ` that customer has no pack here that actually paid, so there is nothing for their line to fold into.`
-            + ` Press <b>Ask every unpaid order</b> on the <b>Payments</b> tab and their pack joins the figure the day the money is seen.`
+            + ` Run the unpaid-order check on the <b>Payments</b> tab: the day that money is seen, their pack joins the figure.`
           : ` those customers have no pack here that actually paid.`));
     }
     $("bookWaiting").innerHTML = parts.join(" ");
