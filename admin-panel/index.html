@@ -526,7 +526,7 @@
           <div id="bookHeroL" class="tupl">Reading the book…</div>
           <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookPress"></p>
           <div id="bookPrepaidKeys" class="btns" style="gap:8px;margin-top:12px"></div>
-          <p class="muted" style="margin:16px 0 6px;font-size:11.5px">Every payment the payment page confirmed and credited, newest first - one line per payment, nothing merged:</p>
+          <p class="muted" style="margin:16px 0 6px;font-size:11.5px" id="bookListCaption">Every payment the payment page confirmed and credited, newest first - one line per payment, nothing merged:</p>
           <div style="overflow:auto">
             <table id="bookTable">
               <thead><tr><th>Customer</th><th>Package</th><th>When</th><th class="num">Picture min</th><th class="num">Top up</th><th>State</th></tr></thead>
@@ -9386,12 +9386,23 @@
     hero.classList.toggle("zero", pending <= 0);
     const owing = N(r.pending_count);
     const cust = N(r.customer_count);
+    // The book can be cleared to zero, so an empty tab has to say it is a fresh start rather than look
+    // like a page that lost its numbers.
+    const cut = r.cleared_at ? new Date(r.cleared_at) : null;
+    const from = r.book_from ? new Date(r.book_from) : null;
+    const hourOf = (t) => (t && !isNaN(t.getTime())
+      ? t.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+    const cutTxt = hourOf(cut);
+    const fromTxt = hourOf(from) || cutTxt;
     $("bookHeroL").innerHTML = pending > 0
       ? `to put on a picture key: <b>${owing} ${owing === 1 ? "payment" : "payments"}</b>`
         + ` from <b>${cust} ${cust === 1 ? "customer" : "customers"}</b>`
         + ` · <b>${N(r.pending_minutes)}</b> picture minutes sold`
       : (owing === 0
-        ? "Nothing owed. Every payment the gateway has seen money for has a top-up behind it."
+        ? (fromTxt
+          ? `Nothing owed. This book counts payments made from <b>${esc(fromTxt)}</b> - each one opens its own`
+            + ` line here the moment the payment page confirms it and the minutes reach the account.`
+          : "Nothing owed. Every payment the gateway has seen money for has a top-up behind it.")
         : "Covered.");
 
     // The payment list is the card's face. The working explains the figure without regrouping it:
@@ -9409,6 +9420,11 @@
     }
     $("bookWaiting").innerHTML = parts.join(" ");
 
+    $("bookListCaption").innerHTML = fromTxt
+      ? `Every payment the payment page confirmed and credited since <b>${esc(fromTxt)}</b>, newest first`
+        + ` - one line per payment, nothing merged:`
+      : "Every payment the payment page confirmed and credited, newest first - one line per payment, nothing merged:";
+
     $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(paid).map((x) => {
       const seen = N(x.applied_usd) > 0 && x.state !== "cleared";
       const when = x.credited_at || x.ordered_at;
@@ -9420,12 +9436,16 @@
         + `<td>${x.state === "cleared"
           ? `<span class="pill ok">topped up</span> <span class="muted">${new Date(x.cleared_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
           : `<span class="pill pending">pending</span>`}</td></tr>`;
-    }).join("") || `<tr><td colspan="6" class="muted">No confirmed payment has arrived since this book opened, so nothing is owed.</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="muted">Nothing on the book yet${fromTxt ? `, and nothing made before ${esc(fromTxt)} is on it` : ""}. Every payment that succeeds from that hour appears here on its own line.</td></tr>`;
 
     const burn = N(r.burn_multiplier) > 0 ? N(r.burn_multiplier) : 1;
     const burnTxt = (Math.round(burn * 100) / 100).toFixed(2).replace(/0$/, "");
-    $("bookBasis").innerHTML = `A payment gets a line here only when the payment page says it succeeded and the minutes were credited to the account - an order that never came back paid is not a payment.`
-      + ` Every payment is its own line, and a new one opens its line the day it is made.`
+    $("bookBasis").innerHTML = (cutTxt
+      ? `This book was cleared to zero on <b>${esc(cutTxt)}</b>, at your instruction: the lines it held before`
+        + ` that hour are off it for good, and money you put on the keys before it is not counted here either.`
+      : "")
+      + ` A payment gets a line here only when the payment page says it succeeded and the minutes were credited to the account - an order that never came back paid is not a payment.`
+      + ` Every payment is its own line, and a new one opens its line the moment it is made.`
       + ` Price of a pack: picture minutes × <b>${usd(N(r.rate_per_min_usd))}</b> a real minute`
       + ` ÷ your <b>${burnTxt}x</b> burn, rounded up to the whole dollar that company accepts.`
       + ` A line only turns green when a key's balance is actually seen to go up - money spent between two`
@@ -9471,7 +9491,9 @@
       + `<td class="muted" style="font-size:11.5px">${esc(e.detail || "recorded")}</td></tr>`
     ).join("") || `<tr><td colspan="6" class="muted">Nothing yet: a top-up appears here the first time two readings of one account differ by more than the calls that burned between them.</td></tr>`;
     $("bookEvents").style.display = BOOK_EV_FOLD ? "none" : "";
-    $("bookEvFold").style.display = (r.events || []).length ? "" : "none";
+    // The fold stays offered even with no readings on it yet: a heading with nothing under it reads as a
+    // broken card, and the empty line says what has to happen for a row to appear.
+    $("bookEvFold").style.display = "";
     $("bookEvFold").textContent = BOOK_EV_FOLD ? "+" : "−";
 
     const notes = [];
