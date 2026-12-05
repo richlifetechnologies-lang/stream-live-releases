@@ -526,22 +526,24 @@
           <div id="bookHeroL" class="tupl">Reading the book…</div>
           <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookPress"></p>
           <div id="bookPrepaidKeys" class="btns" style="gap:8px;margin-top:12px"></div>
-          <p class="muted" style="margin:16px 0 6px;font-size:11.5px">Who still needs one, per customer:</p>
+          <p class="muted" style="margin:16px 0 6px;font-size:11.5px">Every payment since this book opened, newest first - the same lines his records carry:</p>
           <div style="overflow:auto">
-            <table id="bookDebtTable">
-              <thead><tr><th>Customer</th><th class="num">Orders</th><th class="num">Their packs</th><th class="num">Top up</th></tr></thead>
+            <table id="bookTable">
+              <thead><tr><th>Customer</th><th>Package</th><th>When</th><th class="num">Picture min</th><th class="num">Top up</th><th>State</th></tr></thead>
               <tbody></tbody>
             </table>
           </div>
           <!-- Everything that explains the figure, kept off the face of the card until he asks for it:
-               the per-order reading, the orders that never arrived, and the order-by-order list. -->
+               the same money grouped per customer, the orders that never arrived, and the pricing rule. -->
           <div data-fold>
             <div id="bookWaiting" class="tupl" style="margin-top:12px"></div>
-            <p class="muted" style="margin:12px 0 6px;font-size:11.5px">Every order behind those lines:</p>
-            <table id="bookTable">
-              <thead><tr><th>Package</th><th>When</th><th class="num">Picture min</th><th class="num">Top up</th><th>State</th></tr></thead>
-              <tbody></tbody>
-            </table>
+            <p class="muted" style="margin:12px 0 6px;font-size:11.5px">Grouped by customer instead:</p>
+            <div style="overflow:auto">
+              <table id="bookDebtTable">
+                <thead><tr><th>Customer</th><th class="num">Payments</th><th class="num">Their packs</th><th class="num">Top up</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
             <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookBasis"></p>
             <p class="muted" style="margin:8px 0 0;font-size:11.5px" id="bookAhead"></p>
           </div>
@@ -9373,8 +9375,8 @@
     if (!m) return;
     const many = ((BOOK && BOOK.rows) || []).length > 0;
     m.style.display = many ? "" : "none";
-    m.textContent = BOOK_FOLD ? "Show the working: every order, and how the figure is reached" : "Hide the working";
-    m.title = BOOK_FOLD ? "Show the per-order reading and the order list" : "Hide it again";
+    m.textContent = BOOK_FOLD ? "Show the working: grouped by customer, and how the figure is priced" : "Hide the working";
+    m.title = BOOK_FOLD ? "Show the customer grouping, the unconfirmed orders and the pricing rule" : "Hide it again";
     document.querySelectorAll("#tab-book [data-fold]").forEach((n) => { n.style.display = BOOK_FOLD ? "none" : ""; });
   }
 
@@ -9390,36 +9392,37 @@
     hero.textContent = pending > 0 ? usd(pending).replace(".00", "") : "$0";
     hero.classList.toggle("zero", pending <= 0);
     const owing = N(r.pending_count);
+    const cust = N(r.customer_count);
     $("bookHeroL").innerHTML = pending > 0
-      ? `to put on a picture key, for <b>${owing} ${owing === 1 ? "customer" : "customers"}</b>`
+      ? `to put on a picture key: <b>${owing} ${owing === 1 ? "payment" : "payments"}</b>`
+        + ` from <b>${cust} ${cust === 1 ? "customer" : "customers"}</b>`
         + ` · <b>${N(r.pending_minutes)}</b> picture minutes sold`
       : (owing === 0
-        ? "Nothing owed. Every customer whose money arrived has a top-up behind them."
+        ? "Nothing owed. Every payment the gateway has seen money for has a top-up behind it."
         : "Covered.");
 
-    // The reading he asked the figure to be taken in, and the one his paper was not written in. Both
-    // live in the working, not on the face of the card.
-    const perOrder = Math.round(N(r.order_usd));
+    // The figure is one line per payment, because that is what his records are. The grouping per
+    // customer, and the orders whose money never arrived, live in the working, not on the face.
+    const perCust = Math.round(N(r.per_customer_usd));
     const uSum = Math.round(N(r.unpaid_order_usd));
     const uCnt = N(r.unpaid_order_count);
     const uCust = N(r.unpaid_customer_count);
-    const folded = unpaid.filter((x) => x.carries === false && !x.unconfirmed);
-    const foldedUsd = folded.reduce((a, x) => a + N(x.topup_usd), 0);
-    const foldedCust = new Set(folded.map((x) => x.email)).size;
+    const repeat = unpaid.filter((x) => x.state === "pending" && !x.unconfirmed
+      && unpaid.filter((y) => y.email === x.email && !y.unconfirmed).length > 1);
+    const repeatCust = new Set(repeat.map((x) => x.email)).size;
     const parts = [];
-    if (perOrder > pending) {
-      parts.push(`Counted <b>per order</b>, the ${N(r.order_count)} ${N(r.order_count) === 1 ? "order" : "orders"} below come to`
-        + ` <b>$${perOrder}</b> - <b>$${perOrder - Math.round(pending)}</b> more than the figure.`
-        + ` <b>$${foldedUsd}</b> of that is ${folded.length === 1 ? "1 repeat pack" : folded.length + " repeat packs"}`
-        + ` from ${foldedCust === 1 ? "1 customer" : foldedCust + " customers"} already counted at their bigger pack`
-        + `${uSum > 0 ? `, and <b>$${uSum}</b> is money that never arrived - named next.` : "."}`);
+    if (perCust > 0 && perCust !== Math.round(pending)) {
+      parts.push(`Grouped <b>one line per customer</b> instead, the same payments come to <b>$${perCust}</b>`
+        + ` - <b>$${Math.round(pending) - perCust}</b> less, because ${repeatCust === 1 ? "1 customer" : repeatCust + " customers"}`
+        + ` bought more than once. That reading is not used: each payment sold its own minutes,`
+        + ` so each one needs its own airtime.`);
     }
     if (uSum > 0) {
       parts.push(`<b>$${uSum}</b> in <b>${uCnt === 1 ? "1 order" : uCnt + " orders"}</b>`
         + ` from ${uCust === 1 ? "1 address" : uCust + " addresses"}`
         + ` the payment page has never confirmed. It is listed as pending below, but is not in the figure:`
         + (uCust === 1
-          ? ` that customer has no pack here that actually paid, so there is nothing for their line to fold into.`
+          ? ` that customer has no pack here that actually paid, so there is nothing to settle.`
             + ` Run the unpaid-order check on the <b>Payments</b> tab: the day that money is seen, their pack joins the figure.`
           : ` those customers have no pack here that actually paid.`));
     }
@@ -9438,27 +9441,28 @@
     $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(paid).map((x) => {
       const seen = N(x.applied_usd) > 0 && x.state !== "cleared";
       const when = x.credited_at || x.ordered_at;
-      // A repeat pack of a customer already in the figure is still on the card, just not as money to send.
-      const fold = x.state === "pending" && x.carries === false && !x.unconfirmed;
-      const amount = fold ? `<span class="muted">$${N(x.topup_usd)}</span>` : `<b>$${N(x.topup_usd)}</b>`;
-      return `<tr><td>${esc(x.plan)}</td><td class="mono">${when ? new Date(when).toLocaleString() : "—"}</td>`
+      const amount = x.unconfirmed && x.state === "pending"
+        ? `<span class="muted">$${N(x.topup_usd)}</span>` : `<b>$${N(x.topup_usd)}</b>`;
+      return `<tr><td class="mono" style="font-size:11.5px">${esc(x.email || "no address on the order")}</td>`
+        + `<td>${esc(x.plan)}</td><td class="mono">${when ? new Date(when).toLocaleString() : "—"}</td>`
         + `<td class="num">${N(x.minutes)}</td>`
         + `<td class="num">${amount}${seen ? ` <span class="muted">${usd(N(x.applied_usd))} seen</span>` : ""}`
-        + `${fold ? ` <span class="muted" title="This customer's line is their biggest pack, already counted">covered by their bigger pack</span>` : ""}`
         + `${x.unconfirmed && x.state === "pending" ? ` <span class="muted">money not seen</span>` : ""}</td>`
         + `<td>${x.state === "cleared"
           ? `<span class="pill ok">topped up</span> <span class="muted">${new Date(x.cleared_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
           : `<span class="pill pending">pending</span>`}</td></tr>`;
-    }).join("") || `<tr><td colspan="5" class="muted">No credited payment since this book opened, so nothing is owed.</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="muted">No payment has arrived since this book opened, so nothing is owed.</td></tr>`;
 
     const burn = N(r.burn_multiplier) > 0 ? N(r.burn_multiplier) : 1;
     const burnTxt = (Math.round(burn * 100) / 100).toFixed(2).replace(/0$/, "");
-    $("bookBasis").innerHTML = `Each customer is counted <b>once</b>, at the biggest pack they paid for, so a second pack from the same`
-      + ` person is never asked for twice. Price of a pack: picture minutes × <b>${usd(N(r.rate_per_min_usd))}</b> a real minute`
-      + ` ÷ your <b>${burnTxt}x</b> burn, rounded up to the whole dollar that company accepts.`;
+    $("bookBasis").innerHTML = `Every payment is its own line, and a new payment opens a line the day it is made.`
+      + ` Price of a pack: picture minutes × <b>${usd(N(r.rate_per_min_usd))}</b> a real minute`
+      + ` ÷ your <b>${burnTxt}x</b> burn, rounded up to the whole dollar that company accepts.`
+      + ` A line only turns green when a key's balance is actually seen to go up - money spent between two`
+      + ` readings is never read as money added.`;
     $("bookPress").innerHTML = pending > 0
-      ? `Put <b>$${Math.ceil(pending)}</b> on <b>any</b> key below - not one key per customer.`
-        + ` The lines go green on their own, oldest first, as the rise is seen.`
+      ? `Put <b>$${Math.ceil(pending)}</b> on <b>any</b> key below - not one key per payment.`
+        + ` The lines go green on their own, oldest first, as each top-up is seen.`
       : "";
     $("bookAhead").innerHTML = N(r.ahead_usd) > 0
       ? `<b>${usd(N(r.ahead_usd))}</b> of money you already put on those keys has not been asked for yet. It is spent against your next payments before you are asked for anything.`
