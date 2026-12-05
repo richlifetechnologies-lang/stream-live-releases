@@ -526,7 +526,7 @@
           <div id="bookHeroL" class="tupl">Reading the book…</div>
           <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookPress"></p>
           <div id="bookPrepaidKeys" class="btns" style="gap:8px;margin-top:12px"></div>
-          <p class="muted" style="margin:16px 0 6px;font-size:11.5px">Every payment since this book opened, newest first - one line per payment, nothing merged:</p>
+          <p class="muted" style="margin:16px 0 6px;font-size:11.5px">Every payment the payment page confirmed and credited, newest first - one line per payment, nothing merged:</p>
           <div style="overflow:auto">
             <table id="bookTable">
               <thead><tr><th>Customer</th><th>Package</th><th>When</th><th class="num">Picture min</th><th class="num">Top up</th><th>State</th></tr></thead>
@@ -9403,30 +9403,29 @@
     if (uSum > 0) {
       parts.push(`<b>$${uSum}</b> in <b>${uCnt === 1 ? "1 order" : uCnt + " orders"}</b>`
         + ` from ${uCust === 1 ? "1 address" : uCust + " addresses"}`
-        + ` the payment page has never confirmed. It is listed as pending below, but is not in the figure:`
-        + ` the day that money is seen, ${uCust === 1 ? "that line joins the figure" : "those lines join the figure"}.`
-        + ` Run the unpaid-order check on the <b>Payments</b> tab to find out.`);
+        + ` the payment page has never confirmed and never credited. That is not money, so it is not on the list`
+        + ` above and not in the figure. Run the unpaid-order check on the <b>Payments</b> tab: the day an order`
+        + ` comes back paid, its own line appears here without you typing anything.`);
     }
     $("bookWaiting").innerHTML = parts.join(" ");
 
     $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(paid).map((x) => {
       const seen = N(x.applied_usd) > 0 && x.state !== "cleared";
       const when = x.credited_at || x.ordered_at;
-      const amount = x.unconfirmed && x.state === "pending"
-        ? `<span class="muted">$${N(x.topup_usd)}</span>` : `<b>$${N(x.topup_usd)}</b>`;
       return `<tr><td class="mono" style="font-size:11.5px">${esc(x.email || "no address on the order")}</td>`
         + `<td>${esc(x.plan)}</td><td class="mono">${when ? new Date(when).toLocaleString() : "—"}</td>`
         + `<td class="num">${N(x.minutes)}</td>`
-        + `<td class="num">${amount}${seen ? ` <span class="muted">${usd(N(x.applied_usd))} seen</span>` : ""}`
-        + `${x.unconfirmed && x.state === "pending" ? ` <span class="muted">money not seen</span>` : ""}</td>`
+        + `<td class="num"><b>$${N(x.topup_usd)}</b>`
+        + `${seen ? ` <span class="muted">${usd(N(x.applied_usd))} seen</span>` : ""}</td>`
         + `<td>${x.state === "cleared"
           ? `<span class="pill ok">topped up</span> <span class="muted">${new Date(x.cleared_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
           : `<span class="pill pending">pending</span>`}</td></tr>`;
-    }).join("") || `<tr><td colspan="6" class="muted">No payment has arrived since this book opened, so nothing is owed.</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="muted">No confirmed payment has arrived since this book opened, so nothing is owed.</td></tr>`;
 
     const burn = N(r.burn_multiplier) > 0 ? N(r.burn_multiplier) : 1;
     const burnTxt = (Math.round(burn * 100) / 100).toFixed(2).replace(/0$/, "");
-    $("bookBasis").innerHTML = `Every payment is its own line, and a new payment opens a line the day it is made.`
+    $("bookBasis").innerHTML = `A payment gets a line here only when the payment page says it succeeded and the minutes were credited to the account - an order that never came back paid is not a payment.`
+      + ` Every payment is its own line, and a new one opens its line the day it is made.`
       + ` Price of a pack: picture minutes × <b>${usd(N(r.rate_per_min_usd))}</b> a real minute`
       + ` ÷ your <b>${burnTxt}x</b> burn, rounded up to the whole dollar that company accepts.`
       + ` A line only turns green when a key's balance is actually seen to go up - money spent between two`
