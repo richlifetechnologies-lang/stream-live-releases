@@ -230,6 +230,7 @@
       <button data-tab="picture">Picture</button>
       <button data-tab="ends">Call ends</button>
       <button data-tab="cuts">Why calls cut</button>
+      <button data-tab="stills">Served a still picture</button>
       <button data-tab="busy">Busy line</button>
       <button data-tab="airtime">Airtime</button>
       <button data-tab="gateway">Gateway</button>
@@ -1413,6 +1414,70 @@
       </div>
     </section>
 
+    <!-- ══ TAB: SERVED A STILL PICTURE ═══════════════════════════════════════════════════════ -->
+    <section id="tab-stills" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2 style="font-size:14px;margin:0">Calls the video line served as a picture that holds still</h2>
+          <div class="row" style="gap:8px">
+            <select id="stillsWindow" style="max-width:150px">
+              <option value="1">Today</option>
+              <option value="7" selected>Last 7 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+            <select id="stillsFilter" style="max-width:280px">
+              <option value="all" selected>Every still call</option>
+              <option value="whole">Only calls that never moved at all</option>
+              <option value="part">Only calls that went still and then moved</option>
+              <option value="thin">Only under 10 kilobits a second</option>
+              <option value="billed">Only the calls that were billed for</option>
+              <option value="unbilled">Only the calls that were not billed</option>
+              <option value="hand">Only the calls he stopped himself</option>
+            </select>
+            <input id="stillsSearch" placeholder="filter by email" style="max-width:200px" />
+            <button id="stillsRefresh">Refresh</button>
+            <button id="foldStills" class="foldbtn" title="Show or hide every list on this page">−</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:6px 0 12px">
+          A customer says <b>blank window</b> and the call is open, so nothing looks wrong. Frames did arrive
+          on this line — that is the point — but the pipe carrying them was a few tens of kilobits wide, which
+          is one image held still rather than a picture moving. This tab counts them from what his machine
+          measured, one row per call, and groups it by <b>machine</b> so a single bad one is visible without a
+          complaint, and by <b>account</b> so one customer seeing it every call is not mistaken for a fleet.
+          A call that served a still picture steps aside for the next dial, so <b>the count moving down is the
+          proof that the step-aside works</b>. The minutes here stay charged: the video line's own account
+          readings bill a still minute exactly like a moving one, so the money is not in question — only which
+          machine is doing it.
+        </p>
+        <div class="grid4" id="stillsStats"></div>
+
+        <p class="muted" style="margin:18px 0 6px">
+          <b>Counted by machine.</b> <b>Typical</b> is the middle kilobits-a-second figure the call reported at
+          the moment it was counted; a machine sitting at 1-30 kbps is sending an image, not a video. The
+          <b>+</b> opens that machine's own still calls, newest first.
+        </p>
+        <div data-stillsfold style="overflow:auto">
+          <table id="stillsKeyTable">
+            <thead><tr><th>Machine</th><th style="text-align:right">Calls</th><th style="text-align:right">Accounts</th><th style="text-align:right">Never moved</th><th style="text-align:right">Typical</th><th style="text-align:right">Minutes billed</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <p class="muted" style="margin:18px 0 6px">
+          <b>Counted by account.</b> The <b>+</b> opens his own still calls with the size the picture arrived at,
+          which is the column that tells a small photo apart from a starved line.
+        </p>
+        <div data-stillsfold style="overflow:auto">
+          <table id="stillsTable">
+            <thead><tr><th>Account</th><th style="text-align:right">Stills</th><th style="text-align:right">Never moved</th><th style="text-align:right">Minutes billed</th><th style="text-align:right">Machines</th><th style="text-align:right">Thinnest</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="stillsMsg"></div>
+      </div>
+    </section>
+
     <!-- ══ TAB: BUSY LINE ═══════════════════════════════════════════════════════ -->
     <section id="tab-busy" class="hidden">
       <div class="card">
@@ -2279,6 +2344,11 @@
   // apart from one customer.
   let CUTS = [];
   let CUT_NOTE = "";
+  // Calls whose picture arrived and never moved: frames on the cable, almost nothing on them. A customer
+  // describes this as a blank window, and until the still-picture read existed the only evidence was his
+  // description. Read whole per window like the cut list, then grouped by machine and by account.
+  let STILLS = [];
+  let STILL_NOTE = "";
   // The same step-down rule the subscriptions read uses: the picture-model columns only exist once
   // their migration has run, and this page can be deployed ahead of it. The switch stays visible
   // either way — hiding
@@ -2410,6 +2480,7 @@
     picture: [loadSessions],
     ends: [loadEnds],
     cuts: [loadCuts],
+    stills: [loadStills],
     busy: [loadBusy],
     airtime: [loadAirtime],
     gateway: [loadConfig],
@@ -6630,6 +6701,215 @@
     });
   }
 
+  // ══ SERVED A STILL PICTURE ══════════════════════════════════════════════════════════════
+  // The blank-window complaint, in figures his own customers' machines wrote down. Frames arriving under
+  // the line's own thin-pipe threshold are one image held still, and the only way to act on it is to see
+  // which machine did it and how often — because the picker moves that machine behind the others for the
+  // next dial, and this count is the only proof that the move worked.
+  const stillMid = (vals) => {
+    const a = vals.filter((v) => v !== null).sort((x, y) => x - y);
+    return a.length ? Math.round(a[Math.floor(a.length / 2)] * 10) / 10 : null;
+  };
+  const stillKbps = (v) => { const n = NUM(v); return n === null ? "—" : (Math.round(n * 10) / 10) + " kbps"; };
+  const stillMin = (v) => { const n = NUM(v); return n === null ? "—" : n.toFixed(2) + " min"; };
+  // The key the call actually ran on, which is the name he typed into the Key Pool tab. A call whose key
+  // row has since been deleted still shows up — with no label — and that is worth seeing, because the
+  // step-aside reads the same table and an unnamed key is a key nothing can park.
+  const stillKey = (r) => r.key_label || "a key this row no longer names";
+  // The call_picture row carries the engine token the app was dialling. Only the one he sells today gets
+  // a plain word; anything older prints as it was written, because a name invented here is a name the
+  // Calls tab will not agree with.
+  const stillLine = (v) => (String(v || "").toLowerCase() === "reactor" ? "the photo line" : (v || "—"));
+
+  async function loadStills() {
+    const days = N($("stillsWindow").value) || 7;
+    const since = new Date(serverNowMs() - days * 864e5).toISOString();
+    // One read through the gateway: call_picture is his own measurement of his own line, and an account
+    // cannot ask what was written about his calls. An empty list with the reason is the answer when the
+    // migration has not run, and must not take the tab down.
+    STILLS = [];
+    STILL_NOTE = "";
+    try {
+      const p = await api({ action: "stills", since });
+      STILLS = (p.rows || []).filter((r) => r && r.session_id);
+      if (p.missing) STILL_NOTE = `the still-picture reports could not be read: ${p.missing}`;
+      else if (!(p.rows || []).length) STILL_NOTE = `no call in these ${days} day(s) arrived as a picture that holds still`;
+      else STILL_NOTE = `the still read returned ${p.rows.length} records and none of them names a call`;
+      await emailsOf((p.rows || []).map((r) => r.user_id));
+    } catch (err) {
+      STILLS = [];
+      STILL_NOTE = err instanceof SignedOut
+        ? String(err.message)
+        : `the still read was refused: ${String(err.message || err)}`;
+    }
+    renderStillsAll();
+  }
+
+  function stillRows() {
+    const f = $("stillsFilter") ? ($("stillsFilter").value || "all") : "all";
+    const q = ($("stillsSearch") ? String($("stillsSearch").value) : "").trim().toLowerCase();
+    return STILLS.filter((r) => {
+      if (q && !String(EMAIL_OF[r.user_id] || "").toLowerCase().includes(q)) return false;
+      if (f === "whole") return !!r.whole_call;
+      if (f === "part") return !r.whole_call;
+      if (f === "thin") { const n = NUM(r.incoming_kbps); return n !== null && n < 10; }
+      if (f === "billed") { const n = NUM(r.billed_minutes); return n !== null && n > 0; }
+      if (f === "unbilled") { const n = NUM(r.billed_minutes); return n === null || n <= 0; }
+      if (f === "hand") return r.ended_by === "user";
+      return true;
+    });
+  }
+
+  function renderStillsAll() {
+    renderStillStats();
+    renderStillKeys();
+    renderStillAccounts();
+    paintStillsFold();
+  }
+
+  function renderStillStats() {
+    const rows = stillRows();
+    const accounts = new Set(rows.map((r) => r.user_id)).size;
+    const keys = new Set(rows.map(stillKey)).size;
+    const billed = rows.reduce((s, r) => s + (NUM(r.billed_minutes) || 0), 0);
+    $("stillsStats").innerHTML = [
+      [rows.length, "calls that arrived as a picture holding still"],
+      [accounts, "accounts behind them"],
+      [Math.round(billed * 100) / 100 + " min", "billed on those calls — the line charges a still minute like a moving one"],
+      [keys, "machines that served one"],
+    ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  }
+
+  // Counted by machine, because that is the thing the picker can move. One machine holding twelve still
+  // calls is a machine to take out of the pool; twelve machines holding one each is the line itself and a
+  // different week of work.
+  function renderStillKeys() {
+    const by = {};
+    for (const r of stillRows()) (by[stillKey(r)] = by[stillKey(r)] || []).push(r);
+    const groups = Object.keys(by).map((key) => {
+      const list = by[key];
+      return {
+        key, list,
+        accounts: new Set(list.map((r) => r.user_id)).size,
+        whole: list.filter((r) => r.whole_call).length,
+        typical: stillMid(list.map((r) => NUM(r.incoming_kbps))),
+        billed: list.reduce((s, r) => s + (NUM(r.billed_minutes) || 0), 0),
+      };
+    }).sort((a, b) => (b.list.length - a.list.length) || (b.whole - a.whole));
+    const shown = groups.slice(0, 40);
+    const pill = (n) => (n ? `<span class="pill ${n >= 3 ? "warn" : "n"}">${n}</span>` : "0");
+    $("stillsKeyTable").querySelector("tbody").innerHTML = shown.map((g) => `<tr>
+        <td><b>${esc(g.key)}</b><div class="muted" style="font-size:11px">${esc([...new Set(g.list.map((r) => stillLine(r.line)))].join(" / "))}</div></td>
+        <td class="mono" style="text-align:right">${g.list.length}</td>
+        <td class="mono" style="text-align:right">${g.accounts}</td>
+        <td class="mono" style="text-align:right">${pill(g.whole)}</td>
+        <td class="mono" style="text-align:right">${g.typical === null ? "—" : g.typical + " kbps"}</td>
+        <td class="mono" style="text-align:right">${stillMin(g.billed)}</td>
+        <td style="white-space:nowrap"><button data-stillkey="${esc(g.key)}" style="padding:1px 6px">+</button></td></tr>${stillKeyDetail(g)}`).join("")
+      || `<tr><td colspan="7" class="muted">${esc(STILL_NOTE || "No machine served a still picture in this window.")}</td></tr>`;
+  }
+
+  function stillKeyDetail(g) {
+    const list = g.list.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const lines = list.slice(0, 40).map((r) => `<div>${esc([
+      when(r.created_at),
+      EMAIL_OF[r.user_id] || shortId(r.user_id),
+      NUM(r.arrived_fps) !== null ? r.arrived_fps + " fps arrived" : "",
+      stillKbps(r.incoming_kbps),
+      r.frame_size ? `size ${r.frame_size}` : "",
+      r.peak_size && r.peak_size !== r.frame_size ? `widest it reached ${r.peak_size}` : "",
+      NUM(r.ran_seconds) !== null ? "ran " + r.ran_seconds + " s" : "",
+      stillMin(r.billed_minutes),
+      r.whole_call ? "never moved" : "went still then moved",
+      r.ended_by === "user" ? "he stopped it" : "the line closed it",
+    ].filter(Boolean).join("  ·  "))}</div>`).join("");
+    const more = list.length > 40 ? `<div class="muted">…and ${list.length - 40} older still calls in this window.</div>` : "";
+    return `<tr data-stillkey-for="${esc(g.key)}" style="display:none"><td colspan="7" class="muted" style="font-size:11px;line-height:1.7">${lines}${more}</td></tr>`;
+  }
+
+  // Counted by account: the same figure per account is what separates a customer with a bad photo from a
+  // machine the pool keeps handing him. The thinnest report is the strongest evidence — a call at 1 kbps
+  // was never a picture moving, whatever the customer says the screen looked like.
+  function renderStillAccounts() {
+    const by = {};
+    for (const r of stillRows()) (by[r.user_id] = by[r.user_id] || []).push(r);
+    const groups = Object.keys(by).map((uid) => {
+      const list = by[uid];
+      const thin = list.map((r) => NUM(r.incoming_kbps)).filter((v) => v !== null);
+      return {
+        uid, list,
+        whole: list.filter((r) => r.whole_call).length,
+        billed: list.reduce((s, r) => s + (NUM(r.billed_minutes) || 0), 0),
+        keys: [...new Set(list.map(stillKey))].join(" / "),
+        thinnest: thin.length ? Math.min(...thin) : null,
+      };
+    }).sort((a, b) => (b.list.length - a.list.length) || (b.whole - a.whole));
+    const shown = groups.slice(0, 60);
+    const pill = (n) => (n ? `<span class="pill ${n >= 3 ? "warn" : "n"}">${n}</span>` : "0");
+    $("stillsTable").querySelector("tbody").innerHTML = shown.map((g) => `<tr>
+        <td><b>${esc(EMAIL_OF[g.uid] || shortId(g.uid))}</b></td>
+        <td class="mono" style="text-align:right">${g.list.length}</td>
+        <td class="mono" style="text-align:right">${pill(g.whole)}</td>
+        <td class="mono" style="text-align:right">${stillMin(g.billed)}</td>
+        <td class="mono" style="text-align:right">${esc(g.keys || "—")}</td>
+        <td class="mono" style="text-align:right">${g.thinnest === null ? "—" : stillKbps(g.thinnest)}</td>
+        <td style="white-space:nowrap"><button data-still="${esc(g.uid)}" style="padding:1px 6px">+</button></td></tr>${stillAccountDetail(g)}`).join("")
+      || `<tr><td colspan="7" class="muted">${esc(STILL_NOTE || "No account had a call arrive as a picture holding still in this window.")}</td></tr>`;
+    const note = groups.length
+      ? (groups.length > shown.length ? `Showing the ${shown.length} accounts with the most still calls, of ${groups.length}.` : "")
+      : STILL_NOTE;
+    msg("stillsMsg", note, noteCls(note));
+  }
+
+  // His own still calls, newest first, with the size the picture came in at: the column that tells a
+  // small or soft photo apart from a starved connection, and the reason this app now refuses a photo
+  // too small to carry a moving picture in the first place.
+  function stillAccountDetail(g) {
+    const list = g.list.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const lines = list.slice(0, 40).map((r) => `<div>${esc([
+      when(r.created_at),
+      stillKey(r),
+      NUM(r.arrived_fps) !== null ? r.arrived_fps + " fps arrived" : "",
+      stillKbps(r.incoming_kbps),
+      r.frame_size ? `size ${r.frame_size}` : "",
+      r.peak_size && r.peak_size !== r.frame_size ? `widest it reached ${r.peak_size}` : "",
+      NUM(r.ran_seconds) !== null ? "ran " + r.ran_seconds + " s" : "",
+      NUM(r.rtt_ms) !== null ? "delay " + r.rtt_ms + " ms" : "",
+      NUM(r.packets_lost) ? r.packets_lost + " packets lost" : "",
+      stillMin(r.billed_minutes),
+      r.whole_call ? "never moved" : "went still then moved",
+      r.ended_by === "user" ? "he stopped it" : "the line closed it",
+    ].filter(Boolean).join("  ·  "))}</div>`).join("");
+    const more = list.length > 40 ? `<div class="muted">…and ${list.length - 40} older still calls in this window.</div>` : "";
+    return `<tr data-still-for="${esc(g.uid)}" style="display:none"><td colspan="7" class="muted" style="font-size:11px;line-height:1.7">${lines}${more}</td></tr>`;
+  }
+
+  // One fold listener for both still tables; the rows fold and the headline figures above them never do.
+  [["stillsKeyTable", "stillkey"], ["stillsTable", "still"]].forEach(([table, kind]) => {
+    $(table).addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest(`button[data-${kind}]`) : null;
+      if (!btn) return;
+      const row = $(table).querySelector(`tr[data-${kind}-for="${btn.dataset[kind]}"]`);
+      if (!row) return;
+      const open = row.style.display === "none";
+      row.style.display = open ? "" : "none";
+      btn.textContent = open ? "−" : "+";
+    });
+  });
+
+  // The tab's own fold, kept apart from the cut and busy lists so shutting one never shuts another.
+  const STILLS_FOLD_KEY = "streamlive.stills.folded";
+  let STILLS_FOLD = false;
+  try { if (localStorage.getItem(STILLS_FOLD_KEY) === "1") STILLS_FOLD = true; } catch { }
+
+  function paintStillsFold() {
+    const b = $("foldStills");
+    if (b) b.textContent = STILLS_FOLD ? "+" : "−";
+    document.querySelectorAll("#tab-stills [data-stillsfold]").forEach((n) => {
+      n.style.display = STILLS_FOLD ? "none" : "";
+    });
+  }
+
   $("reapAll").onclick = async () => {
     if (!confirm("Close every lease that ran past its TTL across all accounts? Used minutes stay billed, unused pre-debits are refunded.")) return;
     try {
@@ -7719,6 +7999,19 @@
     paintCutsFold();
   };
   paintCutsFold();
+
+  $("stillsRefresh").onclick = loadStills;
+  $("stillsWindow").onchange = loadStills;
+  // Narrowing this list re-paints what is already held: a filter costs no read, and the headline figures
+  // above the tables keep describing the whole window.
+  $("stillsFilter").onchange = renderStillsAll;
+  $("stillsSearch").oninput = renderStillsAll;
+  $("foldStills").onclick = () => {
+    STILLS_FOLD = !STILLS_FOLD;
+    try { localStorage.setItem(STILLS_FOLD_KEY, STILLS_FOLD ? "1" : "0"); } catch { }
+    paintStillsFold();
+  };
+  paintStillsFold();
 
   // Delegated actions that live inside table rows.
   document.addEventListener("click", async (e) => {
