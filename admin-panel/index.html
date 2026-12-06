@@ -229,6 +229,7 @@
       <button data-tab="sessions">Calls</button>
       <button data-tab="picture">Picture</button>
       <button data-tab="ends">Call ends</button>
+      <button data-tab="cuts">Why calls cut</button>
       <button data-tab="busy">Busy line</button>
       <button data-tab="airtime">Airtime</button>
       <button data-tab="gateway">Gateway</button>
@@ -1342,6 +1343,76 @@
       </div>
     </section>
 
+    <!-- ══ TAB: WHY CALLS CUT ══════════════════════════════════════════════════ -->
+    <section id="tab-cuts" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2 style="font-size:14px;margin:0">Why a call came down while its picture was still on the screen</h2>
+          <div class="row" style="gap:8px">
+            <select id="cutsWindow" style="max-width:150px">
+              <option value="1">Today</option>
+              <option value="7" selected>Last 7 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+            <select id="cutsFilter" style="max-width:300px">
+              <option value="all" selected>Every cut call</option>
+              <option value="named">Only the ones with a cause named</option>
+              <option value="unnamed">Only the ones with no cause named</option>
+              <option value="line">Only closed by the video line</option>
+              <option value="transport">Only closed on his own computer</option>
+              <option value="tope">Only the ones that ran to the line's own length</option>
+              <option value="early">Only calls cut under 30 seconds in</option>
+              <option value="photo">Only the photo line</option>
+              <option value="paid">Only the paid picture line</option>
+              <option value="trial">Only the free minute</option>
+            </select>
+            <input id="cutsSearch" placeholder="filter by email" style="max-width:200px" />
+            <button id="cutsRefresh">Refresh</button>
+            <button id="foldCuts" class="foldbtn" title="Show or hide every list on this page">−</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:6px 0 12px">
+          A customer's words are always the same sentence: <b>the call stopped by itself</b>. This tab is
+          the answer to it, one row per call that came down with a picture showing. The cause is the video
+          line's <b>own word</b>, not ours: it publishes one when it ends a call, and since this release
+          the app reads it and writes it down — then shows the customer the plain-English version of the
+          same word, so what he read and what you see cannot drift apart.
+          <b>Who closed it</b> is the column that decides where to look: <i>the video line</i> means it
+          ended a call that was working, and <i>his own computer</i> means the picture stopped arriving and
+          this machine gave up on it. A cut is only listed when a picture was on the screen — a dial that
+          never connected belongs to the Calls and Busy line tabs, not here.
+        </p>
+        <div class="grid4" id="cutsStats"></div>
+
+        <p class="muted" style="margin:18px 0 6px">
+          <b>Counted by cause.</b> One line is worth fixing on a line and another on a photo, so the first
+          question is which cause fills the window. <b>At the cut</b> is the middle call's length when it
+          came down and <b>line's own limit</b> is the longest the line said it allows: the two together are
+          what separate a call that ran out of a length from a call that died early. The <b>+</b> opens the
+          line's own wording for that cause, newest first.
+        </p>
+        <div data-cutsfold style="overflow:auto">
+          <table id="cutsReasonTable">
+            <thead><tr><th>Cause</th><th>Who closed it</th><th style="text-align:right">Calls</th><th style="text-align:right">Accounts</th><th style="text-align:right">At the cut</th><th style="text-align:right">Line's own limit</th><th style="text-align:right">Ran to it</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <p class="muted" style="margin:18px 0 6px">
+          <b>Counted by account.</b> One customer whose calls all cut at the same second is a line or a
+          photo to fix; thirty customers cutting once each is a fleet and a different answer entirely. The
+          <b>+</b> opens that account's own cuts with the trail this machine saw around each one.
+        </p>
+        <div data-cutsfold style="overflow:auto">
+          <table id="cutsTable">
+            <thead><tr><th>Account</th><th style="text-align:right">Cuts</th><th style="text-align:right">No cause named</th><th style="text-align:right">Closed on his computer</th><th style="text-align:right">Line</th><th style="text-align:right">Earliest cut</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="cutsMsg"></div>
+      </div>
+    </section>
+
     <!-- ══ TAB: BUSY LINE ═══════════════════════════════════════════════════════ -->
     <section id="tab-busy" class="hidden">
       <div class="card">
@@ -2202,6 +2273,12 @@
   // without this the photo gate is a number nobody can see the effect of.
   let REFUSALS = [];
   let REFUSAL_NOTE = "";
+  // Every call that came down with a picture on the screen, with the video line's own reason. This is
+  // the one list that answers "it stopped by itself" without a guess, so it is read whole per window
+  // and grouped twice — by cause, so the line can be judged, and by account, so a fleet can be told
+  // apart from one customer.
+  let CUTS = [];
+  let CUT_NOTE = "";
   // The same step-down rule the subscriptions read uses: the picture-model columns only exist once
   // their migration has run, and this page can be deployed ahead of it. The switch stays visible
   // either way — hiding
@@ -2332,6 +2409,7 @@
     sessions: [loadSessions],
     picture: [loadSessions],
     ends: [loadEnds],
+    cuts: [loadCuts],
     busy: [loadBusy],
     airtime: [loadAirtime],
     gateway: [loadConfig],
@@ -6255,6 +6333,10 @@
         N(p.packets_lost, 0) > 0 ? "lost " + p.packets_lost : "",
         p.peak_size && p.frame_size && p.frame_size !== p.peak_size ? p.peak_size + " → " + p.frame_size : (p.frame_size || ""),
         N(p.photo_width, 0) > 0 ? "photo " + p.photo_width + "x" + p.photo_height + (p.photo_busy != null ? " busy " + p.photo_busy : "") : "",
+        // Whether he re-anchored the picture during the call. The photo is this line's only source of
+        // detail, so a soft call that was re-sent twice reads differently from one that never was —
+        // and "took none of them" is the case where the screen kept the photo the call opened with.
+        NUM(p.switch_tried) ? "photo re-sent " + p.switch_tried + (p.switch_landed == null ? "" : ", taken " + p.switch_landed) : "",
       ].filter(Boolean).join("  ·  "))}</div>`;
     }).join("");
     const more = list.length > 40 ? `<div class="muted">…and ${list.length - 40} older calls in this window.</div>` : "";
@@ -6325,6 +6407,228 @@
       btn.textContent = open ? "−" : "+";
     });
   });
+
+  // ── WHY A CALL CUT ══════════════════════════════════════════════════════════════════════════
+  //
+  // A call that stopped on its own used to leave one row saying that it stopped. Several different
+  // things do that and they are fixed in several different places: the video line ran out of room at
+  // our end, the line reached a length it chose for itself, the picture stopped arriving and this
+  // computer gave up on it, the part of our service carrying his camera died, or he pressed Stop a
+  // second after the line let go. The line publishes its own word for the first of those and the app
+  // now writes it down, so this tab can keep them apart instead of averaging them into a complaint.
+  const CUT_CAUSE = {
+    max_duration: "Ran to the length the video line allows",
+    content_policy: "The line stopped the picture for what it showed",
+    upstream_quota: "Our video line ran out of room at our end",
+    upstream_interrupted: "The video line was interrupted mid-call",
+    media_lost: "The picture stopped arriving and did not come back",
+    bridge_failed: "Our camera bridge to the line failed",
+    ended_by_client: "Closed from his own computer, not by the line",
+  };
+  const cutCause = (c) => CUT_CAUSE[c.reason] || "No cause named";
+  const cutWho = (c) => (c.source === "transport" ? "his own computer" : "the video line");
+  // A cut at the length the line quoted is the line keeping its own rule, not a fault at all. Two
+  // seconds of slack, because that length is counted over there and these seconds are counted here.
+  const cutToMax = (c) => {
+    const h = NUM(c.held_seconds), m = NUM(c.max_seconds);
+    return h !== null && m !== null && m > 0 && Math.abs(h - m) <= 2;
+  };
+  // The middle call's figure, not the average: one very long call must not carry an account's number.
+  const cutMid = (vals) => {
+    const a = vals.filter((v) => v !== null).sort((x, y) => x - y);
+    return a.length ? a[Math.floor(a.length / 2)] : null;
+  };
+  const cutSec = (v) => { const n = NUM(v); return n === null ? "—" : n + " s"; };
+
+  async function loadCuts() {
+    const days = N($("cutsWindow").value) || 7;
+    const since = new Date(serverNowMs() - days * 864e5).toISOString();
+    // One read, both tables, through the gateway: the table is write-only to an account, so an
+    // account cannot ask what was written about his calls and neither can his browser. An empty list
+    // with the reason is the answer when the migration has not run — a card that says it holds nothing
+    // is the truth about that database and must not take the tab down.
+    CUTS = [];
+    CUT_NOTE = "";
+    try {
+      const p = await api({ action: "cuts", since });
+      CUTS = (p.rows || []).filter((r) => r && r.session_id);
+      if (p.missing) CUT_NOTE = `the cut reports could not be read: ${p.missing}`;
+      else if (!(p.rows || []).length) CUT_NOTE = `nothing was recorded as cut in these ${days} day(s)`;
+      else CUT_NOTE = `the cut read returned ${p.rows.length} records and none of them names a call`;
+      await emailsOf((p.rows || []).map((r) => r.user_id));
+    } catch (err) {
+      CUTS = [];
+      CUT_NOTE = err instanceof SignedOut
+        ? String(err.message)
+        : `the cut read was refused: ${String(err.message || err)}`;
+    }
+    renderCutStats();
+    renderCutReasons();
+    renderCutAccounts();
+  }
+
+  // The window and the search are this tab's own; the filter only re-paints what is already held, so
+  // narrowing a cause never costs a read and never blanks a figure above it.
+  function cutRows() {
+    const f = $("cutsFilter") ? ($("cutsFilter").value || "all") : "all";
+    const q = ($("cutsSearch") ? String($("cutsSearch").value) : "").trim().toLowerCase();
+    return CUTS.filter((c) => {
+      if (q && !String(EMAIL_OF[c.user_id] || "").toLowerCase().includes(q)) return false;
+      if (f === "named") return !!c.reason;
+      if (f === "unnamed") return !c.reason;
+      if (f === "line") return c.source !== "transport";
+      if (f === "transport") return c.source === "transport";
+      if (f === "tope") return cutToMax(c);
+      if (f === "early") { const h = NUM(c.held_seconds); return h !== null && h < 30; }
+      if (f === "photo" || f === "paid" || f === "trial") return c.line === f;
+      return true;
+    });
+  }
+
+  function renderCutStats() {
+    const rows = cutRows();
+    const named = rows.filter((c) => c.reason).length;
+    const accounts = new Set(rows.map((c) => c.user_id)).size;
+    $("cutsStats").innerHTML = [
+      [rows.length, "calls that came down with a picture on the screen"],
+      [accounts, "accounts behind them"],
+      [named + " / " + rows.length, "the video line named its own cause"],
+      [rows.filter(cutToMax).length, "ran to the length the line allows"],
+    ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  }
+
+  // Counted by cause: the first question after a complaint is whether the window is full of one cause
+  // or spread over six, because a single cause points at one thing to fix and a spread points at the
+  // line itself. Same counts per account, opened by a plus, so the page length costs nothing.
+  function renderCutReasons() {
+    const by = {};
+    for (const c of cutRows()) (by[c.reason || "unnamed"] = by[c.reason || "unnamed"] || []).push(c);
+    const groups = Object.keys(by).map((k) => {
+      const list = by[k];
+      return {
+        key: k, list,
+        accounts: new Set(list.map((c) => c.user_id)).size,
+        held: cutMid(list.map((c) => NUM(c.held_seconds))),
+        max: cutMid(list.map((c) => NUM(c.max_seconds))),
+        toMax: list.filter(cutToMax).length,
+        ours: list.filter((c) => c.source !== "transport").length,
+      };
+    }).sort((a, b) => (b.list.length - a.list.length) || cutCause({ reason: a.key === "unnamed" ? null : a.key }).localeCompare(cutCause({ reason: b.key === "unnamed" ? null : b.key })));
+    const pill = (n) => (n ? `<span class="pill ${n >= 3 ? "warn" : "n"}">${n}</span>` : "0");
+    $("cutsReasonTable").querySelector("tbody").innerHTML = groups.map((g) => `<tr>
+        <td><b>${esc(g.key === "unnamed" ? cutCause({}) : cutCause({ reason: g.key }))}</b><div class="muted" style="font-size:11px">${esc(g.key === "unnamed" ? "the line closed the call without a word this app can name" : g.key)}</div></td>
+        <td class="mono" style="text-align:right">${g.ours} by the line · ${g.list.length - g.ours} here</td>
+        <td class="mono" style="text-align:right">${g.list.length}</td>
+        <td class="mono" style="text-align:right">${g.accounts}</td>
+        <td class="mono" style="text-align:right">${g.held === null ? "—" : g.held + " s"}</td>
+        <td class="mono" style="text-align:right">${g.max === null ? "—" : g.max + " s"}</td>
+        <td class="mono" style="text-align:right">${pill(g.toMax)}</td>
+        <td style="white-space:nowrap"><button data-cutr="${esc(g.key)}" style="padding:1px 6px">+</button></td></tr>${cutReasonDetail(g)}`).join("")
+      || `<tr><td colspan="8" class="muted">${esc(CUT_NOTE || "No call in this window came down with a picture on the screen.")}</td></tr>`;
+  }
+
+  // The line's own words beside the cause it gave, newest first. These are the rows that decide whether
+  // a cause is being read correctly — a "ran to its limit" whose seconds do not match the limit it
+  // quoted is a different fault wearing the same label, and only the wording underneath says so.
+  function cutReasonDetail(g) {
+    const list = g.list.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const lines = list.slice(0, 40).map((c) => `<div>${esc([
+      when(c.created_at),
+      EMAIL_OF[c.user_id] || shortId(c.user_id),
+      c.line || "—",
+      cutWho(c) + " closed it",
+      cutSec(c.held_seconds) + " in",
+      NUM(c.max_seconds) !== null ? "limit " + c.max_seconds + " s" : "",
+      NUM(c.ran_seconds) !== null ? "line says it ran " + c.ran_seconds + " s" : "",
+      c.words || "no words",
+      c.detail || "",
+    ].filter(Boolean).join("  ·  "))}</div>`).join("");
+    const more = list.length > 40 ? `<div class="muted">…and ${list.length - 40} older cuts in this window.</div>` : "";
+    return `<tr data-cutr-for="${esc(g.key)}" style="display:none"><td colspan="8" class="muted" style="font-size:11px;line-height:1.7">${lines}${more}</td></tr>`;
+  }
+
+  // Counted by account, because the figure that decides the answer is per account: one customer whose
+  // calls all cut at the same second is a line or a photo to fix, and fifty customers cutting once each
+  // is a fleet and a different week of work.
+  function renderCutAccounts() {
+    const by = {};
+    for (const c of cutRows()) (by[c.user_id] = by[c.user_id] || []).push(c);
+    const groups = Object.keys(by).map((uid) => {
+      const list = by[uid];
+      const held = list.map((c) => NUM(c.held_seconds)).filter((v) => v !== null);
+      const lines = [...new Set(list.map((c) => c.line || "—"))].join(" / ");
+      return {
+        uid, list,
+        unnamed: list.filter((c) => !c.reason).length,
+        here: list.filter((c) => c.source === "transport").length,
+        lines,
+        earliest: held.length ? Math.min(...held) : null,
+      };
+    }).sort((a, b) => (b.list.length - a.list.length) || (b.unnamed - a.unnamed));
+    const shown = groups.slice(0, 60);
+    const pill = (n) => (n ? `<span class="pill ${n >= 3 ? "warn" : "n"}">${n}</span>` : "0");
+    $("cutsTable").querySelector("tbody").innerHTML = shown.map((g) => `<tr>
+        <td><b>${esc(EMAIL_OF[g.uid] || shortId(g.uid))}</b></td>
+        <td class="mono" style="text-align:right">${g.list.length}</td>
+        <td class="mono" style="text-align:right">${pill(g.unnamed)}</td>
+        <td class="mono" style="text-align:right">${g.here}</td>
+        <td class="mono" style="text-align:right">${esc(g.lines || "—")}</td>
+        <td class="mono" style="text-align:right">${g.earliest === null ? "—" : g.earliest + " s"}</td>
+        <td style="white-space:nowrap"><button data-cut="${esc(g.uid)}" style="padding:1px 6px">+</button></td></tr>${cutAccountDetail(g)}`).join("")
+      || `<tr><td colspan="7" class="muted">${esc(CUT_NOTE || "No account had a call come down mid-picture in this window.")}</td></tr>`;
+    const note = groups.length
+      ? (groups.length > shown.length ? `Showing the ${shown.length} accounts with the most cuts, of ${groups.length}.` : "")
+      : CUT_NOTE;
+    msg("cutsMsg", note, noteCls(note));
+  }
+
+  // His own calls, newest first, each with the trail this machine kept: the sequence of what the line
+  // said and when, timed from the second the call opened. Read three days later, that sequence is the
+  // difference between "the picture faded and then the call closed" and "the picture stopped and never
+  // came back", and only the app holding the call is in a position to have written it down.
+  function cutAccountDetail(g) {
+    const list = g.list.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const lines = list.slice(0, 40).map((c) => `<div>${esc([
+      when(c.created_at),
+      c.line || "—",
+      cutCause(c),
+      cutWho(c),
+      cutSec(c.held_seconds) + " in",
+      NUM(c.max_seconds) !== null ? "limit " + c.max_seconds + " s" : "",
+      cutToMax(c) ? "ran to its limit" : "",
+      c.words || "",
+    ].filter(Boolean).join("  ·  "))}${c.detail ? `<div class="muted" style="padding-left:14px">${esc(c.detail)}</div>` : ""}</div>`).join("");
+    const more = list.length > 40 ? `<div class="muted">…and ${list.length - 40} older cuts in this window.</div>` : "";
+    return `<tr data-cut-for="${esc(g.uid)}" style="display:none"><td colspan="7" class="muted" style="font-size:11px;line-height:1.7">${lines}${more}</td></tr>`;
+  }
+
+  // One fold listener for both cut tables: the rows fold, the figures above them never do, and opening
+  // a list costs no read because everything on screen is already in memory.
+  [["cutsReasonTable", "cutr"], ["cutsTable", "cut"]].forEach(([table, kind]) => {
+    $(table).addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest(`button[data-${kind}]`) : null;
+      if (!btn) return;
+      const row = $(table).querySelector(`tr[data-${kind}-for="${btn.dataset[kind]}"]`);
+      if (!row) return;
+      const open = row.style.display === "none";
+      row.style.display = open ? "" : "none";
+      btn.textContent = open ? "−" : "+";
+    });
+  });
+
+  // The tab's own fold, kept apart from the Call ends and Busy line tabs: shutting the cut lists here
+  // must not shut the paid-call list he is reading on another tab.
+  const CUTS_FOLD_KEY = "streamlive.cuts.folded";
+  let CUTS_FOLD = false;
+  try { if (localStorage.getItem(CUTS_FOLD_KEY) === "1") CUTS_FOLD = true; } catch { }
+
+  function paintCutsFold() {
+    const b = $("foldCuts");
+    if (b) b.textContent = CUTS_FOLD ? "+" : "−";
+    document.querySelectorAll("#tab-cuts [data-cutsfold]").forEach((n) => {
+      n.style.display = CUTS_FOLD ? "none" : "";
+    });
+  }
 
   $("reapAll").onclick = async () => {
     if (!confirm("Close every lease that ran past its TTL across all accounts? Used minutes stay billed, unused pre-debits are refunded.")) return;
@@ -7402,6 +7706,19 @@
   };
   paintBusyFold();
 
+  // The window and the press read; the cause filter and the email box only re-paint rows already in
+  // memory, so narrowing a list cannot cost a read and cannot blank the tiles above it.
+  $("cutsRefresh").onclick = loadCuts;
+  $("cutsWindow").onchange = loadCuts;
+  const paintCutsAll = () => { renderCutStats(); renderCutReasons(); renderCutAccounts(); paintCutsFold(); };
+  $("cutsFilter").onchange = paintCutsAll;
+  $("cutsSearch").oninput = paintCutsAll;
+  $("foldCuts").onclick = () => {
+    CUTS_FOLD = !CUTS_FOLD;
+    try { localStorage.setItem(CUTS_FOLD_KEY, CUTS_FOLD ? "1" : "0"); } catch { }
+    paintCutsFold();
+  };
+  paintCutsFold();
 
   // Delegated actions that live inside table rows.
   document.addEventListener("click", async (e) => {
