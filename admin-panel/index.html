@@ -6525,7 +6525,7 @@
       CUTS = (p.rows || []).filter((r) => r && r.session_id);
       if (p.missing) CUT_NOTE = `the cut reports could not be read: ${p.missing}`;
       else if (!(p.rows || []).length) CUT_NOTE = `nothing was recorded as cut in these ${days} day(s)`;
-      else CUT_NOTE = `the cut read returned ${p.rows.length} records and none of them names a call`;
+      else if (!CUTS.length) CUT_NOTE = `the cut read returned ${p.rows.length} records and none of them names a call`;
       await emailsOf((p.rows || []).map((r) => r.user_id));
     } catch (err) {
       CUTS = [];
@@ -6734,7 +6734,7 @@
       STILLS = (p.rows || []).filter((r) => r && r.session_id);
       if (p.missing) STILL_NOTE = `the still-picture reports could not be read: ${p.missing}`;
       else if (!(p.rows || []).length) STILL_NOTE = `no call in these ${days} day(s) arrived as a picture that holds still`;
-      else STILL_NOTE = `the still read returned ${p.rows.length} records and none of them names a call`;
+      else if (!STILLS.length) STILL_NOTE = `the still read returned ${p.rows.length} records and none of them names a call`;
       await emailsOf((p.rows || []).map((r) => r.user_id));
     } catch (err) {
       STILLS = [];
