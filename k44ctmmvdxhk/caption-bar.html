@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- The one page inside the block that floats over his calling app (electron/caption-bar.ts).
+
+     It is a separate document on purpose: the app's own window is behind a WhatsApp that covers the
+     whole screen, so a sentence drawn there is a sentence read after the call. This page has no
+     bundle, no account, no router and no network call - it is handed text and paints text, so nothing
+     it can do depends on what he is signed in to, and it comes up fast enough to be on screen the
+     moment his press is.
+
+     Five rules the markup is built around:
+       * Never blank. The idle sentence is in the document itself, before any message arrives, so the
+         box is never an empty rectangle sitting over his call.
+       * Every answer is drawn INSIDE the block, including a fault, in a colour that is not the colour
+         of a sentence. Taking the block away is how a switched-on feature looks switched-off.
+       * It is big enough to read across a room: the words are the size of the calling app's own name,
+         and they are grown or shrunk with the block rather than fixed, so a resized block stays legible.
+       * He can name the program. The app's own word ("Telegram", "Zoom") is printed as the first
+         thing in the header, because the window title is a person's name and a person is not a program.
+       * It moves and it resizes. The body is the drag region; the two presses inside it that are not
+         dragging - the end and the grip - are excluded from the drag.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your caller's words</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: transparent; overflow: hidden; }
+  body {
+    font-family: 'Rajdhani', 'Segoe UI', system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none; cursor: default;
+    /* The size of the words is a fraction of the size of the block, so the number he drags the
+       corner to is also the type size he asked for. */
+    --fs: 27px;
+  }
+  #block {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; gap: 9px;
+    padding: 14px 16px 16px; box-sizing: border-box;
+    border-radius: 16px;
+    background: hsl(228 62% 5% / 0.94);
+    border: 1px solid hsl(265 90% 65% / 0.45);
+    box-shadow: 0 18px 46px hsl(226 80% 2% / 0.7);
+    backdrop-filter: blur(16px);
+    -webkit-app-region: drag; app-region: drag;
+  }
+  #hd { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  /* The program his caller's voice came out of - never the name in the chat. */
+  #program {
+    flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: 'Orbitron', 'Segoe UI', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: hsl(265 95% 86%);
+    background: hsl(265 90% 65% / 0.16); border: 1px solid hsl(265 90% 65% / 0.45);
+    padding: 3px 8px; border-radius: 8px;
+  }
+  #chip {
+    flex-shrink: 0; display: none;
+    font-family: 'Orbitron', 'Segoe UI', sans-serif; font-size: 10px; letter-spacing: 0.08em;
+    color: hsl(222 25% 58%);
+  }
+  #label {
+    margin-left: auto; flex-shrink: 0; text-align: right;
+    font-family: 'Orbitron', 'Segoe UI', sans-serif;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+    color: hsl(222 25% 52%);
+  }
+  #stop {
+    flex-shrink: 0; -webkit-app-region: no-drag; app-region: no-drag;
+    width: 24px; height: 24px; border-radius: 12px;
+    border: 1px solid hsl(265 90% 65% / 0.45);
+    background: hsl(265 90% 65% / 0.12); color: hsl(265 95% 84%);
+    font-size: 15px; line-height: 1; cursor: pointer; padding: 0;
+  }
+  #stop:hover { background: hsl(265 90% 65% / 0.28); }
+  #text {
+    flex: 1; min-height: 0; min-width: 0; font-size: 15px; line-height: 1.24;
+    color: hsl(222 25% 46%);
+    overflow: hidden;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
+  }
+  #block.say #text { color: hsl(190 85% 97%); font-weight: 600; font-size: var(--fs); }
+  #block.bad #text { color: hsl(40 100% 74%); }
+  #block.bad       { border-color: hsl(40 100% 60% / 0.4); }
+  /* A warning about the words, drawn under them in a colour that is not the colour of a sentence, so
+     he is never left reading a guess he thinks is what his caller said. */
+  #warn {
+    flex-shrink: 0; display: none; margin-top: auto;
+    font-size: 11.5px; letter-spacing: 0.04em; line-height: 1.3;
+    color: hsl(40 100% 74%);
+    border-top: 1px dashed hsl(40 100% 60% / 0.45);
+    padding-top: 7px;
+  }
+  /* His caller's words in his own alphabet, under the change made of them. A mouse hover is no use on a
+     block he is not looking at, and a sentence he cannot read is exactly the sentence he cannot check -
+     so the raw words are on the screen whenever the panel would otherwise be asking him to trust a guess. */
+  #said {
+    flex-shrink: 0; display: none;
+    font-size: 11.5px; letter-spacing: 0.03em; line-height: 1.3;
+    color: hsl(222 18% 66%);
+    border-top: 1px dashed hsl(222 20% 40% / 0.55);
+    padding-top: 6px;
+  }
+  #said b { color: hsl(222 12% 78%); font-weight: 600; }
+  /* The corner he drags to size the block. The answer goes to the main process, which clamps it. */
+  #grip {
+    position: absolute; right: 2px; bottom: 2px; width: 26px; height: 26px;
+    -webkit-app-region: no-drag; app-region: no-drag;
+    cursor: nwse-resize; opacity: 0.55;
+  }
+  #grip::after {
+    content: ""; position: absolute; right: 6px; bottom: 6px; width: 11px; height: 11px;
+    background:
+      linear-gradient(135deg, transparent 0 45%, hsl(265 90% 78% / 0.85) 45% 55%, transparent 55% 100%),
+      linear-gradient(135deg, transparent 0 70%, hsl(265 90% 78% / 0.85) 70% 80%, transparent 80% 100%);
+  }
+  #grip:hover { opacity: 1; }
+</style>
+</head>
+<body>
+  <div id="block">
+    <div id="hd">
+      <span id="program" dir="auto"></span>
+      <span id="chip" dir="auto"></span>
+      <span id="label" dir="auto">Your caller's words, translated live</span>
+      <button id="stop" title="Stop reading his words" aria-label="Stop reading his words">x</button>
+    </div>
+    <!-- The idle sentence is written here in the document, so a block that has been put up but has not
+         yet been handed anything is still an explanation and not an empty rectangle over his call. -->
+    <div id="text" dir="auto">Listening for his voice...</div>
+    <div id="warn" dir="auto"></div>
+    <div id="said" dir="auto"></div>
+    <div id="grip" title="Resize"></div>
+  </div>
+<script>
+  const block = document.getElementById("block");
+  const chip = document.getElementById("chip");
+  const program = document.getElementById("program");
+  const text = document.getElementById("text");
+  const label = document.getElementById("label");
+  const warn = document.getElementById("warn");
+  const said = document.getElementById("said");
+  const grip = document.getElementById("grip");
+  const stop = document.getElementById("stop");
+
+  // 27px at the size the block opens at (560 wide), scaled with whatever he dragged it to, and held
+  // inside the range where a sentence is still one sentence: small enough to fit, big enough to read.
+  function fit() {
+    const w = Math.max(200, window.innerWidth);
+    const px = Math.max(15, Math.min(46, Math.round(w * 27 / 560)));
+    document.body.style.setProperty("--fs", px + "px");
+  }
+
+  function paint(line) {
+    if (!line || typeof line.text !== "string" || !line.text) return;
+    text.textContent = line.text;
+    const say = line.tone === "say";
+    block.classList.toggle("say", say);
+    block.classList.toggle("bad", line.tone === "bad");
+    block.classList.toggle("idle", line.tone !== "say" && line.tone !== "bad");
+    chip.textContent = line.chip || "";
+    chip.style.display = line.chip ? "" : "none";
+    program.textContent = line.program || "";
+    program.style.display = line.program ? "" : "none";
+    // The caution is only ever about words he is being shown, so it never rides on a fault or the idle line.
+    warn.textContent = say && line.warn ? line.warn : "";
+    warn.style.display = say && line.warn ? "block" : "none";
+    // His caller's words as they were heard, built from text nodes rather than a string of markup: they
+    // are whatever a stranger said into a microphone, and this window has no business running it.
+    const showSaid = say && typeof line.said === "string" && line.said.length > 0;
+    said.replaceChildren();
+    if (showSaid) {
+      if (line.saidLabel) said.append(document.createTextNode(line.saidLabel + " "));
+      const spoken = document.createElement("b");
+      spoken.textContent = "“" + line.said + "”";
+      said.append(spoken);
+    }
+    said.style.display = showSaid ? "block" : "none";
+    // Every word this page prints arrives already in the language he reads. Nothing in English is left
+    // standing here but the idle line above, which the app overwrites the moment it puts the block up.
+    if (line.label) label.textContent = line.label;
+    if (line.stop) { stop.title = line.stop; stop.setAttribute("aria-label", line.stop); }
+    if (line.resize) { grip.title = line.resize; }
+  }
+
+  if (window.captionBar) {
+    window.captionBar.onLine(paint);
+    // Asked for the line it is owed, because the main process keeps the last one. Whichever of the two
+    // arrives first paints, and the same sentence painted twice is the same sentence.
+    window.captionBar.ready();
+    stop.addEventListener("click", () => window.captionBar.dismiss());
+
+    // The grip: the window is frameless and the main process owns its size, so the drag answers with the
+    // size he wants and the main process clamps it. Held to about one ask per frame, then the last one.
+    let sizing = false;
+    let sx = 0, sy = 0, sw = 0, sh = 0, sentAt = 0, pending = null;
+    function ask(w, h) {
+      const now = Date.now();
+      if (now - sentAt >= 16) { sentAt = now; window.captionBar.resize(w, h); return; }
+      pending = { w, h };
+    }
+    grip.addEventListener("mousedown", (e) => {
+      sizing = true; sx = e.clientX; sy = e.clientY;
+      sw = window.innerWidth; sh = window.innerHeight;
+      e.preventDefault();
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!sizing) return;
+      ask(Math.round(sw + (e.clientX - sx)), Math.round(sh + (e.clientY - sy)));
+    });
+    window.addEventListener("mouseup", () => {
+      if (!sizing) return;
+      sizing = false;
+      if (pending) { window.captionBar.resize(pending.w, pending.h); pending = null; }
+    });
+  }
+
+  window.addEventListener("resize", fit);
+  fit();
+</script>
+</body>
+</html>

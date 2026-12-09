@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin-panel/
+Disallow: /k44ctmmvdxhk/
 
 Sitemap: https://streamlive.download/sitemap.xml
