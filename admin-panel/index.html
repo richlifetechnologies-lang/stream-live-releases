@@ -352,14 +352,16 @@
               <label style="margin-top:0">Calls he may make</label>
               <label class="feat" style="margin:2px 0 10px"><input type="checkbox" id="swVideo" /> Video Call</label>
               <label class="feat" style="margin:2px 0 10px"><input type="checkbox" id="swAudioLock" /> Voice Clone Only only — picture calls refused</label>
+              <label class="feat" style="margin:2px 0 10px"><input type="checkbox" id="swWebCall" /> Calling from the web page</label>
               <label>Devices calling at once</label>
               <input id="detMaxConc" type="number" min="1" step="1" />
               <div class="muted" style="margin-top:6px">Each device holds its own lease.</div>
               <div class="muted" id="acctLockNow" style="margin-top:6px"></div>
+              <div class="muted" id="acctWebNow" style="margin-top:6px"></div>
             </div>
           </div>
           <div class="btns" style="margin-top:12px"><button id="detSaveSwitches" class="primary">Save what it may use</button></div>
-          <div class="muted" style="margin-top:8px">His screen has three call tabs. This line decides two of them — <b>Video + Audio Cloning</b> and <b>Voice Clone Only</b>. The third, <b>Video Call</b>, carries no cloned voice, so this line never touches it; the <b>Video Call</b> box beside it is what decides that one. This line can only close further than the Gateway tab's line, never open it. A free trial is refused cloning whatever is set here. The <b>Voice Clone Only only</b> box beside <b>Video Call</b> is a different question from both of them: ticked, it refuses his two picture tabs at the dial whatever this line, that box, his plan or his minutes say. It opens nothing and closes nothing else — a voice call he is allowed today stays allowed.</div>
+          <div class="muted" style="margin-top:8px">His screen has three call tabs. This line decides two of them — <b>Video + Audio Cloning</b> and <b>Voice Clone Only</b>. The third, <b>Video Call</b>, carries no cloned voice, so this line never touches it; the <b>Video Call</b> box beside it is what decides that one. This line can only close further than the Gateway tab's line, never open it. A free trial is refused cloning whatever is set here. The <b>Voice Clone Only only</b> box beside <b>Video Call</b> is a different question from both of them: ticked, it refuses his two picture tabs at the dial whatever this line, that box, his plan or his minutes say. It opens nothing and closes nothing else — a voice call he is allowed today stays allowed. The <b>Calling from the web page</b> tick is a third question again, and it is about a place rather than a tab: ticked, this account may also dial from the web page you send him; unticked, every dial from that page is refused for him while his installed app carries on exactly as it always did.</div>
 
           <div style="border-top:1px solid #1d2733;margin-top:12px;padding-top:12px">
             <div class="row" style="align-items:center">
@@ -1710,6 +1712,17 @@
             <div class="muted" style="margin-top:6px">0 or blank = no limit from here. Set it to the number of calls the new service lets you have on air at once, and the caller past that number is told the lines are busy instead of burning minutes and failing. It counts only calls on the new line, so the Lucy ceiling above is a separate door.</div>
             <div class="muted" id="cfgReactorNow" style="margin-top:6px"></div>
           </div>
+          <div style="border:1px solid #1d2733;border-radius:10px;padding:10px">
+            <label style="margin-top:0">Calling from the web page</label>
+            <select id="cfgWebCalls">
+              <option value="off">Closed — no call dials from the web page</option>
+              <option value="allowed">Only the accounts you tick, one by one</option>
+              <option value="all">Open — every account may call from the web page</option>
+            </select>
+            <div class="muted" style="margin-top:6px">The web page is the same console served from your website instead of installed: a customer on a Mac opens the address you sent him, signs in, and presses Start in his browser. He needs no camera part, no microphone part and no OBS, because the picture leaves the page straight for the AI. This line decides whether any of those presses reach your accounts at all. It changes nothing about the app he installs — an installed call is never read here, so closing this door cannot switch off a Windows or Mac customer.</div>
+            <div class="muted" style="margin-top:6px">It ships on the middle position, which is the one that admits nobody until you choose them: with it, an account dials from the page only once you have ticked <b>Calling from the web page</b> on that account's own card. The page is not listed anywhere and no customer is sent its address by itself, so this door is a second lock rather than the only one. A call that is allowed through it is priced exactly like the same call from the app — same minutes, same rate, same lease — and a customer refused here sees one plain sentence and spends nothing.</div>
+            <div class="muted" id="cfgWebNow" style="margin-top:6px"></div>
+          </div>
         </div>
         <label>Maintenance message</label>
         <textarea id="cfgMaintMsg" placeholder="Shown to users while maintenance mode is on"></textarea>
@@ -2102,6 +2115,44 @@
     hasAudioLockCol = true;
     return q.data?.audio_cloning_only === true;
   }
+  // The gateway-wide web-page line, asked on its own because a database that has not run
+  // 20261219140000 has no web_calls column and naming it would fail the whole gateway read — the
+  // read that carries every other switch on that card. A missing column is reported as the position
+  // that migration ships in ('allowed', nobody ticked), which is the position the gateway falls back
+  // to too, so the panel and the server cannot disagree about a database one SQL behind.
+  async function readGlobalWeb() {
+    const q = await sb.from("app_config").select("web_calls").eq("id", 1).maybeSingle();
+    if (q.error) {
+      hasWebCallsCfg = false;
+      return WEB_POLICY;
+    }
+    hasWebCallsCfg = true;
+    const want = q.data?.web_calls;
+    WEB_POLICY = want === "off" || want === "all" ? want : "allowed";
+    return WEB_POLICY;
+  }
+  // This account's own tick on the web page, off the column the box moves — same reason as the
+  // lock above it: the read must fail loudly so the box learns it has nothing to write into, rather
+  // than offering a tick that looks pressed and changes no dial.
+  async function readWebAllowed(userId) {
+    const q = await sb.from("subscriptions").select("web_allowed").eq("user_id", userId).maybeSingle();
+    if (q.error) {
+      hasWebAllowedCol = false;
+      return null;
+    }
+    hasWebAllowedCol = true;
+    return q.data?.web_allowed === true;
+  }
+  // What each position on the web-page line means on the customer's side, in one place, so the card
+  // that sets it and the account that sits under it say the same thing. The names are the three
+  // choices on the box; nothing here can be read as a tab.
+  function webLanded(policy) {
+    return policy === "off"
+      ? "Closed right now across the whole software: every dial from the web page is refused, whoever you have ticked on their own account. Nobody's installed app is touched by this — an installed call never says it is a page, so it is never read here."
+      : policy === "all"
+        ? "Open right now to every account: whoever can sign in on that page may dial from it, and one untick on an account cannot shut him again. This is the widest position — narrow it back to the middle one before you start choosing accounts."
+        : "Open only account by account right now: he dials from the web page when his own card has that box pressed, and every account starts with it unticked — so until you tick somebody, this page admits nobody. A refused dial is stopped before his minutes are looked at and spends nothing.";
+  }
   // One pool: a Video + Audio call pays its minutes out of the video wallet, so that wallet is
   // the only place minutes go in. A bucket the panel offers but no call reads is a trap, so the
   // credit box states the one bucket instead of offering a choice.
@@ -2400,6 +2451,14 @@
   let REACTOR_X2_CLOSED = null;
   let REACTOR_X21_CLOSED = null;
   let REACTOR_VIDU_CLOSED = null;
+  // Which accounts may dial from the web page, read off app_config on this visit. "allowed" is both
+  // the database's own default and the fallback when nothing has been read, and it is the position
+  // that admits nobody until an account is ticked — so a card that never loaded cannot report the
+  // door as open. null is not used here because unlike the model doors this has no "unknown is
+  // generous" reading: unknown must not claim a page is open when it was never read.
+  let WEB_POLICY = "allowed";
+  let hasWebCallsCfg = false;    // app_config.web_calls exists on this database
+  let hasWebAllowedCol = false;  // subscriptions.web_allowed exists on this database
   let hasCloneModeSub = false;   // subscriptions.cloning_mode exists on this database
   let hasAudioLockCol = false;   // subscriptions.audio_cloning_only exists on this database
   let DEV_OF = {};
@@ -2913,8 +2972,9 @@
     // his account, so opening it while the gateway is closed must not write "closed" into a line
     // he had left open. The gateway line comes along too, so the note under the box can say which
     // of the two is holding the door.
-    const [ownClone, globalClone, lock] = await Promise.all([
+    const [ownClone, globalClone, lock, webCall, globalWeb] = await Promise.all([
       readAccountClone(userId), readGlobalClone(), readAudioLock(userId),
+      readWebAllowed(userId), readGlobalWeb(),
     ]);
     // The computer this account was created on, and whoever drew that machine's one free
     // minute. Asked directly, because the account may have been opened from anywhere.
@@ -2965,7 +3025,7 @@
       ...snap, user_id: userId, email: EMAIL_OF[userId] || userId, pin: pin || null,
       joined_on: joinedOn, joined_at: joinedAt, came_from: cameFrom, machine: machine,
       took_here: tookHere, net: net, clone_own: ownClone, clone_global: globalClone,
-      audio_lock: lock,
+      audio_lock: lock, web_allowed: webCall, web_global: globalWeb,
       unl_pack: packRow || null,
     };
     $("acctDetail").classList.remove("hidden");
@@ -3109,6 +3169,23 @@
             ? "<b>His cloning line is closed too, so right now he has no open call at all:</b> this lock never opens a door, so untick it or open that line."
             : "His <b>Voice Clone Only</b> tab is his open call, at the ordinary voice rate — this lock sets no price and gives no minutes."} It ends when you untick it and never by itself: no minutes, sessions or purchases run it down.`
         : "Not locked: no dial of his is refused for being a picture call. What his screen offers is decided by the cloning line and the boxes above, exactly as it was before this box existed. Ticking needs no package — an account that never bought anything can be locked, and one sitting on a live Unlimited pack can be locked beside it.";
+    // The web page, which is a door on a place rather than on a tab: it decides whether he may dial
+    // from the browser at all, and never which of his three tabs works in the installed app. The
+    // gateway line above it is a ceiling, exactly like the cloning line — closed there, no tick here
+    // opens it — so the note says which of the two is holding him. Drawn disabled when this database
+    // has no column, because a tick that writes nothing would read as a switch he forgot to press.
+    $("swWebCall").checked = c.web_allowed === true;
+    $("swWebCall").disabled = !hasWebAllowedCol;
+    const webGlobal = c.web_global ?? WEB_POLICY;
+    $("acctWebNow").innerHTML = !hasWebAllowedCol
+      ? "The web-page door has not reached this database yet — run the migration, then reload this page. Until it has, no account can be opened to the web page from here, and every dial from that page is refused."
+      : webGlobal === "off"
+        ? "The web page is closed across the whole software on the Gateway tab, so this tick moves nothing for him: every dial from that page is refused whatever it says. His installed app is untouched by that line — it is not read there."
+        : webGlobal === "all"
+          ? "The web page is open to every account from the Gateway tab, so he may dial from it whether or not this tick is pressed. Unticking here cannot override that; close the gateway line first if you want only some accounts through."
+          : c.web_allowed === true
+            ? "Ticked: he may dial from the web page you send him, at the same minutes and the same rate as the same call from his app. Refused calls are refused before his minutes are looked at, so a page he cannot use spends nothing. Untick it and his installed app carries on exactly as it always did — this box only ever speaks about the page."
+            : "Unticked, which is how every account starts: a dial from the web page is refused for him with one plain sentence, and nothing is spent on it. His installed app is not read here at all, so this untick cannot break a call he makes from the program on his computer. Ticking opens nothing else — his three tabs stay as the boxes above leave them.";
     // 1 is what a call start falls back to when an account has no subscription row - the
     // summary line above already says "of 1 allowed", so the box must not claim 2.
     $("detMaxConc").value = c.max_concurrent_sessions ?? 1;
@@ -3286,10 +3363,16 @@
     // has not been given fails the whole save — including the two switches he did touch.
     const lock = $("swAudioLock").checked;
     if (hasAudioLockCol) patch.audio_cloning_only = lock;
+    // The web-page door is its own column too, and writes the same way: only when this database has
+    // been given it. It is not a tab, so nothing here about tabs can move it, and it cannot move a
+    // dial made from an installed program — the page is the only thing that says it is the page.
+    const webCall = $("swWebCall").checked;
+    if (hasWebAllowedCol) patch.web_allowed = webCall;
     const { data: saved, error } = await sb.from("subscriptions").update(patch)
       .eq("user_id", CUR.user_id).select("user_id");
     if (error) return msg("detMsg", error.message);
     if (!saved || !saved.length) return msg("detMsg", "That account has no subscription row yet — create one below first, then the switches will stick.");
+    const webGlobalNow = CUR.web_global ?? WEB_POLICY;
     msg("detMsg", "Saved. This account may now use: " + [
       $("swVideo").checked ? "Video Call" : "no Video Call tab",
       hasCloneModeSub
@@ -3301,6 +3384,15 @@
             ? "and nothing else — his picture dials are refused at the server, and this stays true until you untick it"
             : "as the tabs his licences decide — the lock is off, so no dial is refused for being a picture")
         : "(this database has no Voice Clone Only lock yet, so his picture tabs were left exactly as they were)",
+      hasWebAllowedCol
+        ? (webGlobalNow === "off"
+            ? (webCall ? "and the web page is ticked, but the Gateway line is closed across the whole software so nothing dials from it" : "and nothing from the web page — unticked here, and closed on the Gateway tab anyway")
+            : webGlobalNow === "all"
+              ? (webCall ? "and the web page — the gateway line already opens it for every account, so this tick adds nothing" : "and the web page — this tick is off, but the gateway line is open to every account, so he can still dial from it")
+              : webCall
+                ? "and the web page you send him, at the same minutes and rate as the same call from his app"
+                : "no dial from the web page — refused there with one sentence and nothing spent, while his installed app carries on untouched")
+        : "(this database has no web-page door yet, so his account was left exactly as it was on that page)",
     ].join(", and ") + ".", "ok");
     await openAccount(CUR.user_id);
   };
@@ -8237,6 +8329,7 @@
     reactor_x21_enabled: "the new line's second model door (x2.1)",
     reactor_vidu_enabled: "the new line's photo model door (Vidu S2)",
     max_concurrent_reactor_sessions: "New-line calls allowed at once",
+    web_calls: "Calling from the web page",
   };
 
   function gateGateway(on) {
@@ -8288,6 +8381,16 @@
         ? "This database only has the old two-position switch, so this box can close both cloning tabs or open both of them (Video + Audio Cloning and Voice Clone Only) — the middle position needs the migration, and saving here leaves a Voice Clone Only choice closed."
         : "The database has no cloning column yet — run the migrations, then reload this page. Nothing here has been changed.")
       : "";
+
+    // The web-page line: its own probe for the same reason — a panel redeployed ahead of
+    // 20261219140000 would fail this whole save by naming a column that is not there yet, and the
+    // box disables rather than offering a position it cannot write.
+    const globalWeb = await readGlobalWeb();
+    $("cfgWebCalls").disabled = !hasWebCallsCfg;
+    $("cfgWebCalls").value = globalWeb;
+    $("cfgWebNow").innerHTML = !hasWebCallsCfg
+      ? "The database has no web-page line yet — run the migration, then reload this page. Until it has, every dial from the web page is refused and nothing here has been changed."
+      : webLanded(globalWeb);
 
     const probeTrial = await sb.from("app_config").select("trial_enabled").eq("id", 1).maybeSingle();
     hasTrialCfg = !probeTrial.error;
@@ -8545,6 +8648,12 @@
     }
     let firstCallWanted = $("cfgFirstCallLine").checked;
     if (hasFirstCallLineCfg) row.first_call_health_line = firstCallWanted;
+    // The web-page line is one column with three positions, and it is written only when this
+    // database has been given it. There is no inversion to remember here: the choice names the
+    // position it stores, because the two things a customer feels about this door — nobody, some
+    // accounts, everybody — are not the same pair as "close" and "open".
+    const webWanted = $("cfgWebCalls").value;
+    if (hasWebCallsCfg) row.web_calls = webWanted;
     // The tick is the line being CLOSED, so the column it writes is its opposite. Same reason the
     // box reads "Off, which is how it ships": his mental model is the switch, not the flag.
     let lucyOffWanted = $("cfgLucyOff").checked;
@@ -8608,6 +8717,14 @@
     $("cfgMaintMsg").value = saved.maintenance_message || "";
     if (hasVideoCeiling) $("cfgVideoCeiling").value = saved.max_concurrent_video_sessions ?? 0;
     firstCallWanted = saved.first_call_health_line === true;
+    // Repainted from the row, and WEB_POLICY moved with it: the account cards read their own note
+    // under the web-page tick off this, so a saved close has to show there in the same breath.
+    const webLandedNow = saved.web_calls === "off" || saved.web_calls === "all" ? saved.web_calls : "allowed";
+    if (hasWebCallsCfg) WEB_POLICY = webLandedNow;
+    $("cfgWebCalls").value = webLandedNow;
+    $("cfgWebNow").innerHTML = !hasWebCallsCfg
+      ? "The web-page line was not changed: this database has no column for it yet."
+      : webLanded(webLandedNow);
     lucyOffWanted = saved.lucy_models_enabled === false;
     lucy25OffWanted = saved.lucy_2_5_enabled === false;
     reactorOffWanted = saved.reactor_enabled === false;
@@ -8733,7 +8850,9 @@
         ? (reactorCeilingWanted > 0
           ? Math.floor(reactorCeilingWanted) + " call(s) on air across all accounts; a press past that is told the lines are busy."
           : "no limit from this box — every seat the service itself gives you can be used.")
-        : "unchanged (this database has no column for it yet, so the number was not saved)"), "ok");
+        : "unchanged (this database has no column for it yet, so the number was not saved)")
+      + " | Calling from the web page is now "
+      + (hasWebCallsCfg ? webLanded(webLandedNow) : "unchanged (this database has no column for it yet, so the choice was not saved)"), "ok");
   };
 
   // The recovery press for a grey card, so he never has to reload the whole panel (and lose the tab
