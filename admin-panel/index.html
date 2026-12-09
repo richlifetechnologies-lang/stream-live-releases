@@ -528,6 +528,9 @@
           <div id="bookHeroL" class="tupl">Reading the book…</div>
           <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookPress"></p>
           <div id="bookPrepaidKeys" class="btns" style="gap:8px;margin-top:12px"></div>
+          <!-- On the face of the card, not behind the fold: money he already put on the keys has to be
+               visible while he is deciding whether to put more. -->
+          <p class="muted" style="margin:8px 0 0;font-size:11.5px" id="bookAhead"></p>
           <p class="muted" style="margin:16px 0 6px;font-size:11.5px" id="bookListCaption">Every payment the payment page confirmed and credited, newest first - one line per payment, nothing merged:</p>
           <div style="overflow:auto">
             <table id="bookTable">
@@ -540,7 +543,6 @@
           <div data-fold>
             <div id="bookWaiting" class="tupl" style="margin-top:12px"></div>
             <p class="muted" style="margin:10px 0 0;font-size:11.5px" id="bookBasis"></p>
-            <p class="muted" style="margin:8px 0 0;font-size:11.5px" id="bookAhead"></p>
           </div>
           <button id="bookMore" style="margin-top:12px;display:none"></button>
           <div id="bookMsg"></div>
@@ -10036,16 +10038,22 @@
       : "Every payment the payment page confirmed and credited, newest first - one line per payment, nothing merged:";
 
     $("bookTable").querySelector("tbody").innerHTML = unpaid.concat(paid).map((x) => {
-      const seen = N(x.applied_usd) > 0 && x.state !== "cleared";
+      const put = N(x.applied_usd);
+      const seen = put > 0 && x.state !== "cleared";
+      // The remainder is the figure he came here for: a $36 line his $18 covered still owes $18, and
+      // the tab has to say so instead of calling the line settled.
+      const owed = Math.max(0, Math.round((N(x.owed_usd) || (N(x.topup_usd) - put)) * 100) / 100);
       const when = x.credited_at || x.ordered_at;
       return `<tr><td class="mono" style="font-size:11.5px">${esc(x.email || "no address on the order")}</td>`
         + `<td>${esc(x.plan)}</td><td class="mono">${when ? new Date(when).toLocaleString() : "—"}</td>`
         + `<td class="num">${N(x.minutes)}</td>`
         + `<td class="num"><b>$${N(x.topup_usd)}</b>`
-        + `${seen ? ` <span class="muted">${usd(N(x.applied_usd))} seen</span>` : ""}</td>`
+        + `${seen ? ` <span class="muted">${usd(put)} seen</span>` : ""}</td>`
         + `<td>${x.state === "cleared"
           ? `<span class="pill ok">topped up</span> <span class="muted">${new Date(x.cleared_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>`
-          : `<span class="pill pending">pending</span>`}</td></tr>`;
+          : seen
+            ? `<span class="pill pending">part-paid</span> <span class="muted">$${owed} still owed</span>`
+            : `<span class="pill pending">pending</span>`}</td></tr>`;
     }).join("") || `<tr><td colspan="6" class="muted">Nothing on the book yet${fromTxt ? `, and nothing made before ${esc(fromTxt)} is on it` : ""}. Every payment that succeeds from that hour appears here on its own line.</td></tr>`;
 
     const burn = N(r.burn_multiplier) > 0 ? N(r.burn_multiplier) : 1;
@@ -10059,13 +10067,20 @@
       + ` Price of a pack: picture minutes × <b>${usd(N(r.rate_per_min_usd))}</b> a real minute`
       + ` ÷ your <b>${burnTxt}x</b> burn, rounded up to the whole dollar that company accepts.`
       + ` A line only turns green when a key's balance is actually seen to go up - money spent between two`
-      + ` readings is never read as money added.`;
+      + ` readings is never read as money added - and only by the money that arrives AFTER that payment was`
+      + ` made. $18 seen arriving against $36 of open lines clears $18 of them and leaves $18 owed, oldest`
+      + ` line first; money put before a payment existed cannot answer it.`;
     $("bookPress").innerHTML = pending > 0
-      ? `Put <b>$${Math.ceil(pending)}</b> on <b>any</b> key below - not one key per payment.`
-        + ` The lines go green on their own, oldest first, as each top-up is seen.`
+      ? `Put the top-up on a picture key after the payment lands - <b>$${Math.ceil(pending)}</b> of payments`
+        + ` has no arrival of its own yet, and each line clears by exactly the money seen on the key,`
+        + ` oldest line first, until its own remainder is gone.`
       : "";
-    $("bookAhead").innerHTML = N(r.ahead_usd) > 0
-      ? `<b>${usd(N(r.ahead_usd))}</b> of money you already put on those keys has not been asked for yet. It is spent against your next payments before you are asked for anything.`
+    $("bookAhead").innerHTML = (N(r.ahead_usd) > 0 || N(r.keys_hold_usd) > 0)
+      ? `<b>${usd(N(r.ahead_usd))}</b> of what you put on those keys arrived while nothing was owed for it, so`
+        + ` it is held here as its own figure and is not spent against a payment made later. The picture keys`
+        + ` hold <b>${usd(N(r.keys_hold_usd))}</b> right now across ${N(r.keys_hold_accounts)}`
+        + ` ${N(r.keys_hold_accounts) === 1 ? "account" : "accounts"} - that money is serving your customers`
+        + ` today; it just does not stand as the top-up for a line it did not arrive after.`
       : "";
 
     const keys = r.keys || [];
