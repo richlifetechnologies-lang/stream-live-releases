@@ -209,11 +209,52 @@
     <label>Password</label>
     <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
     <div style="margin-top:12px"><button id="signIn" class="primary">Sign in</button></div>
+    <!-- The code step. Hidden until the password has already worked AND this account has finished
+         setting a phone code up, so an account that never enrolled signs in exactly as it always did. -->
+    <div id="codeStep" class="hidden" style="margin-top:12px;border:1px solid #1d2733;border-radius:10px;padding:10px;max-width:560px">
+      <label>Code from your phone</label>
+      <input id="totpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" />
+      <div class="muted" style="margin-top:6px">The 6-digit number in your authenticator app. It changes every 30 seconds — if it says the code is wrong, wait for the next one.</div>
+      <div class="btns" style="margin-top:10px"><button id="confirmCode" class="primary">Confirm</button><button id="cancelCode">Cancel</button></div>
+    </div>
     <div id="authMsg"></div>
   </div>
 
   <!-- Dashboard -->
   <div id="dash" class="hidden">
+    <!-- Sign-in protection. Sits above every tab and folds away on its own once a code is on, because
+         the only thing that should ever need his attention here is the first enrolment. -->
+    <div id="mfaCard" class="card hidden">
+      <h2 style="font-size:14px;margin:0 0 4px">Sign-in code for this panel</h2>
+      <div id="mfaState" class="muted" style="margin:0 0 10px"></div>
+
+      <div id="mfaOff">
+        <p class="muted" style="margin:0 0 10px">Right now your password alone opens this panel. Anyone holding the password — from any computer, with none of your files — can read every account and move every balance. Turning this on makes the panel also ask for a 6-digit number that only your phone produces.</p>
+        <div class="btns"><button id="mfaStart" class="primary">Set up a sign-in code</button></div>
+      </div>
+
+      <div id="mfaOn" class="hidden">
+        <p class="muted" style="margin:0 0 10px">Your password is no longer enough on its own: this panel now asks for the number from your phone before it reads or writes anything. Nothing about your customers changes, and the panel works exactly as it does now once the number is typed.</p>
+        <div class="muted" style="margin:0 0 10px">If your phone is ever unavailable and you cannot get in, tell me: the code can be removed from your account with one action in the cloud database, and nothing else about the panel is tied to it.</div>
+        <div class="btns"><button id="mfaOff2">Turn this off</button></div>
+      </div>
+
+      <div id="mfaEnrol" class="hidden" style="max-width:600px">
+        <ol style="margin:0 0 10px 18px;padding:0">
+          <li style="margin-bottom:6px">Open your authenticator app on your phone and choose "add a setup key / enter a key".</li>
+          <li style="margin-bottom:6px">Type the long secret below into it (upper-case letters and numbers, no spaces), or scan the picture if your app offers scanning.</li>
+          <li>Type the 6-digit number the app is showing right now, then press Confirm. Until you do, nothing has changed and your password still opens the panel by itself.</li>
+        </ol>
+        <label>Secret to type into the app</label>
+        <input id="mfaSecret" type="text" readonly style="font-family:monospace;letter-spacing:1px" />
+        <div id="mfaQr" style="margin-top:8px"></div>
+        <label>6-digit number from the app</label>
+        <input id="mfaCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" />
+        <div class="btns" style="margin-top:10px"><button id="mfaConfirm" class="primary">Confirm and turn it on</button><button id="mfaCancel">Cancel, change nothing</button></div>
+      </div>
+      <div id="mfaMsg"></div>
+    </div>
+
     <div class="tabs">
       <button data-tab="accounts" class="on">Accounts</button>
       <button data-tab="machines">Machines</button>
@@ -921,6 +962,13 @@
           <div class="muted" style="margin-top:6px">Off = nobody is ever granted a free minute, every account behaves exactly as it did before, and no trial key is dialled. Switch it on when the shelf holds a verified key.</div>
         </div>
         <div class="btns" style="margin-top:14px"><button id="engSave" class="primary">Save trial settings</button></div>
+        <!-- The standing proof that the machine-name door is shut. Read from the server on the same tick
+             as the switches above, never from anything this page remembers. -->
+        <div style="margin-top:12px;border:1px solid #1d2733;border-radius:10px;padding:10px;max-width:560px">
+          <div id="trialRefusalsLine" class="muted">Free-minute door: reading…</div>
+          <div class="btns" style="margin-top:8px"><button id="trialRefusalsToggle">Show who was refused</button></div>
+          <div id="trialRefusalsBody" class="hidden" style="margin-top:8px"></div>
+        </div>
         <div id="engMsg"></div>
       </div>
     </section>
@@ -2507,6 +2555,10 @@
       // sign-in is stale, not the data gone. 403 with any other reason stays an ordinary refusal,
       // because "you are not an admin" must never be hidden behind last week's figures.
       if (res.status === 401 || (res.status === 403 && /expired|invalid_jwt|signature/i.test(String(why)))) {
+        // A sign-in that is missing its phone code is not a stale token: refreshing does not fix it and
+        // signing out is the only honest instruction. Say which one it is, or the figures on screen get
+        // blamed on the panel breaking.
+        if (body.reason === "code_required") throw new SignedOut(String(body.error || why));
         throw new SignedOut("Your sign-in is no longer accepted: " + why);
       }
       throw new Error(why + (body.reason && body.error ? ` (${body.reason})` : ""));
@@ -2578,6 +2630,217 @@
     return !!data?.is_admin;
   }
 
+  // ── Sign-in code ──────────────────────────────────────────────────────────
+  // An account with a finished code is refused by the gateway itself (see admin-api), so this page is
+  // only ever the place the number gets typed and the place the code is set up. An account without one
+  // takes the same path it always took: password, then the tabs. Nothing here is a second door that can
+  // be avoided — it is the same sign-in, one step longer, and only for the account that turned it on.
+  let MFA_FACTOR = null;      // the verified totp factor, if this account has one
+  let PENDING_ENROL = null;   // a factor set up but not yet proven, so "Cancel" can throw it away
+
+  async function verifiedFactor() {
+    const { data, error } = await sb.auth.mfa.listFactors();
+    if (error) throw new Error(error.message);
+    return (data?.totp || []).find((f) => f.status === "verified") || null;
+  }
+
+  async function currentLevel() {
+    const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel().catch(() => ({ data: null }));
+    return data?.currentLevel || null;
+  }
+
+  // Challenge-then-verify in one call, and the answer is read off the sign-in itself rather than off a
+  // "success" field: what the live service actually returns is a new token whose assurance level says
+  // aal2, and that is the only thing the gate cares about. Proved against the service before this page
+  // was written, because the field this used to trust is not in the reply.
+  async function finishCode(factorId, code) {
+    const { data, error } = await sb.auth.mfa.challengeAndVerify({ factorId, code }).catch((e) => ({ data: null, error: e }));
+    if (error) return { ok: false, why: error.message || "the code did not match" };
+    if (data && data.error_message) return { ok: false, why: data.error_message };
+    const level = await currentLevel();
+    if (level === "aal2") return { ok: true };
+    return data && data.access_token
+      ? { ok: true }
+      : { ok: false, why: "the panel could not confirm the code went through. Nothing was switched on." };
+  }
+
+  // The secret is handed back either as a plain base-32 key or wrapped in an address, depending on the
+  // auth service's version, so both readings are tried before anything is shown on screen.
+  function enrolSecret(data) {
+    const t = data?.totp || {};
+    const uri = (t.secret && (t.secret.otpauth_url || t.secret.uri)) || t.uri || "";
+    const m = String(uri).match(/[?&]secret=([^&]+)/i);
+    if (m) return decodeURIComponent(m[1]).replace(/\s/g, "").toUpperCase();
+    return typeof t.secret === "string" ? t.secret.replace(/\s/g, "").toUpperCase() : "";
+  }
+
+  function showCodeStep() {
+    $("codeStep").classList.remove("hidden");
+    $("totpCode").value = "";
+    $("totpCode").focus();
+    msg("authMsg", "Your password worked. Now type the 6-digit number from your phone's authenticator app — it changes every 30 seconds, so if it is refused, wait for the next number and try again.", "ok");
+  }
+
+  $("confirmCode").onclick = async () => {
+    const code = $("totpCode").value.replace(/\D/g, "");
+    if (code.length < 6) return msg("authMsg", "That is not a 6-digit number.", "err");
+    msg("authMsg", "");
+    const r = await finishCode(MFA_FACTOR.id, code);
+    if (!r.ok) {
+      return msg("authMsg", "That number was refused: " + r.why + ". Wait for the next number the app shows and try again.", "err");
+    }
+    $("codeStep").classList.add("hidden");
+    const { data: s } = await sb.auth.getSession();
+    const who = s && s.session && s.session.user;
+    if (!who) return msg("authMsg", "The code was accepted but the panel lost the sign-in. Sign in once more and it will read your tabs.", "err");
+    await gateOnCode(who);
+  };
+  $("cancelCode").onclick = async () => {
+    $("codeStep").classList.add("hidden");
+    await sb.auth.signOut();
+    msg("authMsg", "Nothing was opened. The panel reads and writes nothing until the code is typed; sign in again when you have your phone.");
+  };
+
+  // Every path into the dashboard asks this one question first: does the account have a finished code,
+  // and has this session proved it? When the answer is "yes, and not proved", the tabs stay shut —
+  // opening them first would mean the code only gates the money and not the looking.
+  async function gateOnCode(user) {
+    if (!user) return;
+    let factor = null;
+    try {
+      factor = await verifiedFactor();
+    } catch {
+      // A read that failed must not lock him out of his own panel. The gateway still refuses every
+      // write on its own reading of the factor state, which is the door that holds the money.
+      await showDash(user);
+      msg("mfaMsg", "The panel could not read your sign-in-code state just now, so it opened on the password alone. Nothing was changed, but tell me — the gateway still refuses any save until it can read.", "err");
+      return;
+    }
+    MFA_FACTOR = factor;
+    if (!factor) return showDash(user);
+    if ((await currentLevel()) === "aal2") return showDash(user);
+    $("authCard").classList.remove("hidden");
+    $("dash").classList.add("hidden");
+    showCodeStep();
+  }
+
+  function paintMfaCard() {
+    const card = $("mfaCard");
+    if (!card) return;
+    card.classList.remove("hidden");
+    const hasCode = !!MFA_FACTOR;
+    $("mfaOff").classList.toggle("hidden", hasCode || !!PENDING_ENROL);
+    $("mfaOn").classList.toggle("hidden", !hasCode || !!PENDING_ENROL);
+    $("mfaEnrol").classList.toggle("hidden", !PENDING_ENROL);
+    $("mfaState").textContent = hasCode
+      ? "Status: ON — this panel asks for the number from your phone as well as the password."
+      : "Status: OFF — your password alone opens this panel.";
+    $("mfaState").style.color = hasCode ? "#4ade80" : "#facc15";
+  }
+
+  $("mfaStart").onclick = async () => {
+    msg("mfaMsg", "");
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Stream Live panel" }).catch((e) => ({ data: null, error: e }));
+    if (error || !data?.id) {
+      return msg("mfaMsg", "The code could not be started: " + ((error && error.message) || "the sign-in service refused") + ". Nothing about your sign-in has changed.", "err");
+    }
+    PENDING_ENROL = data;
+    const secret = enrolSecret(data);
+    $("mfaSecret").value = secret || "(the sign-in service gave no key to type — use the picture instead)";
+    const box = $("mfaQr");
+    const noPic = '<div class="muted">No picture came from the service — type the key above into your app instead.</div>';
+    const qr = (data.totp && data.totp.qr_code) || "";
+    box.innerHTML = "";
+    // The service hands the picture back as raw vector text with an XML header, so it is shown through an
+    // image address rather than dropped into the page as markup.
+    if (/^\s*<\?xml|^\s*<svg/i.test(qr)) {
+      const img = document.createElement("img");
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr);
+      img.alt = "Scannable code";
+      img.style.cssText = "background:#fff;padding:8px;border-radius:8px;width:206px;height:206px";
+      img.onerror = () => { box.innerHTML = noPic; };
+      box.appendChild(img);
+    } else if (/^data:image\//i.test(qr)) {
+      const img = document.createElement("img");
+      img.src = qr; img.alt = "Scannable code";
+      img.style.cssText = "background:#fff;padding:8px;border-radius:8px;max-width:206px";
+      img.onerror = () => { box.innerHTML = noPic; };
+      box.appendChild(img);
+    } else {
+      box.innerHTML = noPic;
+    }
+    paintMfaCard();
+    $("mfaCode").focus();
+  };
+
+  $("mfaCancel").onclick = async () => {
+    if (PENDING_ENROL) await sb.auth.mfa.unenroll({ factorId: PENDING_ENROL.id }).catch(() => null);
+    PENDING_ENROL = null;
+    paintMfaCard();
+    msg("mfaMsg", "Cancelled. An unfinished code is not a code — your password still opens the panel on its own, and nothing was enforced.", "ok");
+  };
+
+  $("mfaConfirm").onclick = async () => {
+    if (!PENDING_ENROL) return;
+    const code = $("mfaCode").value.replace(/\D/g, "");
+    if (code.length < 6) return msg("mfaMsg", "Type the 6-digit number the app is showing.", "err");
+    const r = await finishCode(PENDING_ENROL.id, code);
+    if (!r.ok) {
+      return msg("mfaMsg", "That number was refused: " + r.why + " Nothing has been switched on yet. Try the next number the app shows; if it keeps failing, the phone's clock and this machine's clock are the usual reason.", "err");
+    }
+    const finished = PENDING_ENROL.id;
+    PENDING_ENROL = null;
+    MFA_FACTOR = { id: finished, status: "verified" };
+    paintMfaCard();
+    $("mfaCode").value = "";
+    msg("mfaMsg", "The code is now on. Sign out and sign in once, and the panel should ask for the number — that is the test. If it does not ask, tell me before you rely on it.", "ok");
+    void loadConfig();
+  };
+
+  $("mfaOff2").onclick = async () => {
+    if (!MFA_FACTOR) return;
+    if (!confirm("Turn the sign-in code off? Your password alone will open the panel again from any computer.")) return;
+    const id = MFA_FACTOR.id;
+    const { error } = await sb.auth.mfa.unenroll({ factorId: id }).catch((e) => ({ error: e }));
+    if (error) return msg("mfaMsg", "It could not be removed: " + error.message, "err");
+    MFA_FACTOR = null;
+    paintMfaCard();
+    msg("mfaMsg", "The code is off. Password only again — same as before it was set up.", "ok");
+  };
+
+  // ── The free-minute door, read back ───────────────────────────────────────
+  // A closed door nobody can see firing is indistinguishable from a door that was never there, so this
+  // line is a standing read of the refusals the sign-up rule writes.
+  let TRI_REF_FOLD = true;
+
+  async function loadTrialRefusals() {
+    const line = $("trialRefusalsLine");
+    if (!line) return;
+    try {
+      const r = await api({ action: "trial_refusals", since: "" });
+      if (r.missing) { line.textContent = "Free-minute door: the register is not on this database yet (" + r.missing + ")."; return; }
+      const rows = r.rows || [];
+      line.textContent = "Free-minute door: sign-ups turned away for naming no machine — " +
+        (r.count || 0) + " in the last 24 hours, " + (r.total_ever || 0) + " ever. Each one is an account created with no minute granted.";
+      const body = $("trialRefusalsBody");
+      if (TRI_REF_FOLD) { body.classList.add("hidden"); body.innerHTML = ""; return; }
+      body.classList.remove("hidden");
+      body.innerHTML = rows.length
+        ? '<table><thead><tr><th>When</th><th>Address used</th></tr></thead><tbody>' +
+          rows.map((x) => `<tr><td>${esc(x.at || x.created_at || "")}</td><td>${esc(x.email || "(none given)")}</td></tr>`).join("") +
+          "</tbody></table>"
+        : '<div class="muted">Nothing refused in that window.</div>';
+    } catch (e) {
+      line.textContent = "Free-minute door: " + e.message;
+    }
+  }
+
+  $("trialRefusalsToggle").onclick = () => {
+    TRI_REF_FOLD = !TRI_REF_FOLD;
+    $("trialRefusalsToggle").textContent = TRI_REF_FOLD ? "Show who was refused" : "Hide the list";
+    void loadTrialRefusals();
+  };
+
   async function showDash(user) {
     if (!(await isAdmin(user.id))) {
       $("authMsg").innerHTML = '<div class="err">This account is not an admin. Set is_admin = true for this user in the profiles table (Supabase Studio), then sign in again.</div>';
@@ -2594,8 +2857,9 @@
     // ahead it would otherwise show half a day and call it a day.
     await CLOCK_READY;
     await loadPlans();
-    await Promise.all([loadRequests(), loadKeys(), loadRates(), loadSessions(), loadAirtime(), loadConfig(), loadContact(), loadAccounts(), loadUnlimited(), loadCalls(), loadUnlimitedRate(), loadVoices()]);
+    await Promise.all([loadRequests(), loadKeys(), loadRates(), loadSessions(), loadAirtime(), loadConfig(), loadContact(), loadAccounts(), loadUnlimited(), loadCalls(), loadUnlimitedRate(), loadVoices(), loadTrialRefusals()]);
     await loadPricing();
+    paintMfaCard();
   }
 
   // ══ ACCOUNTS ═════════════════════════════════════════════════════════════
@@ -10010,7 +10274,9 @@
     msg("authMsg", "");
     const { data, error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
     if (error) return msg("authMsg", error.message);
-    await showDash(data.user);
+    // The gate, not the dashboard: if this account has finished setting a sign-in code up, the password
+    // alone is not a sign-in any more. An account without a code goes straight through as it always did.
+    await gateOnCode(data.user);
   };
   $("signOut").onclick = async () => { await sb.auth.signOut(); location.reload(); };
   // Losing the sign-in used to blank the whole window: the dashboard was hidden and the sign-in
@@ -10071,7 +10337,7 @@
     void reviveSession();
   });
 
-  sb.auth.getSession().then(({ data }) => { if (data?.session) showDash(data.session.user); });
+  sb.auth.getSession().then(({ data }) => { if (data?.session) gateOnCode(data.session.user); });
 
   // ── The top-up book ───────────────────────────────────────────────────────
   // Two stacks, and neither of them takes a figure from this page. What is owed comes from payments
