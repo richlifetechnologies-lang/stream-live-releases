@@ -433,7 +433,7 @@
         </div>
 
         <div class="card acctPane hidden" data-pane="devices">
-          <p class="phint" style="margin:0 0 10px">A machine binds itself on his first call. <b>Revoke</b> stops that machine calling; signing out everywhere also ends any lease it holds.</p>
+          <p class="phint" style="margin:0 0 10px">A machine binds itself on his first call. <b>Cut</b> stops that machine calling and frees his place for another machine at once; <b>Wipe</b> makes the account forget it so it re-registers as brand new, and its free minute stays spent. Signing out everywhere also ends any lease it holds.</p>
           <div style="overflow:auto">
             <table id="deviceTable">
               <thead><tr><th>Device</th><th>Label</th><th>Last seen</th><th>Status</th><th></th></tr></thead>
@@ -484,7 +484,9 @@
           </div>
         </div>
         <div class="grid4" style="margin-top:12px" id="machStats"></div>
-        <p class="muted" style="margin:12px 0 0">A machine is recorded the first time a call starts on it, and only you can take it off an account: <b>Revoke</b> stops that computer starting a call on that address, and <b>Allow again</b> puts it back. An account holder who removed their own machine from the app cannot get it back themselves — that is what this table is for.</p>
+        <p class="muted" style="margin:12px 0 0">A machine is recorded the first time a call starts on it, and only you can take it off an account. Two moves, and neither needs the other:</p>
+        <p class="muted" style="margin:8px 0 0"><b>Cut this machine</b> — that computer can no longer start a call on that account, and it stops taking up the account's place the moment you press it. A different computer can then be used straight away, with no second press. The person stays looking signed in on their own screen until a build that signs them out ships; their calls are blocked either way.<br><b>Wipe this machine</b> — the account forgets that computer entirely, so it comes back as a brand new machine on its next call. <b>Its free minute stays spent</b>: wiping never hands a machine a second free trial, because the trial register below is kept and is read-only.</p>
+        <p class="muted" style="margin:8px 0 0"><b>Allow again</b> is only for bringing back a computer you cut, and <b>a machine that has not phoned in for 30 days gives up its place on its own</b> when a new machine registers, so a customer who stopped using the app never holds a seat you cannot use.</p>
         <div class="row" style="margin-top:12px">
           <div style="flex:1 1 340px"><label style="margin-top:0">Filter by email or machine id</label><input id="machSearch" placeholder="part of an address, or part of a machine id" /></div>
         </div>
@@ -500,12 +502,13 @@
       <div class="card">
         <h2 style="font-size:14px;margin:0 0 4px">Free-trial register — one trial per machine</h2>
         <p class="muted" style="margin:0 0 12px">The free minute is granted at sign-up to the machine named in that sign-up, and a machine already listed here is refused a second one — that is the whole defence against opening new accounts on the same computer to collect the trial again. So when someone signs up on a machine in this list and arrives with nothing in his pool, the answer is on this row, not in a bug.</p>
+        <p class="muted" style="margin:0 0 12px"><b>This list is kept, and nothing on the panel can empty it.</b> Wiping a machine from the table above never removes its row here, so a machine that has had its free minute can never be given another one, however many times it is wiped and re-registered. If a particular machine ever genuinely deserves a second free minute, that is one row to remove by hand and it is worth telling us why first.</p>
         <div class="row" style="margin-bottom:10px">
           <div style="flex:1 1 340px"><label style="margin-top:0">Filter by machine id or email</label><input id="regSearch" placeholder="part of a machine id, or an address" /></div>
         </div>
         <div style="overflow:auto">
           <table id="regTable">
-            <thead><tr><th>Machine</th><th>Drew the trial</th><th>Minutes</th><th>When</th><th></th></tr></thead>
+            <thead><tr><th>Machine</th><th>Drew the trial</th><th>Minutes</th><th>When</th><th>Can it draw again?</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -3549,8 +3552,8 @@
 
     $("deviceTable").querySelector("tbody").innerHTML = (c.devices || []).map((d, i) => `<tr data-dev="${i}">
       <td class="mono">${esc(d.device_id)}</td><td>${esc(d.label || "—")}</td><td class="muted">${when(d.last_seen)}</td>
-      <td>${d.revoked ? '<span class="pill rejected">revoked</span>' : '<span class="pill active">bound</span>'}</td>
-      <td>${d.revoked ? "" : `<button data-act="revoke" data-id="${esc(d.device_id)}" class="danger">Revoke</button>`}</td></tr>`).join("")
+      <td>${d.revoked ? '<span class="pill rejected">cut</span>' : '<span class="pill active">bound</span>'}</td>
+      <td style="white-space:nowrap">${d.revoked ? "" : `<button data-act="revoke" data-id="${esc(d.device_id)}" class="danger">Cut</button> `}<button data-act="wipe" data-id="${esc(d.device_id)}">Wipe</button></td></tr>`).join("")
       || '<tr><td colspan="5" class="muted">No device has bound yet — they bind on the first call.</td></tr>';
     msg("deviceMsg", "");
   }
@@ -3964,11 +3967,11 @@
   async function revokeDevice(userId, deviceId) {
     const { error, data } = await sb.from("devices").update({ revoked: true }).eq("user_id", userId).eq("device_id", deviceId).select("id");
     if (error) return msg("deviceMsg", error.message);
-    if (!data || !data.length) {
-      return msg("deviceMsg", "No device row was changed — this device is not bound to that account any more.");
-    }
-    msg("deviceMsg", "Device revoked.", "ok");
+    const changed = data && data.length;
     await openAccount(userId);
+    // Said after the refresh: opening the account clears this box, so a word before it is never seen.
+    if (!changed) return msg("deviceMsg", "No device row was changed — this device is not bound to that account any more.");
+    msg("deviceMsg", "Cut: that machine can no longer start a call here, and its place is free for another machine right away.", "ok");
   }
 
   // ══ MACHINES ═════════════════════════════════════════════════════════════
@@ -4019,11 +4022,13 @@
 
     const perUser = {};
     MACH_ROWS.forEach((r) => { perUser[r.user_id] = (perUser[r.user_id] || 0) + 1; });
+    const idleDays = (iso) => (iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : 0);
     $("machStats").innerHTML = [
       [MACH_ROWS.length, "machines bound"],
       [Object.keys(perUser).length, "accounts with a machine"],
       [Object.values(perUser).filter((n) => n > 1).length, "accounts on 2+ machines"],
-      [MACH_ROWS.filter((r) => r.revoked).length, "revoked"],
+      [MACH_ROWS.filter((r) => r.revoked).length, "cut"],
+      [MACH_ROWS.filter((r) => !r.revoked && idleDays(r.last_seen) >= 30).length, "idle 30+ days"],
       [REG_ROWS.length, "trials drawn"],
     ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
 
@@ -4042,13 +4047,14 @@
         <td class="mono">${esc(r.device_id)}</td>
         <td class="muted">${esc(r.label || "—")}</td>
         <td class="muted">${when(r.first_seen)}</td>
-        <td class="muted">${when(r.last_seen)}</td>
+        <td class="muted">${when(r.last_seen)}${!r.revoked && idleDays(r.last_seen) >= 30 ? ` <span class="muted">idle ${idleDays(r.last_seen)} d</span>` : ""}</td>
         <td>${g ? `${mins(g.minutes)} · ${esc(EMAIL_OF[g.user_id] || shortId(g.user_id))}` : '<span class="muted">never</span>'}</td>
         <td>${net}</td>
-        <td>${r.revoked ? '<span class="pill rejected">revoked</span>' : '<span class="pill active">bound</span>'}</td>
+        <td>${r.revoked ? '<span class="pill rejected">cut</span>' : '<span class="pill active">bound</span>'}</td>
         <td style="white-space:nowrap">${r.revoked
           ? `<button data-mact="restore" data-user="${r.user_id}" data-dev="${esc(r.device_id)}">Allow again</button>`
-          : `<button data-mact="revoke" data-user="${r.user_id}" data-dev="${esc(r.device_id)}" class="danger">Revoke</button>`}</td></tr>`;
+          : `<button data-mact="revoke" data-user="${r.user_id}" data-dev="${esc(r.device_id)}" class="danger">Cut this machine</button>`}
+          <button data-mact="wipe" data-user="${r.user_id}" data-dev="${esc(r.device_id)}">Wipe this machine</button></td></tr>`;
     }).join("")
       || `<tr><td colspan="9" class="muted">${MACH_ROWS.length ? "No machine matches that filter." : "No machine has bound yet — they bind on the first call."}</td></tr>`;
   }
@@ -4063,19 +4069,37 @@
       <td>${esc(EMAIL_OF[r.user_id] || shortId(r.user_id))}</td>
       <td class="mono">${mins(r.minutes)}</td>
       <td class="muted">${when(r.granted_at)}</td>
-      <td><button data-mact="clear" data-dev="${esc(r.device_id)}" class="danger">Clear this machine</button></td></tr>`).join("")
+      <td><span class="pill rejected">no — kept</span></td></tr>`).join("")
       || `<tr><td colspan="5" class="muted">${REG_ROWS.length ? "No machine in the register matches that filter." : "The register is empty, so no machine has drawn a free minute yet."}</td></tr>`;
   }
 
   async function setMachine(userId, deviceId, revoked) {
     const { error, data } = await sb.from("devices").update({ revoked }).eq("user_id", userId).eq("device_id", deviceId).select("id");
     if (error) return msg("machMsg", error.message);
-    if (!data || !data.length) {
-      return msg("machMsg", "No machine row changed — that machine is not bound to that account any more.");
-    }
-    msg("machMsg", revoked ? "Revoked: that machine can no longer start a call on this account." : "Allowed again: that machine can call on this account.", "ok");
+    const refreshed = data && data.length;
     await loadMachines();
     if (CUR && String(CUR.user_id) === String(userId)) await openAccount(userId);
+    // The message goes last: loadMachines clears this box, so a word said before the refresh is never seen.
+    if (!refreshed) return msg("machMsg", "No machine row changed — that machine is not bound to that account any more.");
+    msg("machMsg", revoked ? "Cut: that machine can no longer start a call on this account, and its place is free for another machine right away." : "Allowed again: that machine can call on this account.", "ok");
+  }
+
+  async function wipeMachine(userId, deviceId, box) {
+    const where = box || "machMsg";
+    const { error, data } = await sb.from("devices").delete().eq("user_id", userId).eq("device_id", deviceId).select("id");
+    if (error) return msg(where, error.message);
+    if (!data || !data.length) {
+      return msg(where, "Nothing was wiped — that machine is not bound to that account any more.");
+    }
+    // Read the register fresh instead of trusting what this tab last listed: the account screen wipes a
+    // machine without the register ever having been opened there.
+    const reg = await sb.from("device_trial_grants").select("device_id").eq("device_id", deviceId).maybeSingle();
+    const marked = !reg.error && !!reg.data;
+    await loadMachines();
+    if (CUR && String(CUR.user_id) === String(userId)) await openAccount(userId);
+    msg(where, "Wiped: that account no longer knows that machine, so it registers as a brand new one on its next call."
+      + (marked ? " Its free minute stays spent — the trial register kept it, so no second trial on that computer."
+                : " That machine has never drawn a free minute, so nothing was recorded against it."), "ok");
   }
 
   document.addEventListener("click", async (e) => {
@@ -4084,7 +4108,7 @@
     const dev = b.dataset.dev, userId = b.dataset.user;
     const who = EMAIL_OF[userId] || shortId(userId);
     if (b.dataset.mact === "revoke") {
-      if (!confirm(`Revoke machine ${dev} for ${who}? That computer can no longer start a call on this account.`)) return;
+      if (!confirm(`Cut machine ${dev} on ${who}? That computer can no longer start a call on this account, and another machine can take its place immediately.`)) return;
       await setMachine(userId, dev, true);
       return;
     }
@@ -4093,13 +4117,9 @@
       await setMachine(userId, dev, false);
       return;
     }
-    if (b.dataset.mact === "clear") {
-      if (!confirm(`Clear ${dev} from the trial register? The next account signing up on that machine will be offered the free minute again. Nobody's existing minutes change.`)) return;
-      const { error, data } = await sb.from("device_trial_grants").delete().eq("device_id", dev).select("device_id");
-      if (error) return msg("regMsg", error.message);
-      if (!data || !data.length) return msg("regMsg", "Nothing was cleared — that machine is no longer in the register.");
-      msg("regMsg", "Cleared. That machine can carry a free trial again.", "ok");
-      await loadMachines();
+    if (b.dataset.mact === "wipe") {
+      if (!confirm(`Wipe machine ${dev} from ${who}? The account forgets that computer, and it registers as a brand new machine on its next call. Its free minute stays spent — wiping never re-opens a trial.`)) return;
+      await wipeMachine(userId, dev);
     }
   });
 
@@ -8404,8 +8424,13 @@
       return;
     }
     if (b.dataset.act === "revoke") {
-      if (!confirm(`Revoke device ${id} for ${CUR.email}? That machine can no longer start a call on this account.`)) return;
+      if (!confirm(`Cut machine ${id} on ${CUR.email}? That computer can no longer start a call on this account, and another machine can take its place immediately.`)) return;
       await revokeDevice(CUR.user_id, id);
+      return;
+    }
+    if (b.dataset.act === "wipe") {
+      if (!confirm(`Wipe machine ${id} from ${CUR.email}? The account forgets that computer, and it registers as a brand new machine on its next call. Its free minute stays spent — wiping never re-opens a trial.`)) return;
+      await wipeMachine(CUR.user_id, id, "deviceMsg");
       return;
     }
     if (b.dataset.act === "ends-detail") return endsToggle(b);
