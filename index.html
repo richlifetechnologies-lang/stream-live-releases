@@ -401,6 +401,7 @@
           driver — press <b>Yes</b>. When it finishes, <b>restart the computer</b>: the microphone does not
           work until you do. Nothing else to download.</p>
         <p style="margin-top:18px"><a class="btn primary block" id="dl-win" data-name="StreamLive-Setup-{v}.exe" href="https://github.com/richlifetechnologies-lang/stream-live-releases/releases/download/v1.9.26/StreamLive-Setup-1.9.26.exe">Download for Windows</a></p>
+        <p class="fine" id="dl-count" hidden></p>
       </div>
       <div class="card">
         <span class="tag">M1 to M4 chips</span>
@@ -757,5 +758,29 @@
 })();
 </script>
 
+<script>
+// The seller counts copies leaving this page. The number lives on his server rather than in the browser
+// because this page is a cached file: a tally kept here would forget itself on the next visit. This block
+// only reads it and reports a press — the file itself still goes from the shelf to the customer, and if
+// this door is ever unreachable the page downloads exactly as it does today with the line simply absent.
+(async function () {
+  const DOOR = "https://onhanfathvfkkliayvrn.supabase.co/functions/v1/download-hit";
+  const words = (n) => n.toLocaleString() + (n === 1 ? " download" : " downloads") + " from this page";
+  const show = (n) => {
+    const el = document.getElementById("dl-count");
+    if (!el || typeof n !== "number") return;
+    el.textContent = words(n);
+    el.hidden = false;
+  };
+  try { show((await (await fetch(DOOR)).json()).win); } catch (e) { /* the number is not the download */ }
+  const b = document.getElementById("dl-win");
+  if (b) b.addEventListener("click", function () {
+    fetch(DOOR + "?k=win", { method: "POST" })
+      .then(r => r.json())
+      .then(d => show(d.win))
+      .catch(function () {});
+  });
+})();
+</script>
 </body>
 </html>
