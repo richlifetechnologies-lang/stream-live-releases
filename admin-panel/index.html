@@ -327,7 +327,7 @@
             <div class="btns">
               <button id="detReload">Reload</button>
               <button id="detReap">Reap expired leases</button>
-              <button id="detSignout" class="danger">Sign out everywhere</button>
+              <button id="detSignout" class="danger" title="Signs this account out on every computer and frees all their places, so another computer can sign in on it right now.">Sign out every machine</button>
             </div>
           </div>
           <div id="detSummary" class="muted" style="margin-top:6px"></div>
@@ -485,10 +485,11 @@
         </div>
         <div class="grid4" style="margin-top:12px" id="machStats"></div>
         <p class="muted" style="margin:12px 0 0">One question picks the button: <b>do you want that computer blocked, or erased from the account?</b> A machine is recorded the first time a call starts on it, and only you can take it off an account. Blocked = <b>Stop</b>. Erased = <b>Forget</b>.</p>
+        <p class="muted" style="margin:8px 0 0">Want the whole account off every computer at once, so a different computer can sign in on it right now? That is one press on the account itself: <b>Accounts tab → open the account → Sign out every machine</b>. It signs every computer out, stops their leases and frees every place. A computer you stopped here stays stopped, and nobody draws a second free minute.</p>
         <div class="grid2" style="margin-top:10px">
           <div style="border-left:3px solid #fb7185;padding:10px 14px;background:rgba(251,113,133,.07)">
             <b>Stop this machine</b> <span class="muted">the red button</span>
-            <p style="margin:6px 0 0">That computer can no longer start a call on that account, and it stops taking up the account's place the moment you press it — another machine can be used straight away, no second press. He still looks signed in on his own screen until a build that signs him out ships; his calls are blocked either way.</p>
+            <p style="margin:6px 0 0">That computer can no longer start a call on that account, and it stops taking up the account's place the moment you press it — another machine can be used straight away, no second press. A computer on the current build signs itself out within about a minute of its window being on screen, and the card there tells him the administrator stopped it — his minutes stay untouched. On an older build he still looks signed in, but his calls are blocked either way.</p>
             <p style="margin:6px 0 0"><b>Can be undone:</b> the same row then shows <b>Allow again</b>.</p>
             <p class="muted" style="margin:6px 0 0"><b>Use this when</b> the account is spread over too many computers, or one of them is not his and you want it shut off.</p>
           </div>
@@ -3706,10 +3707,10 @@
 
   $("detSignout").onclick = async () => {
     if (!CUR) return;
-    if (!confirm(`Sign ${CUR.email} out of every device and stop their leases? They must log in again.`)) return;
+    if (!confirm(`Sign ${CUR.email} out on every computer, stop their leases, and free all their places on this account?\n\nEach computer has to sign in again with his password, and the first one in takes a place. A computer you stopped stays stopped, and no computer gets a second free minute from this.`)) return;
     try {
       const res = await api({ action: "signout", userId: CUR.user_id });
-      msg("detMsg", `Signed out ${res.sessions ?? 0} session(s), closed ${res.closed ?? 0} lease(s).`, "ok");
+      msg("detMsg", `Signed out ${res.sessions ?? 0} session(s), closed ${res.closed ?? 0} lease(s), freed ${res.freed ?? 0} machine place(s). Computers you stopped stayed stopped.`, "ok");
       await openAccount(CUR.user_id);
     } catch (err) { msg("detMsg", err.message); }
   };
