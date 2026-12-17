@@ -24,6 +24,12 @@
   button.primary { background: #0e7f86; border-color: #12a5ad; color: #04121a; font-weight: 700; }
   button.danger { background: #3a1620; border-color: #6b2233; color: #ffb3c1; }
   button:disabled { opacity: .5; cursor: not-allowed; }
+  /* A press that changes no figure looked like a dead button, so the button itself now says it is
+     waiting for the balances: held down, turning, and re-labelled for as long as the read is running. */
+  button.spin { opacity: 1; cursor: progress; }
+  button.spin::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px;
+    border: 2px solid #2c4557; border-top-color: #7fe3ea; border-radius: 999px; animation: btnspin .7s linear infinite; }
+  @keyframes btnspin { to { transform: rotate(360deg); } }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; }
   .btns button { padding: 5px 10px; font-size: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -10575,7 +10581,15 @@
       });
   }
 
-  $("bookCheck").onclick = () => loadTopupBook(true);
+  $("bookCheck").onclick = () => {
+    const b = $("bookCheck");
+    if (b.disabled) return;
+    b.disabled = true;
+    b.classList.add("spin");
+    b.textContent = "Checking...";
+    const back = () => { b.disabled = false; b.classList.remove("spin"); b.textContent = "Check now"; };
+    loadTopupBook(true).then(back, back);
+  };
   $("bookMore").onclick = () => {
     BOOK_FOLD = !BOOK_FOLD;
     try { localStorage.setItem(BOOK_FOLD_KEY, BOOK_FOLD ? "1" : "0"); } catch { }
