@@ -278,12 +278,14 @@
       <button data-tab="ends">Call ends</button>
       <button data-tab="cuts">Why calls cut</button>
       <button data-tab="stills">Served a still picture</button>
+      <button data-tab="sync">Audio sync</button>
       <button data-tab="busy">Busy line</button>
       <button data-tab="airtime">Airtime</button>
       <button data-tab="gateway">Gateway</button>
       <button data-tab="plans">Plans</button>
       <button data-tab="price">Prices</button>
       <button data-tab="contact">Contact</button>
+      <button data-tab="broadcast">Broadcast</button>
       <button id="signOut" style="margin-left:auto">Sign out</button>
     </div>
 
@@ -1553,6 +1555,169 @@
       </div>
     </section>
 
+    <!-- ══ TAB: AUDIO SYNC ═══════════════════════════════════════════════════════ -->
+    <section id="tab-sync" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2 style="font-size:14px;margin:0">What the Audio Sync card showed, one row per call</h2>
+          <div class="row" style="gap:8px">
+            <select id="syncWindow" style="max-width:150px">
+              <option value="1">Today</option>
+              <option value="7" selected>Last 7 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+            <select id="syncFilter" style="max-width:290px">
+              <option value="all" selected>Every call the card reported</option>
+              <option value="unmeasured">Only calls that never measured</option>
+              <option value="learned">Only calls that measured during the call</option>
+              <option value="carried">Only calls that started from a carried figure</option>
+              <option value="long">Only holds over 1.5 seconds</option>
+              <option value="video">Only the Video Call tab</option>
+              <option value="clone">Only the Video + Audio Cloning tab</option>
+              <option value="voice">Only the Voice Clone Only tab</option>
+              <option value="photo">Only the photo line</option>
+              <option value="paid">Only the paid picture line</option>
+              <option value="trial">Only the free minute</option>
+            </select>
+            <input id="syncSearch" placeholder="filter by email" style="max-width:200px" />
+            <button id="syncRefresh">Refresh</button>
+            <button id="foldSync" class="foldbtn" title="Show or hide every list on this page">−</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:6px 0 12px">
+          A customer says <b>the voice does not match the mouth</b>, and until now that was the whole
+          sentence: the card on his screen knew whether it had measured, and by the time he wrote in the
+          call was over and the state with it. This tab is that card, written down once per call.
+          <b>Card at the end</b> is the badge he was looking at when the call came down.
+          <b>Learned</b> is when the first figure landed — a call that ran forty seconds before it did is
+          forty seconds of mismatch, whatever the final number says.
+          <b>From his last call</b> is the figure this machine started the call holding, so a call that
+          never measured but carried a good number looks different from one that carried a bad one.
+        </p>
+        <p class="muted" style="margin:0 0 12px">
+          <b>Which side led</b> answers the question a complaint never does: was his voice ahead of his
+          avatar's mouth, or was there nothing to line up. Read it with one limit in mind — the app can
+          only ever hold your <b>voice back</b>, because that is the only correction the virtual cable
+          makes. So a call where the mouth moves <i>ahead</i> of the voice shows here as a hold of
+          <b>zero</b>, not as a negative: <b>no lead seen</b> means either the two were already in step or
+          the mouth was the early one, and this table cannot tell those apart. It is honest about which
+          calls need the voice delayed and silent about the reverse.
+        </p>
+        <div class="grid4" id="syncStats"></div>
+
+        <p class="muted" style="margin:18px 0 6px">
+          <b>One row per call</b>, newest first. The <b><span style="font-weight:800">−</span></b> above
+          hides these rows and nothing else — the six figures keep their numbers, and folding costs no
+          read, because everything here is already in memory.
+        </p>
+        <div data-syncfold style="overflow:auto">
+          <table id="syncTable">
+            <thead><tr><th>When</th><th>Account</th><th>Machine</th><th>Card at the end</th><th style="text-align:right">Learned</th><th style="text-align:right">Which side led</th><th style="text-align:right">Final hold</th><th style="text-align:right">From his last call</th><th style="text-align:right">Watched</th><th style="text-align:right">Minutes</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <p class="muted" style="margin:18px 0 6px">
+          <b>Counted by machine.</b> One machine that never learns is a microphone or a cable; fifty
+          machines learning at forty seconds is the rule, and the two have different answers.
+        </p>
+        <div data-syncfold style="overflow:auto">
+          <table id="syncMachineTable">
+            <thead><tr><th>Machine</th><th style="text-align:right">Calls</th><th style="text-align:right">Accounts</th><th style="text-align:right">Never measured</th><th style="text-align:right">Measured mid-call</th><th style="text-align:right">Typical hold</th><th style="text-align:right">Holds over 1.5 s</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="syncMsg"></div>
+      </div>
+    </section>
+
+    <!-- ══ TAB: BROADCAST ═══════════════════════════════════════════════════════ -->
+    <section id="tab-broadcast" class="hidden">
+      <div class="card">
+        <h2 style="font-size:14px;margin:0 0 6px">A message you push into the app's own message corner</h2>
+        <p class="muted" style="margin:6px 0 12px">
+          Whatever you want every customer to read: a price about to change, a pack that just opened,
+          payments closed for an hour tonight, work on Sunday, minutes that do not expire. It appears in
+          the <b>bottom-right corner of the app</b> — the same place and the same card shape as
+          <b>Call ended</b> and the notice that his build is too old — and unlike those it stays up until
+          its date passes or you take it down. Three at most stand at once, oldest at the top, because a
+          wall of notices is a customer who stops reading them.
+        </p>
+        <p class="muted" style="margin:0 0 12px">
+          This is a notice channel and nothing else: <b>your money ledger is untouched</b>. The Top-ups tab,
+          the Top-up book and the app's Minutes page are exactly where they always were.
+        </p>
+        <div class="grid2">
+          <div style="grid-column:1/-1">
+            <label>Message — up to 240 characters, on one card</label>
+            <textarea id="bcMessage" maxlength="240" placeholder="New 30-minute pack is live at the old price until 31 December."></textarea>
+            <div class="muted" style="font-size:11px;margin-top:4px" id="bcCount">0 of 240 characters</div>
+          </div>
+          <div>
+            <label>How loud</label>
+            <select id="bcTone">
+              <option value="info" selected>Info — the card's own colour</option>
+              <option value="notice">Notice — amber</option>
+              <option value="urgent">Urgent — red</option>
+            </select>
+          </div>
+          <div>
+            <label>Show until</label>
+            <input id="bcUntil" type="datetime-local" />
+          </div>
+          <div>
+            <label>Who sees it</label>
+            <select id="bcAudience">
+              <option value="all" selected>Every account</option>
+              <option value="paid">Accounts that have ever paid</option>
+              <option value="recent">Accounts with a call in the last 7 days</option>
+              <option value="one">One account only</option>
+            </select>
+          </div>
+          <div id="bcOneWrap" style="display:none">
+            <label>The account</label>
+            <input id="bcEmail" placeholder="the email they signed up with" />
+          </div>
+        </div>
+        <div class="btns" style="margin-top:14px">
+          <button id="bcPublish" class="primary">Put it up now</button>
+          <button id="bcStopThis" style="display:none">Take this one down</button>
+          <button id="bcStopAll">Take every message down now</button>
+          <button id="bcNew">Write a new message instead</button>
+        </div>
+        <p class="muted" style="margin:10px 0 0" id="bcEditing"></p>
+        <div id="bcMsg"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h2 style="font-size:14px;margin:0">Messages you have sent</h2>
+          <div class="row" style="gap:8px">
+            <select id="bcFilter" style="max-width:200px">
+              <option value="all" selected>Every message</option>
+              <option value="live">Only the ones standing now</option>
+              <option value="ended">Only the ones that passed their date</option>
+              <option value="stopped">Only the ones you took down</option>
+            </select>
+            <button id="bcRefresh">Refresh</button>
+            <button id="foldBc" class="foldbtn" title="Show or hide this list">−</button>
+          </div>
+        </div>
+        <p class="muted" style="margin:6px 0 12px">
+          Newest first. <b>Standing</b> means it is on customers' screens right now; a message ends by
+          itself when its date passes, and taking it down early keeps the row here so you can see what you
+          sent and when you pulled it. <b>Edit</b> opens a finished message back up with a new date.
+        </p>
+        <div data-bcfold style="overflow:auto">
+          <table id="bcTable">
+            <thead><tr><th>Sent</th><th>Message</th><th style="text-align:right">Who</th><th style="text-align:right">Standing until</th><th style="text-align:right">Status</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="bcListMsg"></div>
+      </div>
+    </section>
+
     <!-- ══ TAB: BUSY LINE ═══════════════════════════════════════════════════════ -->
     <section id="tab-busy" class="hidden">
       <div class="card">
@@ -2617,6 +2782,7 @@
     ends: [loadEnds],
     cuts: [loadCuts],
     stills: [loadStills],
+    sync: [loadSync],
     busy: [loadBusy],
     airtime: [loadAirtime],
     gateway: [loadConfig],
@@ -2626,6 +2792,7 @@
     // was retired on the Burn rates tab a minute ago.
     price: [loadRates, loadPricing],
     contact: [loadContact],
+    broadcast: [loadBroadcasts],
   };
 
   async function reloadTab(tab) {
@@ -7329,6 +7496,355 @@
     } catch (err) { msg("sessMsg", err.message); }
   }
 
+  // ══ AUDIO SYNC ════════════════════════════════════════════════════════════
+  // The card on the customer's own screen, kept after his call. One row per call, written by the app
+  // as it shuts the call down. Nothing on this tab is read back into the audio path: the measurement,
+  // the windows it waits on and the hold it applies are the shipped ones, untouched, and this is the
+  // seller's view of what that card was doing while a complaint was forming.
+  let SYNC = [];
+  let SYNC_NOTE = "";
+
+  // The badge's own word, exactly as the card spells it on his screen. A complaint quotes what he was
+  // looking at, and a panel word the app never prints cannot be matched to it. A row carrying a word
+  // from a build this page does not know prints the word it was given rather than a guess.
+  const syncBadge = (r) => (r.live
+    ? "IN STEP"
+    : ({ measured: "SYNCED", picture: "NO PICTURE", movement: "STILL PICTURE", waiting: "MEASURING" })[r.reason] || (r.reason || "—"));
+  const syncHold = (v) => { const n = NUM(v); return n === null ? "—" : (Math.round(n * 100) / 100).toFixed(2) + " s"; };
+  const syncSec = (v) => { const n = NUM(v); return n === null ? "—" : (Math.round(n * 10) / 10) + " s"; };
+  const syncMin = (v) => { const n = NUM(v); return n === null ? "—" : n.toFixed(2); };
+  const syncMeasured = (r) => r.measured === true || NUM(r.lag) !== null;
+  // Measured ON this call, as opposed to handed over from the same machine's last one. The column the
+  // complaint turns on: a call that ran forty seconds before its first figure is forty seconds of
+  // mismatch whatever the final hold says.
+  const syncHere = (r) => NUM(r.first_at_sec) !== null;
+  const syncCarried = (r) => NUM(r.carried_lag) !== null;
+  // Which side led, in the only two answers this engine can honestly give. It searches from zero
+  // forwards because holding the voice back is the only correction the virtual cable makes, so a call
+  // whose mouth ran ahead of his voice arrives as a hold of zero — never as a negative. "no lead seen"
+  // therefore covers both "already in step" and "the mouth was the early one", and this page says so.
+  const syncLed = (r) => {
+    const lag = NUM(r.lag);
+    if (lag === null) return syncCarried(r) ? ["no lead seen", "n"] : ["unknown", "n"];
+    if (lag > 0) return ["his voice led", "warn"];
+    return ["no lead seen", "n"];
+  };
+  const syncMid = (vals) => {
+    const a = vals.filter((v) => v !== null).sort((x, y) => x - y);
+    return a.length ? a[Math.floor(a.length / 2)] : null;
+  };
+  // The app's own tab names, because a complaint quotes the label on the screen and a panel word the
+  // customer has never seen cannot be matched to it. The words also say what the hold is holding: on
+  // the cloning tab it is the CAMERA that waits for the cloned voice, and on the natural-voice tab it
+  // is the voice that waits for the mouth, so the same figure means two different faults.
+  const syncTabWord = (t) => ({ "video-audio": "Video + Audio Cloning", "video-only": "Video Call", "audio-only": "Voice Clone Only" })[String(t || "")] || (t || "—");
+  const syncHeld = (r) => ({ "video-audio": "picture held", "video-only": "voice held", "audio-only": "nothing to hold" })[String(r.tab || "")] || "held";
+  const syncLineWord = (l) => ({ photo: "the photo line", paid: "the paid picture line", trial: "the free minute", reactor: "the photo line" })[String(l || "").toLowerCase()] || (l || "—");
+
+  async function loadSync() {
+    const days = N($("syncWindow").value) || 7;
+    const since = new Date(serverNowMs() - days * 864e5).toISOString();
+    // One read through the gateway, because call_sync is write-only from an account: a customer cannot
+    // ask what his own machine reported, and neither can his browser. An empty list with the reason is
+    // the answer when the migration has not run, and must not take the tab down.
+    SYNC = [];
+    SYNC_NOTE = "";
+    try {
+      const p = await api({ action: "sync", since });
+      SYNC = (p.rows || []).filter((r) => r && r.session_id);
+      if (p.missing) SYNC_NOTE = `the sync records could not be read: ${p.missing}`;
+      else if (!(p.rows || []).length) SYNC_NOTE = `no call reported its Audio Sync card in these ${days} day(s)`;
+      else if (!SYNC.length) SYNC_NOTE = `the sync read returned ${p.rows.length} records and none of them names a call`;
+      await emailsOf((p.rows || []).map((r) => r.user_id));
+    } catch (err) {
+      SYNC = [];
+      SYNC_NOTE = err instanceof SignedOut
+        ? String(err.message)
+        : `the sync read was refused: ${String(err.message || err)}`;
+    }
+    renderSyncAll();
+  }
+
+  // The window costs a read; the filter and the email box only re-paint what is already held, so
+  // narrowing the list cannot blank the six figures above it.
+  function syncRows() {
+    const f = $("syncFilter") ? ($("syncFilter").value || "all") : "all";
+    const q = ($("syncSearch") ? String($("syncSearch").value) : "").trim().toLowerCase();
+    return SYNC.filter((r) => {
+      if (q && !String(EMAIL_OF[r.user_id] || "").toLowerCase().includes(q)) return false;
+      if (f === "unmeasured") return !syncMeasured(r);
+      if (f === "learned") return syncHere(r);
+      if (f === "carried") return syncCarried(r);
+      if (f === "long") { const n = NUM(r.lag); return n !== null && n > 1.5; }
+      if (f === "video") return String(r.tab || "") === "video-only";
+      if (f === "clone") return String(r.tab || "") === "video-audio";
+      if (f === "voice") return String(r.tab || "") === "audio-only";
+      if (f === "photo" || f === "paid" || f === "trial") return String(r.line || "") === f;
+      return true;
+    });
+  }
+
+  function renderSyncStats() {
+    const rows = syncRows();
+    const holds = rows.map((r) => NUM(r.lag)).filter((v) => v !== null && v > 0);
+    const avg = holds.length ? Math.round((holds.reduce((a, b) => a + b, 0) / holds.length) * 100) / 100 : null;
+    $("syncStats").innerHTML = [
+      [rows.length, "calls whose Audio Sync card was recorded"],
+      [rows.filter((r) => !syncMeasured(r)).length, "never measured on the call"],
+      [rows.filter(syncHere).length, "measured while the call ran"],
+      [rows.filter(syncCarried).length, "started from that machine's last figure"],
+      [avg === null ? "—" : avg + " s", "average hold on calls that measured"],
+      [rows.filter((r) => { const n = NUM(r.lag); return n !== null && n > 1.5; }).length, "holds over 1.5 seconds"],
+    ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+  }
+
+  // One row per call, newest first. The account cell carries the tab and the line underneath, because
+  // a picture call and a cloned-voice call are held back by different waits and the two complaints
+  // never mean the same thing.
+  function renderSyncCalls() {
+    const rows = syncRows().slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const shown = rows.slice(0, 200);
+    $("syncTable").querySelector("tbody").innerHTML = shown.map((r) => {
+      const led = syncLed(r);
+      const learned = syncHere(r)
+        ? syncSec(r.first_at_sec) + " in"
+        : (syncCarried(r) ? "carried, not measured" : "never");
+      const watched = NUM(r.watched_sec) === null
+        ? "—"
+        : `${syncSec(r.watched_sec)} watched${NUM(r.paired_sec) !== null ? " · " + syncSec(r.paired_sec) + " usable" : ""}`;
+      return `<tr>
+        <td class="mono">${when(r.created_at)}</td>
+        <td><b>${esc(EMAIL_OF[r.user_id] || shortId(r.user_id))}</b><div class="muted" style="font-size:11px">${esc(syncTabWord(r.tab))} · ${esc(syncLineWord(r.line))}</div></td>
+        <td class="mono">${esc(r.device_id || "—")}</td>
+        <td>${esc(syncBadge(r))}</td>
+        <td class="mono" style="text-align:right">${esc(learned)}</td>
+        <td style="text-align:right"><span class="pill ${led[1]}">${esc(led[0])}</span></td>
+        <td class="mono" style="text-align:right">${r.live ? "none needed" : syncHold(r.lag)}<div class="muted" style="font-size:11px">${esc(r.live ? "" : syncHeld(r))}</div></td>
+        <td class="mono" style="text-align:right">${syncHold(r.carried_lag)}</td>
+        <td class="mono" style="text-align:right">${esc(watched)}</td>
+        <td class="mono" style="text-align:right">${syncMin(r.minutes)}</td></tr>`;
+    }).join("")
+      || `<tr><td colspan="10" class="muted">${esc(SYNC_NOTE || "No call in this window reported its Audio Sync card.")}</td></tr>`;
+    const note = rows.length > shown.length
+      ? `Showing the ${shown.length} newest calls of ${rows.length} in this window.`
+      : (rows.length ? "" : SYNC_NOTE);
+    msg("syncMsg", note, noteCls(note));
+  }
+
+  // Counted by machine, because the figure that decides the answer is per machine: one PC that never
+  // measures is a microphone or a cable on that desk, and forty that measure at forty seconds is the
+  // rule and a different week of work.
+  function renderSyncMachines() {
+    const by = {};
+    for (const r of syncRows()) {
+      const key = String(r.device_id || "a machine that named itself nothing");
+      (by[key] = by[key] || []).push(r);
+    }
+    const groups = Object.keys(by).map((dev) => {
+      const list = by[dev];
+      return {
+        dev, list,
+        accounts: new Set(list.map((r) => r.user_id)).size,
+        blind: list.filter((r) => !syncMeasured(r)).length,
+        here: list.filter(syncHere).length,
+        mid: syncMid(list.map((r) => { const n = NUM(r.lag); return n && n > 0 ? n : null; })),
+        long: list.filter((r) => { const n = NUM(r.lag); return n !== null && n > 1.5; }).length,
+      };
+    }).sort((a, b) => (b.list.length - a.list.length) || (b.blind - a.blind));
+    const pill = (n) => (n ? `<span class="pill ${n >= 3 ? "warn" : "n"}">${n}</span>` : "0");
+    $("syncMachineTable").querySelector("tbody").innerHTML = groups.slice(0, 80).map((g) => `<tr>
+        <td><b>${esc(g.dev)}</b></td>
+        <td class="mono" style="text-align:right">${g.list.length}</td>
+        <td class="mono" style="text-align:right">${g.accounts}</td>
+        <td class="mono" style="text-align:right">${pill(g.blind)}</td>
+        <td class="mono" style="text-align:right">${g.here}</td>
+        <td class="mono" style="text-align:right">${g.mid === null ? "—" : (Math.round(g.mid * 100) / 100).toFixed(2) + " s"}</td>
+        <td class="mono" style="text-align:right">${pill(g.long)}</td></tr>`).join("")
+      || `<tr><td colspan="7" class="muted">${esc(SYNC_NOTE || "No machine reported a sync record in this window.")}</td></tr>`;
+  }
+
+  function renderSyncAll() { renderSyncStats(); renderSyncCalls(); renderSyncMachines(); paintSyncFold(); }
+
+  // The tab's own fold, kept apart from every other list: rows only, never the six figures above them.
+  const SYNC_FOLD_KEY = "streamlive.sync.folded";
+  let SYNC_FOLD = false;
+  try { if (localStorage.getItem(SYNC_FOLD_KEY) === "1") SYNC_FOLD = true; } catch { }
+
+  function paintSyncFold() {
+    const b = $("foldSync");
+    if (b) b.textContent = SYNC_FOLD ? "+" : "−";
+    document.querySelectorAll("#tab-sync [data-syncfold]").forEach((n) => {
+      n.style.display = SYNC_FOLD ? "none" : "";
+    });
+  }
+
+  // ══ BROADCAST ══════════════════════════════════════════════════════════════
+  // Anything he wants every customer to read, pushed into the app's own bottom-right message corner.
+  // A channel, not a feature: nothing here knows what the message is about, and nothing here is wired
+  // to the money side — the Top-ups tab, the Top-up book and the app's Minutes page stay as they are.
+  let BCS = [];
+  let BC_NOTE = "";
+  // The row the form above is pointed at. Zero means the next publish opens a new message rather than
+  // reopening one, which is the difference between a correction and a customer reading it twice.
+  let BC_EDIT_ID = 0;
+
+  const bcToneWord = (t) => ({ info: "Info", notice: "Notice", urgent: "Urgent" })[t] || (t || "Info");
+  const bcAudWord = (a) => ({ all: "Every account", paid: "Ever paid", recent: "Called in 7 days", one: "One account" })[a] || (a || "—");
+  // Standing means it is on screens right now: he left it up AND its date has not passed. The date ends
+  // a message in the ordinary course; the live flag is only ever pressed by him.
+  const bcStanding = (b) => b.live === true && new Date(String(b.shows_until)).getTime() > Date.now();
+  const bcPassed = (b) => new Date(String(b.shows_until)).getTime() <= Date.now();
+  // A datetime-local box wants "YYYY-MM-DDTHH:MM" in the browser's own zone; the server keeps UTC.
+  const bcLocal = (iso) => {
+    const d = new Date(String(iso));
+    if (Number.isNaN(d.getTime())) return "";
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  };
+
+  async function loadBroadcasts() {
+    BC_NOTE = "";
+    try {
+      const p = await api({ action: "broadcast_list" });
+      BCS = (p.rows || []).filter((b) => b && b.id);
+      if (p.missing) BC_NOTE = `the messages could not be read: ${p.missing}`;
+      else if (!BCS.length) BC_NOTE = "you have not sent a message yet";
+    } catch (err) {
+      BCS = [];
+      BC_NOTE = err instanceof SignedOut ? String(err.message) : `the broadcast read was refused: ${String(err.message || err)}`;
+    }
+    if (!$("bcUntil").value) {
+      const soon = new Date(Date.now() + 7 * 864e5);
+      $("bcUntil").value = bcLocal(soon.toISOString());
+    }
+    bcCount();
+    renderBroadcasts();
+    paintBcFold();
+  }
+
+  function bcCount() {
+    const n = String($("bcMessage").value || "").length;
+    $("bcCount").textContent = `${n} of 240 characters`;
+  }
+
+  function bcRows() {
+    const f = $("bcFilter") ? ($("bcFilter").value || "all") : "all";
+    return BCS.filter((b) => {
+      if (f === "live") return bcStanding(b);
+      if (f === "ended") return !b.live && !b.stopped_at && bcPassed(b);
+      if (f === "stopped") return !!b.stopped_at || (b.live === false && !bcPassed(b));
+      return true;
+    });
+  }
+
+  function renderBroadcasts() {
+    const rows = bcRows();
+    $("bcTable").querySelector("tbody").innerHTML = rows.map((b) => {
+      const status = bcStanding(b)
+        ? `<span class="pill ok">standing</span>`
+        : (b.stopped_at
+          ? `<span class="pill n">you took it down ${when(b.stopped_at).replace(" UTC", "")}</span>`
+          : `<span class="pill n">its date passed</span>`);
+      return `<tr>
+        <td class="mono">${when(b.created_at)}</td>
+        <td><b>${esc(b.message)}</b><div class="muted" style="font-size:11px">${esc(bcToneWord(b.tone))}</div></td>
+        <td class="mono" style="text-align:right">${esc(bcAudWord(b.audience))}</td>
+        <td class="mono" style="text-align:right">${when(b.shows_until).replace(" UTC", "")}</td>
+        <td style="text-align:right">${status}</td>
+        <td style="white-space:nowrap">
+          <button data-bce="${esc(b.id)}" style="padding:1px 6px">Edit</button>
+          ${bcStanding(b) ? `<button data-bcx="${esc(b.id)}" style="padding:1px 6px">Take down</button>` : ""}
+        </td></tr>`;
+    }).join("")
+      || `<tr><td colspan="6" class="muted">${esc(BC_NOTE || "Nothing matches this filter.")}</td></tr>`;
+    const standing = BCS.filter(bcStanding).length;
+    msg("bcListMsg", standing
+      ? `${standing} message(s) standing on customers' screens now. A customer's app sees the three that would still be standing, oldest at the top.`
+      : BC_NOTE, noteCls(standing ? "" : BC_NOTE));
+  }
+
+  // Point the form at a row. Editing an ended message reopens it with a new date, which is why the list
+  // keeps finished rows instead of deleting them: the text he sent is the thing he wants back.
+  function bcShowForm(b) {
+    BC_EDIT_ID = Number(b.id) || 0;
+    $("bcMessage").value = b.message || "";
+    $("bcTone").value = ["info", "notice", "urgent"].includes(b.tone) ? b.tone : "info";
+    $("bcUntil").value = bcLocal(b.shows_until);
+    $("bcAudience").value = ["all", "paid", "recent", "one"].includes(b.audience) ? b.audience : "all";
+    $("bcOneWrap").style.display = b.audience === "one" ? "" : "none";
+    $("bcEditing").textContent = `The form is pointed at the message you sent ${when(b.created_at)}. Pressing the button changes that one, so no customer reads it twice.`;
+    $("bcStopThis").style.display = bcStanding(b) ? "" : "none";
+    $("bcPublish").textContent = "Update this message";
+    bcCount();
+    $("bcMessage").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function bcNewMessage() {
+    BC_EDIT_ID = 0;
+    $("bcMessage").value = "";
+    $("bcTone").value = "info";
+    $("bcAudience").value = "all";
+    $("bcEmail").value = "";
+    $("bcOneWrap").style.display = "none";
+    $("bcUntil").value = bcLocal(new Date(Date.now() + 7 * 864e5).toISOString());
+    $("bcEditing").textContent = "";
+    $("bcStopThis").style.display = "none";
+    $("bcPublish").textContent = "Put it up now";
+    bcCount();
+  }
+
+  async function bcPublish() {
+    const btn = $("bcPublish");
+    btn.disabled = true;
+    try {
+      const r = await api({
+        action: "broadcast_save",
+        id: BC_EDIT_ID || undefined,
+        message: $("bcMessage").value,
+        tone: $("bcTone").value,
+        until: $("bcUntil").value,
+        audience: $("bcAudience").value,
+        email: $("bcEmail").value,
+      });
+      msg("bcMsg", BC_EDIT_ID
+        ? `Updated. It stands until ${when($("bcUntil").value).replace(" UTC", "")}.`
+        : `Up now. It stands until ${when($("bcUntil").value).replace(" UTC", "")}${r.id ? ` (message ${r.id})` : ""}.`, "ok");
+      bcNewMessage();
+      await loadBroadcasts();
+    } catch (err) {
+      msg("bcMsg", String(err.message || err));
+    } finally { btn.disabled = false; }
+  }
+
+  async function bcStop(id) {
+    const ask = id
+      ? "Take this message down now? Every customer's card goes with it."
+      : "Take EVERY message down now? Any card standing on a customer's screen disappears.";
+    if (!confirm(ask)) return;
+    const btn = id ? null : $("bcStopAll");
+    if (btn) btn.disabled = true;
+    try {
+      const r = await api({ action: "broadcast_stop", id: id || undefined });
+      msg("bcMsg", `${r.stopped ?? 0} message(s) taken down.`);
+      if (id && Number(id) === BC_EDIT_ID) bcNewMessage();
+      await loadBroadcasts();
+    } catch (err) {
+      msg("bcMsg", String(err.message || err));
+    } finally { if (btn) btn.disabled = false; }
+  }
+
+  const BC_FOLD_KEY = "streamlive.broadcast.folded";
+  let BC_FOLD = false;
+  try { if (localStorage.getItem(BC_FOLD_KEY) === "1") BC_FOLD = true; } catch { }
+
+  function paintBcFold() {
+    const b = $("foldBc");
+    if (b) b.textContent = BC_FOLD ? "+" : "−";
+    document.querySelectorAll("#tab-broadcast [data-bcfold]").forEach((n) => {
+      n.style.display = BC_FOLD ? "none" : "";
+    });
+  }
+
   // ══ AIRTIME ═════════════════════════════════════════════════════════════
   // usage_sessions is the meter's own record: real_minutes is wall-clock time
   // from the first video frame, billed_minutes is what left the wallet. Grouping
@@ -8377,6 +8893,45 @@
     paintEndsFold();
   };
   paintEndsFold();
+
+  // The window asks the database; the filter, the email box and the fold only re-paint rows already in
+  // memory, so reading one machine's calls cannot blank the six figures above them.
+  $("syncRefresh").onclick = loadSync;
+  $("syncWindow").onchange = loadSync;
+  $("syncFilter").onchange = renderSyncAll;
+  $("syncSearch").oninput = renderSyncAll;
+  $("foldSync").onclick = () => {
+    SYNC_FOLD = !SYNC_FOLD;
+    try { localStorage.setItem(SYNC_FOLD_KEY, SYNC_FOLD ? "1" : "0"); } catch { }
+    paintSyncFold();
+  };
+  paintSyncFold();
+
+  $("bcRefresh").onclick = loadBroadcasts;
+  $("bcFilter").onchange = () => { renderBroadcasts(); paintBcFold(); };
+  $("bcMessage").oninput = bcCount;
+  $("bcAudience").onchange = () => { $("bcOneWrap").style.display = $("bcAudience").value === "one" ? "" : "none"; };
+  $("bcPublish").onclick = bcPublish;
+  $("bcNew").onclick = bcNewMessage;
+  $("bcStopThis").onclick = () => bcStop(BC_EDIT_ID);
+  $("bcStopAll").onclick = () => bcStop(0);
+  $("foldBc").onclick = () => {
+    BC_FOLD = !BC_FOLD;
+    try { localStorage.setItem(BC_FOLD_KEY, BC_FOLD ? "1" : "0"); } catch { }
+    paintBcFold();
+  };
+  // One listener for the whole list: Edit points the form at that row, Take down stops it and nothing
+  // else. Both are handled off the row's own id so a re-painted table cannot wire a stale message.
+  $("bcTable").addEventListener("click", (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest("button[data-bce],button[data-bcx]") : null;
+    if (!btn) return;
+    const id = Number(btn.dataset.bce || btn.dataset.bcx);
+    const row = BCS.find((b) => Number(b.id) === id);
+    if (!row) return;
+    if (btn.hasAttribute("data-bce")) bcShowForm(row);
+    else bcStop(id);
+  });
+  paintBcFold();
 
   $("busyRefresh").onclick = loadBusy;
   $("busyWindow").onchange = loadBusy;
