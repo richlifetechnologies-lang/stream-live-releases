@@ -264,7 +264,6 @@
     <div class="tabs">
       <button data-tab="accounts" class="on">Accounts</button>
       <button data-tab="machines">Machines</button>
-      <button data-tab="topups">Top-ups</button>
       <button data-tab="payments">Payments</button>
       <button data-tab="book">Top-up book</button>
       <button data-tab="keys">Key pool</button>
@@ -423,12 +422,12 @@
               <div class="muted" id="detVideoModelNow" style="flex:1 1 240px"></div>
             </div>
             <div class="row" style="align-items:center;margin-top:10px">
-              <div style="flex:0 0 220px"><label style="margin-top:0">New line model</label><select id="detReactorModel"><option value="">Automatic (the software chooses)</option><option value="xmax-x2">Reactor x2 (new line)</option><option value="xmax-x2-1">Reactor x2.1 (new line)</option><option value="vidu-s2-editing">Reactor Vidu S2 (new line, photo model)</option></select></div>
+              <div style="flex:0 0 220px"><label style="margin-top:0">New line model</label><select id="detReactorModel"><option value="">Automatic (the software chooses)</option><option value="vidu-s2-editing">Reactor Vidu S2 (new line, photo model)</option></select></div>
               <div style="flex:0 0 auto"><button id="detSaveReactorModel">Save new line model</button></div>
               <div class="muted" id="detReactorModelNow" style="flex:1 1 240px"></div>
             </div>
             <div class="muted" style="margin-top:8px">This line only moves an account that runs on the paid service — the free-trial pool has one model of its own and this cannot change it. The two cost the same per second, so choosing one prices nothing differently and books nothing differently on your meter. A build of the app older than this switch can only dial 2.5, and its calls are recorded as 2.5 whatever is chosen here. Which model a call actually ran is written on the call and printed in the Calls list under <b>Picture model</b>.</div>
-            <div class="muted" style="margin-top:8px"><b>New line model</b> is the same choice for the third picture line, which carries two models of its own. It only moves a call that the Gateway tab's new-line switch has already admitted to that line; while that switch is closed every paid picture call stays on Lucy and this box changes nothing. The two new-line models cost the same per second as each other. The Gateway tab's <b>Close the new picture line</b> tick shuts both of them off together, and the two model doors under it close one at a time — this box only chooses between the models those doors have left open.</div>
+            <div class="muted" style="margin-top:8px"><b>New line model</b> is the choice for the third picture line. It now carries one model, the photo model, so this box either asks for that model or leaves the choice to the software. It only moves a call that the Gateway card's new-line switch has already admitted to that line; while that switch is closed every paid picture call stays on Lucy and this box changes nothing. The two older models on this line were taken out of the app on 1.9.31, and the doors that used to close them are gone from the Gateway card with them.</div>
           </div>
 
           <div id="noSub" class="hidden" style="margin-top:12px;border:1px dashed #6b2233;border-radius:10px;padding:10px">
@@ -535,25 +534,6 @@
           </table>
         </div>
         <div id="regMsg"></div>
-      </div>
-    </section>
-
-    <!-- ══ TAB: TOP-UP REQUESTS ════════════════════════════════════════════ -->
-    <section id="tab-topups" class="hidden">
-      <div class="card">
-        <div class="row" style="justify-content:space-between;align-items:center">
-          <h2 style="font-size:14px;margin:0">Top-up requests</h2>
-          <div style="flex:0 0 auto"><label class="feat" style="margin:0"><input type="checkbox" id="onlyPending" checked /> Pending only</label></div>
-          <button id="reqRefresh">Refresh</button>
-        </div>
-        <p class="muted" style="margin:6px 0 12px">Users file these after paying you out-of-band. Approving credits his pool for the amount you set here — it can differ from what was requested. Rejecting keeps the note so the user sees why.</p>
-        <div style="overflow:auto">
-          <table id="reqTable">
-            <thead><tr><th>When</th><th>User</th><th>Asked for</th><th style="text-align:right">Requested</th><th style="text-align:right">Grant</th><th>Payment</th><th>Note</th><th>Status</th><th></th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div id="reqMsg"></div>
       </div>
     </section>
 
@@ -1644,8 +1624,8 @@
           wall of notices is a customer who stops reading them.
         </p>
         <p class="muted" style="margin:0 0 12px">
-          This is a notice channel and nothing else: <b>your money ledger is untouched</b>. The Top-ups tab,
-          the Top-up book and the app's Minutes page are exactly where they always were.
+          This is a notice channel and nothing else: <b>your money ledger is untouched</b>. The Top-up book,
+          and the app's Minutes page are exactly where they always were.
         </p>
         <div class="grid2">
           <div style="grid-column:1/-1">
@@ -1916,31 +1896,14 @@
           <div style="border:1px solid #1d2733;border-radius:10px;padding:10px">
             <label class="feat" style="margin:0"><input type="checkbox" id="cfgReactorOff" /> Close the new picture line: keep every paid picture call on Lucy</label>
             <div class="muted" style="margin-top:6px">Off: the new line opens the way it ships — on the press Lucy turned away as full, and on a new buyer's first paid picture call. On: <b>no paid picture call goes to the new line at all</b>; every one stays on Lucy, including a press Lucy just refused (it is told the lines are busy and asks Lucy again) and a new buyer's first call. Throw this when the new service is returning a wrong or poor picture and you would rather a customer retry on Lucy than watch it.</div>
-            <div class="muted" style="margin-top:6px">It closes the new line on both tabs that show a picture — <b>Video Call</b> and <b>Video + Audio Cloning</b> — with one tick. A <b>Voice Clone Only</b> call never uses the new line. It outranks the two switches above and the two model doors below: with this closed, no other tick on this card can hand a call to the new line. A call already on air keeps the line it opened on until it ends, and nothing is restarted on anybody's machine — it lands on the next call each app asks for.</div>
+            <div class="muted" style="margin-top:6px">It closes the new line on both tabs that show a picture — <b>Video Call</b> and <b>Video + Audio Cloning</b> — with one tick. A <b>Voice Clone Only</b> call never uses the new line. It outranks the two switches above and the model door below it: with this closed, no other tick on this card can hand a call to the new line. A call already on air keeps the line it opened on until it ends, and nothing is restarted on anybody's machine — it lands on the next call each app asks for.</div>
             <div class="muted" id="cfgReactorOffNow" style="margin-top:6px"></div>
           </div>
           <div style="border:1px solid #1d2733;border-radius:10px;padding:10px">
-            <label class="feat" style="margin:0"><input type="checkbox" id="cfgReactorX2Off" /> Close the new line's first model only (x2): send its calls to x2.1</label>
-            <div class="muted" style="margin-top:6px">Off, which is how it ships: both new-line models are open and the gateway picks between them call by call. On: <b>x2</b> takes no new paid picture call — each one goes to <b>x2.1</b> instead. Throw this when one of the two is returning a wrong or poor picture and the other is answering. It decides nothing about which service a call runs on or what a minute costs, and the whole-line tick above still wins: with the line closed, this changes nothing.</div>
-            <div class="muted" style="margin-top:6px">It is a ceiling over every account: it closes what a per-account <b>New line model</b> pin has opened, and can never open what an account has closed. Three calls it cannot move: a call already on air keeps the model it opened on; a machine that can open only the model you closed stays on Lucy rather than getting a blank; and a free trial call runs the trial line's own single model. With <b>both</b> model doors closed, every paid picture call stays on Lucy — the same result as the whole-line tick. Nothing is restarted on anybody's machine; it lands on the next call each app asks for.</div>
-            <div class="muted" id="cfgReactorX2Now" style="margin-top:6px"></div>
-          </div>
-          <div style="border:1px solid #1d2733;border-radius:10px;padding:10px">
-            <label class="feat" style="margin:0"><input type="checkbox" id="cfgReactorX21Off" /> Close the new line's second model only (x2.1): send its calls to x2</label>
-            <div class="muted" style="margin-top:6px">Off, which is how it ships: both new-line models are open. On: <b>x2.1</b> takes no new paid picture call — each one goes to <b>x2</b> instead. Everything else reads exactly as the first model's door above: a model door, not a company door, under the whole-line tick, over every per-account pin, and a machine that can open only the closed model stays on Lucy. With both model doors closed, every paid picture call stays on Lucy.</div>
-            <div class="muted" id="cfgReactorX21Now" style="margin-top:6px"></div>
-          </div>
-          <div style="border:1px solid #1d2733;border-radius:10px;padding:10px">
-            <label class="feat" style="margin:0"><input type="checkbox" id="cfgReactorViduOff" /> Close the new line's photo model only (Vidu S2): send its calls to x2</label>
-            <div class="muted" style="margin-top:6px">Off, which is how it ships: the photo model takes a call only where it is chosen — pinned to an account, or first in what the installer declares. On: <b>no new paid picture call runs it</b>; each one goes to <b>x2</b> instead, and a machine that can open only this model stays on Lucy. Throw this when the photo model is returning a wrong or poor picture, or when you want it off the books: it is the expensive model on this line at <b>$0.42 a minute</b> against x2 and x2.1 at $0.102.</div>
-            <div class="muted" style="margin-top:6px">One rule this model carries that the other two do not: it reads a reference photo and has no text field, so a press that came with no photo is never handed it whatever this box says — that call runs one of the two prompt models. Everything else reads exactly as the other model doors: a model door, not a company door, under the whole-line tick, over every per-account pin, and never moving a call already on air or a free trial.</div>
+            <label class="feat" style="margin:0"><input type="checkbox" id="cfgReactorViduOff" /> Close the new line's photo model (Vidu S2): keep every paid picture call on Lucy</label>
+            <div class="muted" style="margin-top:6px">Off, which is how it ships: the photo model takes a call wherever the new line is open, and it is the only model the current installer can dial on that line. On: <b>no new paid picture call runs it</b>, and a machine that can open only this model stays on Lucy. Throw this when the photo model is returning a wrong or poor picture, or when you want it off the books: it costs <b>$0.42 a minute</b>.</div>
+            <div class="muted" style="margin-top:6px">One rule this model carries: it reads a reference photo and has no text field, so a press that came with no photo is never handed it whatever this box says. Everything else reads exactly as the other model doors: a model door, not a company door, under the whole-line tick, over every per-account pin, and never moving a call already on air or a free trial.</div>
             <div class="muted" id="cfgReactorViduNow" style="margin-top:6px"></div>
-          </div>
-          <div style="border:1px solid #1d2733;border-radius:10px;padding:10px">
-            <label class="feat" style="margin:0"><input type="checkbox" id="cfgReactorPromptOff" /> Close <b>both</b> prompt models at once (x2 and x2.1): run the new line only on the photo model</label>
-            <div class="muted" style="margin-top:6px">One press for the two doors above, so you do not have to tick them separately and hope both saved. On: <b>x2 and x2.1 both take no new paid picture call</b>, which leaves the photo model as the only thing this line answers with — so a paid picture call reaches the new line only when the press carries a reference photo, and a press without one stays on Lucy rather than being handed a model that cannot use it. Off: both prompt models open again, whatever they were before, and the photo model goes back to running only where it is chosen.</div>
-            <div class="muted" style="margin-top:6px">It moves only when you move it: opening or closing one of the two doors above never trips this box by itself, and saving this card without touching it changes nothing. It is not a third switch in the database — it writes the two doors it stands for, and it reads their state back. The whole-line tick above still outranks everything here: with the line closed, this changes nothing.</div>
-            <div class="muted" id="cfgReactorPromptNow" style="margin-top:6px"></div>
           </div>
           <div style="border:1px solid #1d2733;border-radius:10px;padding:10px">
             <label style="margin-top:0">New-line calls allowed at once, across all accounts</label>
@@ -2073,12 +2036,12 @@
               <input id="pgFalMin" type="number" min="0" step="0.01" />
             </div>
             <div>
-              <label style="margin-top:0">Same line as the photo model · its prompt models (x2 and x2.1) · $ per minute</label>
+              <label style="margin-top:0">Retired prompt models (out of the app since 1.9.31) · $ per minute</label>
               <input id="pgReactorMin" type="number" min="0" step="0.001" />
             </div>
           </div>
           <div class="muted" style="margin-top:6px" id="pgBasisNote"></div>
-          <div class="muted" style="margin-top:6px" id="pgReactorNote">This is what the two prompt models on the photo line's service charge you for a minute of them. The Calls tab prices a call on them with this figure; a call on the photo model uses the photo figure above, and a call that ran on fal keeps the fal figure. It is <b>not</b> used by the price steps below, because no call goes to those two models unless you open their doors.</div>
+          <div class="muted" style="margin-top:6px" id="pgReactorNote">The two prompt models were taken out of the app on 1.9.31, so a build installed after that cannot dial them. This figure does one job now: pricing the calls that ran on them before, which the Calls tab still lists. Leave it as it is unless an old build is still calling.</div>
           <div class="muted" style="margin-top:6px" id="pgViduNote">The photo model reads a picture instead of a typed description, and it is the model your paying customers are on today. The price steps below and the Costs-you figure on the Packages tab both run on <b>this</b> number, never the fal one. Leave the box empty to keep the rate already saved for it.</div>
         </div>
         <details style="margin-top:14px">
@@ -2425,13 +2388,11 @@
   const ENGINE_PILL = { fal: "yes", reactor: "line3", trial: "past_due", decart: "n" };
   // The two paid picture services, named by the tokens the call row is written with. Only this
   // page ever prints them; a customer sees one Start button.
-  // The four model ids a call row can carry, as the panel names them. The third company's line has
-  // two models of its own, chosen on the account under "New line model" exactly as the two Lucy
-  // models are chosen under "Picture model". Both new-line ids are kept so calls recorded on either
-  // still read by name.
+  // The model ids a call row can carry, as the panel names them. The third company's line runs one
+  // model now; the two retired ids are kept so the calls recorded on them before 1.9.31 still read by
+  // name. No screen on this panel offers them as a choice any more.
   const VIDEO_MODEL_NAME = { "lucy-2-5": "Lucy 2.5", "lucy-2-6": "Lucy 2.6", "xmax-x2": "Reactor xmax-x2 (new line)", "xmax-x2-1": "Reactor xmax-x2-1 (new line)", "vidu-s2-editing": "Reactor Vidu S2 (new line, photo model)" };
   const FIRST_VIDEO_MODEL = "lucy-2-5";
-  const FIRST_REACTOR_MODEL = "xmax-x2";
   // The one model a free minute may dial: the picture line's model built from a reference photo. Named
   // here because three cards say it (the trial tab, the Engines card, the account readout) and a
   // spelling typed twice is a spelling that can drift.
@@ -2684,8 +2645,6 @@
   let REACTOR_CLOSED = null;
   // The two per-model doors, read the same way: null until the gateway card has been opened, so
   // the account card never claims a door it has not read.
-  let REACTOR_X2_CLOSED = null;
-  let REACTOR_X21_CLOSED = null;
   let REACTOR_VIDU_CLOSED = null;
   // Which accounts may dial from the web page, read off app_config on this visit. "allowed" is both
   // the database's own default and the fallback when nothing has been read, and it is the position
@@ -2768,7 +2727,6 @@
   const TAB_LOADERS = {
     accounts: [loadAccounts, loadUnlimited],
     machines: [loadMachines],
-    topups: [loadRequests],
     payments: [loadPayments, loadPaystackHook],
     book: [loadTopupBook],
     keys: [loadKeys, loadReactorBalance, loadCalls],
@@ -3047,7 +3005,7 @@
     // ahead it would otherwise show half a day and call it a day.
     await CLOCK_READY;
     await loadPlans();
-    await Promise.all([loadRequests(), loadKeys(), loadRates(), loadSessions(), loadAirtime(), loadConfig(), loadContact(), loadAccounts(), loadUnlimited(), loadCalls(), loadUnlimitedRate(), loadVoices(), loadTrialRefusals()]);
+    await Promise.all([loadKeys(), loadRates(), loadSessions(), loadAirtime(), loadConfig(), loadContact(), loadAccounts(), loadUnlimited(), loadCalls(), loadUnlimitedRate(), loadVoices(), loadTrialRefusals()]);
     await loadPricing();
     paintMfaCard();
   }
@@ -3573,8 +3531,8 @@
           ? "this account is standing on its free minute, and the free minute always dials the model built from a photo of him. This box moves his paid calls only, from the day he has minutes he paid for."
           : REACTOR_CLOSED === true
           ? "the new line is closed on the Gateway tab right now, so every paid picture call stays on Lucy and this choice moves nothing until you open the line again."
-          : pinned && (pinned === "xmax-x2" ? REACTOR_X2_CLOSED : pinned === "xmax-x2-1" ? REACTOR_X21_CLOSED : REACTOR_VIDU_CLOSED) === true
-            ? "the model you pinned is closed on the Gateway tab right now, so a call admitted to the new line dials the other open model instead, and a machine that can open only the closed model stays on Lucy. This pin moves nothing until that model's door is opened again."
+          : pinned && REACTOR_VIDU_CLOSED === true
+            ? "the model you pinned is closed on the Gateway tab right now, so a call admitted to the new line stays off it, and a machine that can open only that model stays on Lucy. This pin moves nothing until the door is opened again."
             : pinned
               ? `chosen by you${c.pin.reactor_model_at ? " on " + when(c.pin.reactor_model_at) : ""}. A call admitted to the new line dials ${VIDEO_MODEL_NAME[pinned]}, and each one is written into the Calls list with it.`
               : "nothing chosen, so a call admitted to the new line dials the first model this build can open that the Gateway tab has left open. Which one it ran is written into the Calls list.");
@@ -4316,88 +4274,6 @@
   $("machRefresh").onclick = loadMachines;
   $("machSearch").oninput = renderMachines;
   $("regSearch").oninput = renderReg;
-
-  // ══ TOP-UP REQUESTS ══════════════════════════════════════════════════════
-  async function loadRequests() {
-    const pendingOnly = $("onlyPending").checked;
-    let build = sb.from("credit_requests").select("*").order("created_at", { ascending: false }).limit(150);
-    if (pendingOnly) build = sb.from("credit_requests").select("*").eq("status", "pending").order("created_at", { ascending: false }).limit(150);
-    const { data, error } = await build;
-    if (error) return msg("reqMsg", error.message);
-    const rows = data || [];
-    await emailsOf(rows.map((r) => r.user_id));
-
-    // Has the website already taken this money? A buyer who pays on the buy page and
-    // then presses "ask for minutes" for the same purchase is the one way this system
-    // can pay out twice — once automatically, once by your hand. The approve button
-    // will refuse the exact match; the row says so before you reach for it.
-    const { data: ONLINE } = await sb.from("payments")
-      .select("reference, paystack_id, status, email, user_id, amount, channel, credited_at, created_at")
-      .in("status", ["pending", "paid", "credited"])
-      .order("created_at", { ascending: false })
-      .limit(300);
-    const paidByRef = {};   // an online order, under every name its reference goes by
-    const paidByUser = {};  // the newest online payment that reached each account
-    const online = ONLINE || [];
-    online.forEach((p) => {
-      if (p.reference) paidByRef[String(p.reference).trim().toLowerCase()] = p;
-      if (p.paystack_id) paidByRef[String(p.paystack_id).trim().toLowerCase()] = p;
-      if (p.user_id && p.status === "credited" && !paidByUser[p.user_id]) paidByUser[p.user_id] = p;
-    });
-    function gatewayFlag(r) {
-      const typed = String(r.payment_reference || "").trim().toLowerCase();
-      const exact = typed ? paidByRef[typed] : null;
-      if (exact) {
-        return exact.status === "credited"
-          ? '<div class="pill no">this reference is a paid website order — approving it twice-pays</div>'
-          : '<div class="pill pending">Paystack already has this money — reject and let it land</div>';
-      }
-      const recent = r.user_id ? paidByUser[r.user_id] : null;
-      if (recent && serverNowMs() - new Date(recent.credited_at || recent.created_at).getTime() < 24 * 3600000) {
-        return `<div class="muted" style="color:#facc15">this account paid ${ghs(recent.amount)} by `
-          + (PAY_WAY[recent.channel] || recent.channel || "the website") + " "
-          + payAgo(recent.credited_at || recent.created_at) + " — check this request is separate money</div>";
-      }
-      return "";
-    }
-
-    const { count } = await sb.from("credit_requests").select("id", { count: "exact", head: true }).eq("status", "pending");
-    setTabLabel("topups", (count ? `Top-ups (${count})` : "Top-ups"));
-
-    $("reqTable").querySelector("tbody").innerHTML = rows.map((r) => {
-      const open = r.status === "pending";
-      return `<tr data-req="${r.id}">
-        <td class="muted">${when(r.created_at)}</td>
-        <td><b>${esc(EMAIL_OF[r.user_id] || shortId(r.user_id))}</b>${open ? "" : `<div class="muted">${esc(r.admin_note || "")}</div>`}</td>
-        <td>${MOD_LABEL[r.modality]}</td>
-        <td class="mono" style="text-align:right">${mins(r.minutes)}</td>
-        <td style="text-align:right">${open ? `<input data-f="grant" type="number" min="0" step="0.5" value="${N(r.minutes)}" style="max-width:90px;text-align:right" />` : `<span class="mono">${mins(r.minutes)}</span>`}</td>
-        <td class="muted">${esc(r.payment_channel || "—")}<div class="muted">${esc(r.payment_reference || "")}</div>${open ? gatewayFlag(r) : ""}</td>
-        <td>${open ? `<input data-f="note" value="" placeholder="optional admin note" />` : `<span class="muted">${esc(r.note || "—")}</span>`}</td>
-        <td><span class="pill ${r.status}">${r.status}</span></td>
-        <td style="white-space:nowrap">${open ? `<button data-req-act="approve" data-id="${r.id}" class="primary">Approve</button> <button data-req-act="reject" data-id="${r.id}" class="danger">Reject</button>` : ""}</td></tr>`;
-    }).join("") || '<tr><td colspan="9" class="muted">Nothing in the queue.</td></tr>';
-    msg("reqMsg", "");
-  }
-  $("reqRefresh").onclick = loadRequests;
-  $("onlyPending").onchange = loadRequests;
-
-  document.addEventListener("click", async (e) => {
-    const b = e.target.closest("button[data-req-act]");
-    if (!b) return;
-    const tr = document.querySelector(`#reqTable tr[data-req="${b.dataset.id}"]`);
-    const approve = b.dataset.reqAct === "approve";
-    const minutes = tr?.querySelector('[data-f="grant"]') ? N(tr.querySelector('[data-f="grant"]').value) : null;
-    const note = tr?.querySelector('[data-f="note"]')?.value?.trim() || null;
-    if (approve && (!minutes || minutes <= 0)) return msg("reqMsg", "Set the minutes to grant above 0.");
-    if (approve && !confirm(`Approve this request and credit ${mins(minutes)} minute(s)?`)) return;
-    if (!approve && !confirm("Reject this request? No minutes move.")) return;
-    try {
-      const res = await api({ action: "resolve", requestId: b.dataset.id, approve, note, minutes: approve ? minutes : undefined });
-      msg("reqMsg", approve ? `Approved — ${mins(res.minutes ?? minutes)} min granted (balance ${clock(res.grant?.balance)}).` : "Rejected.", "ok");
-      await Promise.all([loadRequests(), loadAccounts(), CUR && openAccount(CUR.user_id)]);
-    } catch (err) { msg("reqMsg", err.message); }
-  });
 
   // ══ ONLINE PAYMENTS (PAYSTACK) ═══════════════════════════════════════════
   // The buy page's money, in one list. This tab adds minutes by hand and approves
@@ -7681,7 +7557,7 @@
   // ══ BROADCAST ══════════════════════════════════════════════════════════════
   // Anything he wants every customer to read, pushed into the app's own bottom-right message corner.
   // A channel, not a feature: nothing here knows what the message is about, and nothing here is wired
-  // to the money side — the Top-ups tab, the Top-up book and the app's Minutes page stay as they are.
+  // to the money side — the Top-up book and the app's Minutes page stay as they are.
   let BCS = [];
   let BC_NOTE = "";
   // The row the form above is pointed at. Zero means the next publish opens a new message rather than
@@ -9166,12 +9042,7 @@
   let hasLucySwitch = false;         // app_config.lucy_models_enabled exists on this database
   let hasLucy25Switch = false;       // app_config.lucy_2_5_enabled exists on it
   let hasReactorSwitch = false;      // app_config.reactor_enabled exists on it
-  let hasReactorX2Switch = false;    // app_config.reactor_x2_enabled exists on it
-  let hasReactorX21Switch = false;   // app_config.reactor_x21_enabled exists on it
   let hasReactorViduSwitch = false;  // app_config.reactor_vidu_enabled exists on it
-  // The two-door press is not a column: it writes the two doors above it. It is only usable when
-  // both of them exist, and it only writes when he actually moved it.
-  let PROMPT_OFF_LANDED = null;
   let hasReactorCeiling = false;     // app_config.max_concurrent_reactor_sessions exists on it
 
   // Whether this tab has actually read its own row. Every switch box on it is written only when
@@ -9197,8 +9068,6 @@
     lucy_models_enabled: "the Lucy line switch",
     lucy_2_5_enabled: "the single picture model switch",
     reactor_enabled: "the new picture line switch",
-    reactor_x2_enabled: "the new line's first model door (x2)",
-    reactor_x21_enabled: "the new line's second model door (x2.1)",
     reactor_vidu_enabled: "the new line's photo model door (Vidu S2)",
     max_concurrent_reactor_sessions: "New-line calls allowed at once",
     web_calls: "Calling from the web page",
@@ -9325,32 +9194,6 @@
         ? "The new line is closed right now: every paid picture call stays on Lucy, including a press Lucy refused and a new buyer's first call. A call already on air keeps the new line until it ends."
         : "";
 
-    // The two model doors came later than the whole-line switch, so each is probed on its own for
-    // the same reason: naming a column this database has not run would fail the whole gateway save.
-    // Same inversion as every door above: the tick is the model being CLOSED, the column is it
-    // being enabled.
-    const probeReactorX2 = await sb.from("app_config").select("reactor_x2_enabled").eq("id", 1).maybeSingle();
-    hasReactorX2Switch = !probeReactorX2.error;
-    REACTOR_X2_CLOSED = hasReactorX2Switch ? probeReactorX2.data?.reactor_x2_enabled === false : null;
-    $("cfgReactorX2Off").checked = hasReactorX2Switch && probeReactorX2.data?.reactor_x2_enabled === false;
-    $("cfgReactorX2Off").disabled = !hasReactorX2Switch;
-    $("cfgReactorX2Now").innerHTML = !hasReactorX2Switch
-      ? "The database has no door for the new line's first model yet — run its migration, then reload this page. Nothing here has been changed."
-      : probeReactorX2.data?.reactor_x2_enabled === false
-        ? "x2 is closed right now: a new-line call runs x2.1, and a machine that can open only x2 stays on Lucy. A call already on air keeps x2 until it ends."
-        : "";
-
-    const probeReactorX21 = await sb.from("app_config").select("reactor_x21_enabled").eq("id", 1).maybeSingle();
-    hasReactorX21Switch = !probeReactorX21.error;
-    REACTOR_X21_CLOSED = hasReactorX21Switch ? probeReactorX21.data?.reactor_x21_enabled === false : null;
-    $("cfgReactorX21Off").checked = hasReactorX21Switch && probeReactorX21.data?.reactor_x21_enabled === false;
-    $("cfgReactorX21Off").disabled = !hasReactorX21Switch;
-    $("cfgReactorX21Now").innerHTML = !hasReactorX21Switch
-      ? "The database has no door for the new line's second model yet — run its migration, then reload this page. Nothing here has been changed."
-      : probeReactorX21.data?.reactor_x21_enabled === false
-        ? "x2.1 is closed right now: a new-line call runs x2, and a machine that can open only x2.1 stays on Lucy. A call already on air keeps x2.1 until it ends."
-        : "";
-
     const probeReactorVidu = await sb.from("app_config").select("reactor_vidu_enabled").eq("id", 1).maybeSingle();
     hasReactorViduSwitch = !probeReactorVidu.error;
     REACTOR_VIDU_CLOSED = hasReactorViduSwitch ? probeReactorVidu.data?.reactor_vidu_enabled === false : null;
@@ -9360,20 +9203,6 @@
       ? "The database has no door for the new line's photo model yet — run its migration, then reload this page. Nothing here has been changed."
       : probeReactorVidu.data?.reactor_vidu_enabled === false
         ? "The photo model is closed right now: no new paid picture call runs it, and a machine that can open only it stays on Lucy. A call already on air keeps it until it ends."
-        : "";
-
-    // The two-door press, read from the two doors it stands for rather than from a column of its
-    // own: it shows "on" only when BOTH are closed, and it is unusable on a database that has only
-    // one of them, because half a pair is not a single press.
-    PROMPT_OFF_LANDED = hasReactorX2Switch && hasReactorX21Switch
-      ? (REACTOR_X2_CLOSED === true && REACTOR_X21_CLOSED === true)
-      : null;
-    $("cfgReactorPromptOff").checked = PROMPT_OFF_LANDED === true;
-    $("cfgReactorPromptOff").disabled = PROMPT_OFF_LANDED === null;
-    $("cfgReactorPromptNow").innerHTML = PROMPT_OFF_LANDED === null
-      ? "This database does not have both prompt model doors yet — run the new line's migration, then reload this page. Nothing here has been changed."
-      : PROMPT_OFF_LANDED
-        ? "Both prompt models are closed right now: this line answers only with the photo model, and only for a press carrying a reference photo. Every other paid picture call stays on Lucy."
         : "";
 
     const probeRoom = await sb.from("app_config").select("max_concurrent_reactor_sessions").eq("id", 1).maybeSingle();
@@ -9537,25 +9366,8 @@
     // Same inversion again: the tick is the new line being CLOSED, the column is it being enabled.
     let reactorOffWanted = $("cfgReactorOff").checked;
     if (hasReactorSwitch) row.reactor_enabled = !reactorOffWanted;
-    // Same inversion once more, per model: each tick is that model being CLOSED, each column is it
-    // being enabled, and each box names which of the two it is so the pair cannot be mixed up.
-    let reactorX2OffWanted = $("cfgReactorX2Off").checked;
-    if (hasReactorX2Switch) row.reactor_x2_enabled = !reactorX2OffWanted;
-    let reactorX21OffWanted = $("cfgReactorX21Off").checked;
-    if (hasReactorX21Switch) row.reactor_x21_enabled = !reactorX21OffWanted;
     let reactorViduOffWanted = $("cfgReactorViduOff").checked;
     if (hasReactorViduSwitch) row.reactor_vidu_enabled = !reactorViduOffWanted;
-    // The pair press writes the two prompt doors above it rather than a column of its own, which is
-    // the only way one tick can be honest about both. Two rules keep it from contradicting itself:
-    // it writes nothing unless he actually moved it — so a card where x2 is closed and x2.1 open,
-    // left untouched, is saved with both exactly as they were — and because it is asked last, moving
-    // it in the same press as one of the individual boxes lands as the pair said rather than as a
-    // half-applied pair of clicks.
-    let promptOffWanted = $("cfgReactorPromptOff").checked;
-    if (PROMPT_OFF_LANDED !== null && promptOffWanted !== PROMPT_OFF_LANDED) {
-      if (hasReactorX2Switch) row.reactor_x2_enabled = !promptOffWanted;
-      if (hasReactorX21Switch) row.reactor_x21_enabled = !promptOffWanted;
-    }
     let reactorCeilingWanted = N($("cfgReactorCeiling").value, 0);
     if (hasReactorCeiling) row.max_concurrent_reactor_sessions = reactorCeilingWanted > 0 ? Math.floor(reactorCeilingWanted) : null;
     const { error } = await sb.from("app_config").update(row).eq("id", 1);
@@ -9600,22 +9412,13 @@
     lucyOffWanted = saved.lucy_models_enabled === false;
     lucy25OffWanted = saved.lucy_2_5_enabled === false;
     reactorOffWanted = saved.reactor_enabled === false;
-    reactorX2OffWanted = saved.reactor_x2_enabled === false;
-    reactorX21OffWanted = saved.reactor_x21_enabled === false;
     reactorViduOffWanted = saved.reactor_vidu_enabled === false;
-    promptOffWanted = hasReactorX2Switch && hasReactorX21Switch
-      ? (saved.reactor_x2_enabled === false && saved.reactor_x21_enabled === false)
-      : null;
-    PROMPT_OFF_LANDED = promptOffWanted;
     reactorCeilingWanted = N(saved.max_concurrent_reactor_sessions, 0);
     $("cfgFirstCallLine").checked = hasFirstCallLineCfg && firstCallWanted;
     $("cfgLucyOff").checked = hasLucySwitch && lucyOffWanted;
     $("cfgLucy25Off").checked = hasLucy25Switch && lucy25OffWanted;
     $("cfgReactorOff").checked = hasReactorSwitch && reactorOffWanted;
-    $("cfgReactorX2Off").checked = hasReactorX2Switch && reactorX2OffWanted;
-    $("cfgReactorX21Off").checked = hasReactorX21Switch && reactorX21OffWanted;
     $("cfgReactorViduOff").checked = hasReactorViduSwitch && reactorViduOffWanted;
-    $("cfgReactorPromptOff").checked = promptOffWanted === true;
     if (hasReactorCeiling) $("cfgReactorCeiling").value = reactorCeilingWanted;
     if (notSaved.length) {
       return msg("cfgMsg", "NOT SAVED — " + notSaved.map((k) => CFG_LABEL[k] || k).join(", ")
@@ -9637,18 +9440,11 @@
         : "";
     if (hasLucy25Switch) LUCY25_CLOSED = lucy25OffWanted;
     if (hasReactorSwitch) REACTOR_CLOSED = reactorOffWanted;
-    if (hasReactorX2Switch) REACTOR_X2_CLOSED = reactorX2OffWanted;
-    if (hasReactorX21Switch) REACTOR_X21_CLOSED = reactorX21OffWanted;
     if (hasReactorViduSwitch) REACTOR_VIDU_CLOSED = reactorViduOffWanted;
     $("cfgReactorViduNow").innerHTML = !hasReactorViduSwitch
       ? "The photo model door was not changed: this database has no column for it yet."
       : reactorViduOffWanted
-        ? "The photo model is closed right now: a new-line call runs x2, and a machine that can open only the photo model stays on Lucy. A call already on air keeps it until it ends."
-        : "";
-    $("cfgReactorPromptNow").innerHTML = promptOffWanted === null
-      ? "The pair of prompt doors was not confirmed: this database does not have both columns."
-      : promptOffWanted
-        ? "Both prompt models are closed right now: this line answers only with the photo model, and only for a press that carries a reference photo. Every other paid picture call stays on Lucy."
+        ? "The photo model is closed right now: no new paid picture call runs it, and a machine that can open only the photo model stays on Lucy. A call already on air keeps it until it ends."
         : "";
     $("cfgLucy25Now").innerHTML = !hasLucy25Switch
       ? "The single-model door was not changed: this database has no column for it yet."
@@ -9659,16 +9455,6 @@
       ? "The new-line off switch was not changed: this database has no column for it yet."
       : reactorOffWanted
         ? "The new line is closed right now: every paid picture call stays on Lucy, including a press Lucy refused and a new buyer's first call. A call already on air keeps the new line until it ends."
-        : "";
-    $("cfgReactorX2Now").innerHTML = !hasReactorX2Switch
-      ? "The first model's door was not changed: this database has no column for it yet."
-      : reactorX2OffWanted
-        ? "x2 is closed right now: a new-line call runs x2.1, and a machine that can open only x2 stays on Lucy. A call already on air keeps x2 until it ends."
-        : "";
-    $("cfgReactorX21Now").innerHTML = !hasReactorX21Switch
-      ? "The second model's door was not changed: this database has no column for it yet."
-      : reactorX21OffWanted
-        ? "x2.1 is closed right now: a new-line call runs x2, and a machine that can open only x2.1 stays on Lucy. A call already on air keeps x2.1 until it ends."
         : "";
     $("cfgReactorNow").innerHTML = !hasReactorCeiling
       ? "The new-line ceiling was not saved: this database has no column for it yet."
@@ -9702,21 +9488,6 @@
           ? "CLOSED: no paid picture call goes to the new line — every one stays on Lucy, including a press Lucy refused and a new buyer's first call. It outranks the Lucy and single-model switches above and the two model doors below. A call already on air keeps the new line until it ends."
           : "OPEN: the new line opens on the press Lucy turned away as full, and on a new buyer's first paid picture call, as it ships.")
         : "unchanged (this database has no column for it yet, so the tick was not saved)")
-      + " | The new line's first model (x2) is now "
-      + (hasReactorX2Switch
-        ? (reactorX2OffWanted
-          ? "CLOSED: a new-line call runs x2.1 instead, and a machine that can open only x2 stays on Lucy. A call already on air keeps x2 until it ends."
-          : "OPEN: both new-line models are available and the gateway picks between them call by call, as it ships.")
-        : "unchanged (this database has no column for it yet, so the tick was not saved)")
-      + " | The new line's second model (x2.1) is now "
-      + (hasReactorX21Switch
-        ? (reactorX21OffWanted
-          ? "CLOSED: a new-line call runs x2 instead, and a machine that can open only x2.1 stays on Lucy. A call already on air keeps x2.1 until it ends."
-          : "OPEN: both new-line models are available and the gateway picks between them call by call, as it ships.")
-        : "unchanged (this database has no column for it yet, so the tick was not saved)")
-      + (hasReactorX2Switch && hasReactorX21Switch && reactorX2OffWanted && reactorX21OffWanted
-        ? " Both model doors are closed, so every paid picture call stays on Lucy — the same result as the whole-line tick."
-        : "")
       + " | The new line is now capped at "
       + (hasReactorCeiling
         ? (reactorCeilingWanted > 0
@@ -10642,8 +10413,8 @@
       ? +(N(probeReactorRate.data?.reactor_video_per_sec_cost, 0.0017) * 60).toFixed(4)
       : "";
     $("pgReactorNote").innerHTML = !hasReactorRate
-      ? "This database has no column for the prompt models' price yet — run the third-picture-line price migration, then reload this page. Nothing here has been changed, and the prices below do not need it: they run on the photo model's rate."
-      : "This is what the two prompt models on the same service charge you for a minute of them. The Calls tab prices a call on them with this figure; a call on the photo model uses the photo figure above, and a call that already ran on fal keeps the fal figure. It is <b>not</b> used by the price steps below, because no paid call reaches those two models unless their doors are the only ones open.";
+      ? "This database has no column for the retired models' price yet — run the third-picture-line price migration, then reload this page. Nothing here has been changed, and the prices below do not need it: they run on the photo model's rate."
+      : "These two models were taken out of the app on 1.9.31, so a build installed after that cannot dial them. This figure does one job now: pricing the calls that ran on them before, which the Calls tab still lists. A call on the photo model uses the photo figure above, and a call that already ran on fal keeps the fal figure. Nothing below uses this number, and no paid call reaches these two models any more.";
     const probeViduRate = await sb.from("billing_config")
       .select("vidu_video_per_sec_cost").eq("id", 1).maybeSingle();
     hasViduRate = !probeViduRate.error;
@@ -10708,7 +10479,7 @@
       profit_margin_percent: Math.round(target),
       last_verified_at: serverNowIso().slice(0, 10),
       source_notes: `Packages are priced from the photo model at ${viduMin > 0 ? viduMin : pgVideoBasis().rate}/min, which is the picture line in service. fal.ai Lucy realtime ${falMin}/min is kept as the rate for calls that already ran there; ElevenLabs for the cloned voice ${voiceMin}/min. The voice service now charges for reading his words and for speaking them back as two separate lines, so this figure is your own estimate of a minute of calling rather than one price from their list.`
-        + (reactorMin > 0 ? ` The same service's prompt models (xmax-x2 and xmax-x2-1) ${reactorMin}/min.` : "")
+        + (reactorMin > 0 ? ` The same service's retired prompt models (out of the app since 1.9.31) ${reactorMin}/min.` : "")
         + " Saved from the Prices tab.",
     };
     if (hasReactorRate && reactorMin > 0) row.reactor_video_per_sec_cost = +(reactorMin / 60).toFixed(6);
