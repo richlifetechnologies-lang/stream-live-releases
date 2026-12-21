@@ -8,6 +8,13 @@
 <link rel="icon" href="assets/mark.png" />
 <link rel="canonical" href="https://streamlive.download/" />
 <meta name="theme-color" content="#060a18" />
+<script>
+/* A reset link whose address the account service did not honour lands here with its sign-in token
+   still on the address. Hand it to the page that can use it, keeping the token, instead of leaving
+   the customer on the download page with a link that looks like it did nothing. */
+(function(){var h=location.hash||"";if(h.indexOf("access_token=")>=0){location.replace("reset-password.html"+h);}})();
+</script>
+
 <meta name="robots" content="max-image-preview:large, max-snippet:-1" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Stream Live" />
