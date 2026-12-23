@@ -31,6 +31,13 @@
   .pkg .name { font-weight: 700 }
   .pkg .price { font-size: 26px; font-weight: 800; margin: 8px 0 2px }
   .pkg .price span { font-size: 12px; font-weight: 600; color: var(--muted); margin-inline-start: 6px }
+  /* His own price, and the ordinary one crossed out beside it, so the reduction is something he
+     sees on the card rather than a figure he has to trust. */
+  .pkg .price .was { font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: line-through; margin-inline-start: 10px }
+  .pkg .off { display: inline-block; font-size: 12px; font-weight: 800; color: #04121a; background: var(--cyan);
+    border-radius: 999px; padding: 2px 10px; margin: 2px 0 0 }
+  .offnote { border-inline-start: 3px solid var(--cyan); background: #061a24; border-radius: 8px;
+    padding: 9px 12px; margin: 0 0 14px; font-size: 13.5px }
   .pkg .unpriced { font-size: 17px; font-weight: 700; color: var(--muted); margin: 10px 0 4px }
   .pkg .why { border-inline-start: 3px solid #7c6318; background: #14100a; border-radius: 8px;
     padding: 9px 11px; margin-top: 12px; color: #f0d699; font-size: 12.5px; line-height: 1.5 }
@@ -144,6 +151,7 @@
 
   <div id="buy" hidden>
     <h3 id="step1">1. Choose a package</h3>
+    <div class="offnote" id="offNote" hidden></div>
     <div class="pkgs" id="pkgs"></div>
 
     <div class="card" style="margin-top:16px">
@@ -176,6 +184,7 @@ let chosen = null;      // the package card that is switched on
 let method = null;      // "card" or "mobile_money"
 let ways = [];          // what the seller has open, from the server
 let lastData = null;    // the seller's list, so a language change repaints without another fetch
+let quotedFor = "";     // the address these prices were read for, blank until one is typed
 let lastStatusRender = null; // how to paint the card in #status again, in any language
 let errKey = "";
 
@@ -266,6 +275,9 @@ const DICT = {
     "1. Choose a package": "1. Elige un paquete",
     "2. How would you like to pay?": "2. ¿Cómo quieres pagar?",
     "3. The email address your Stream Live account was created with": "3. El correo electrónico con el que creaste tu cuenta de Stream Live",
+    "{n}% off for you": "{n}% de descuento para ti",
+    "{n}% off your prices": "{n}% menos en tus precios",
+    "The seller's discount is already taken out of every figure on this page. The price struck through beside it is the normal one.": "El descuento del vendedor ya está quitado de todas las cifras de esta página. El precio tachado a su lado es el precio normal.",
     "Type it exactly as you signed up. This is what the minutes are added to — a payment made against an address that has no account cannot be delivered.": "Escríbelo exactamente como te registraste. Los minutos se añaden a esa cuenta: un pago hecho contra una dirección sin cuenta no se puede entregar.",
     "Choose a package above": "Elige un paquete arriba",
     "Choose how you want to pay": "Elige cómo quieres pagar",
@@ -395,6 +407,9 @@ const DICT = {
     "1. Choose a package": "1. Escolha um pacote",
     "2. How would you like to pay?": "2. Como você quer pagar?",
     "3. The email address your Stream Live account was created with": "3. O endereço de e-mail com que você criou sua conta no Stream Live",
+    "{n}% off for you": "{n}% de desconto para você",
+    "{n}% off your prices": "{n}% menos nos seus preços",
+    "The seller's discount is already taken out of every figure on this page. The price struck through beside it is the normal one.": "O desconto do vendedor já está retirado de todos os valores desta página. O preço riscado ao lado é o preço normal.",
     "Type it exactly as you signed up. This is what the minutes are added to — a payment made against an address that has no account cannot be delivered.": "Digite exatamente como você se cadastrou. É para essa conta que os minutos são adicionados — um pagamento feito contra um endereço sem conta não pode ser entregue.",
     "Choose a package above": "Escolha um pacote acima",
     "Choose how you want to pay": "Escolha como você quer pagar",
@@ -524,6 +539,9 @@ const DICT = {
     "1. Choose a package": "1. Choisis un forfait",
     "2. How would you like to pay?": "2. Comment veux-tu payer ?",
     "3. The email address your Stream Live account was created with": "3. L'adresse e-mail avec laquelle ton compte Stream Live a été créé",
+    "{n}% off for you": "{n}% de remise pour toi",
+    "{n}% off your prices": "{n}% de remise sur tes prix",
+    "The seller's discount is already taken out of every figure on this page. The price struck through beside it is the normal one.": "La remise du vendeur est déjà déduite de tous les montants de cette page. Le prix barré à côté est le prix normal.",
     "Type it exactly as you signed up. This is what the minutes are added to — a payment made against an address that has no account cannot be delivered.": "Saisis-la exactement comme à ton inscription. C'est à ce compte que les minutes sont ajoutées — un paiement fait sur une adresse sans compte ne peut pas être livré.",
     "Choose a package above": "Choisis un forfait ci-dessus",
     "Choose how you want to pay": "Choisis comment tu veux payer",
@@ -653,6 +671,9 @@ const DICT = {
     "1. Choose a package": "1. اختر الحزمة",
     "2. How would you like to pay?": "2. كيف تريد أن تدفع؟",
     "3. The email address your Stream Live account was created with": "3. البريد الإلكتروني الذي أنشأت به حسابك في Stream Live",
+    "{n}% off for you": "خصم {n}% لحسابك",
+    "{n}% off your prices": "{n}% أقل من أسعارك",
+    "The seller's discount is already taken out of every figure on this page. The price struck through beside it is the normal one.": "خصم البائع مستقطع بالفعل من كل الأرقام في هذه الصفحة. السعر المشطوب بجانبه هو السعر المعتاد.",
     "Type it exactly as you signed up. This is what the minutes are added to — a payment made against an address that has no account cannot be delivered.": "اكتبه تماماً كما سجلت. إليه تُضاف الدقائق — فالدفع مقابل عنوان بلا حساب لا يمكن تسليمه.",
     "Choose a package above": "اختر حزمة أعلاه",
     "Choose how you want to pay": "اختر طريقة الدفع",
@@ -782,6 +803,9 @@ const DICT = {
     "1. Choose a package": "1. Pilih paket",
     "2. How would you like to pay?": "2. Bagaimana Anda ingin membayar?",
     "3. The email address your Stream Live account was created with": "3. Alamat email yang Anda pakai saat membuat akun Stream Live",
+    "{n}% off for you": "Diskon {n}% untuk Anda",
+    "{n}% off your prices": "Harga Anda {n}% lebih murah",
+    "The seller's discount is already taken out of every figure on this page. The price struck through beside it is the normal one.": "Diskon dari penjual sudah dipotong dari setiap angka di halaman ini. Harga yang dicoret di sebelahnya adalah harga normal.",
     "Type it exactly as you signed up. This is what the minutes are added to — a payment made against an address that has no account cannot be delivered.": "Tulis persis seperti saat Anda mendaftar. Menit ditambahkan ke akun dengan alamat itu — pembayaran ke alamat yang tidak memiliki akun tidak dapat diteruskan.",
     "Choose a package above": "Pilih paket di atas",
     "Choose how you want to pay": "Pilih cara pembayaran Anda",
@@ -999,6 +1023,24 @@ function shownPrice(p) {
   return { text: money(pesewas), code: "GHS" };
 }
 
+/**
+ * What the same package costs without his discount, in the money this shelf prints. The
+ * seller's server sends both figures: the one he will pay and the catalogue one it sits
+ * under. Nothing here subtracts a percentage, because this page cannot see the exchange
+ * rate the cedi figure was made from — a number it worked out itself could disagree with
+ * the number the payment page asks for. Null means the two figures are the same, so there
+ * is nothing to strike through.
+ */
+function cataloguePrice(p) {
+  const was = shownPrice({
+    price_cents: p.catalogue_price_cents,
+    listed_price_ghp: p.catalogue_price_ghp,
+  });
+  const now = shownPrice(p);
+  if (!was || !now || was.text === now.text) return null;
+  return was;
+}
+
 const WAY_TEXT = {
   card: { title: "Debit or credit card", sub: "Visa, Mastercard or Verve. You type the card on Paystack's own screen." },
   mobile_money: { title: "Mobile money", sub: "MTN MoMo, Telecel Cash (the old Vodafone Cash) or AT Money — whichever network you use. Paystack sends a prompt to your phone and the payment goes when you approve it." },
@@ -1049,10 +1091,17 @@ function notBuyable(p) {
 function cardBodyHtml(p) {
   const mods = minutesOf(p);
   const price = shownPrice(p);
+  const was = price ? cataloguePrice(p) : null;
+  const pct = Number(p.discount_percent || 0);
   const why = notBuyable(p);
   return '<div class="name">' + esc(tr(p.name || "Untitled package")) + "</div>"
-    + (price ? '<div class="price">' + price.text + "<span>" + price.code + "</span></div>"
-             : '<div class="unpriced">' + tr("Price not set") + "</div>")
+    + (price ? '<div class="price">' + price.text + "<span>" + price.code + "</span>"
+        + (was ? '<span class="was">' + was.text + "</span>" : "") + "</div>"
+      : '<div class="unpriced">' + tr("Price not set") + "</div>")
+    // The discount says itself twice: the struck figure above, and the percentage here, so a
+    // buyer never has to work out what came off. Only the server's own two figures can put
+    // this line on a card — no percentage, nothing printed.
+    + (was && pct > 0 ? '<div class="off">' + tr("{n}% off for you", { n: pct }) + "</div>" : "")
     + (mods.length
         ? '<div class="mins"><p class="ml">' + tr("Minutes in this package") + "</p>"
           + mods.map(([m, v]) => '<div class="mm"><span>' + tr(MOD_LABEL[m]) + "</span><b>"
@@ -1104,7 +1153,7 @@ function renderWays() {
   }
 }
 
-async function renderPackages() {
+async function renderPackages(keepOld) {
   // The till sells the shelf the app named on the address, and the door that shelf takes is
   // decided from it. A page opened straight from a link - shared, bookmarked, typed - names no
   // shelf, so it is left as a price list and says where money is actually taken. The seller's
@@ -1119,9 +1168,15 @@ async function renderPackages() {
   let data;
   // The shelf he chose in the app is the shelf the seller's server answers for, and either word
   // the app puts on the address says it: `market` names the list, `way` names the method of one
-  // list and one only.
-  try { data = await api("?market=" + tillShelf); }
+  // list and one only. The address below goes with the question when there is one, because the
+  // discount the seller gave belongs to an account and only he knows which one — an empty ask
+  // gets the catalogue, exactly as it always did.
+  const mail = $("email").value.trim();
+  try { data = await api("?market=" + tillShelf + (mail ? "&email=" + encodeURIComponent(mail) : "")); }
   catch (e) {
+    // Re-reading the figures after an address is typed must never tear the page down. If the
+    // shop is already on screen, he keeps the prices he can see and the button still works.
+    if (keepOld && lastData) return;
     return paint(() => '<div class="card"><h2>' + tr("Payment is not available right now")
       + '</h2><p class="muted">' + tr(e.message) + "</p></div>");
   }
@@ -1141,7 +1196,14 @@ async function renderPackages() {
       + "</span></div>");
   }
 
+  // A re-read hands back brand-new rows, so the package he had tapped is remembered by its id
+  // rather than by the object: re-quoting changes the figures under his finger, not his choice.
+  const picked = chosen && chosen.id;
+  quotedFor = mail;
   lastData = data;
+  chosen = picked
+    ? data.packages.find((p) => p.id === picked && notBuyable(p) === null) || null
+    : null;
   paintShop(data);
 }
 
@@ -1152,6 +1214,16 @@ function paintShop(data) {
   // the list does not take cannot put a second button on the page, because the server would
   // refuse the order it belongs to - renderWays() switches to the single door on its own.
   ways = Array.isArray(data.channels) ? data.channels.slice() : [];
+  // The seller's percentage, in his words, above the cards. It prints only on figures that
+  // really were discounted: nobody typed an address, or the address has no discount, and the
+  // line stays off the page rather than promising a saving that is not on the cards.
+  const note = $("offNote");
+  const pctOff = Math.round(Number(data.discount || 0));
+  note.hidden = !(pctOff > 0);
+  note.innerHTML = pctOff > 0
+    ? "<b>" + esc(tr("{n}% off your prices", { n: pctOff })) + "</b> "
+      + esc(tr("The seller's discount is already taken out of every figure on this page. The price struck through beside it is the normal one."))
+    : "";
   // Every package the seller lists is on this page. The ones the server will not take
   // money for are shown with the reason and cannot be chosen.
   const off = data.packages.map((p) => notBuyable(p) !== null);
@@ -1186,6 +1258,9 @@ function paintShop(data) {
     : tr("The prices you see are the packages and figures on the seller's Plans list, in Ghana cedis at GH₵{rate} to the dollar.",
       { rate: Number(data.rate || 12) });
   $("buy").hidden = false;
+  // The button quotes the card he tapped, so it is re-worded whenever the cards are repainted —
+  // a re-read for a typed address changes the figure under a package he had already chosen.
+  refreshGo();
 }
 
 // ── The receipt ───────────────────────────────────────────────────────────────
@@ -1441,6 +1516,24 @@ $("go").onclick = async () => {
     $("go").disabled = false;
   }
 };
+
+/**
+ * The discount belongs to an address, and this page cannot know one before it is typed. So the
+ * cards read themselves again when the address changes: a buyer whose account carries a saving
+ * sees it on the cards — the crossed-out figure and the percentage — before he presses anything,
+ * and a buyer with none sees the catalogue. A short pause keeps one address typed letter by
+ * letter from asking the seller a dozen times, and clearing it asks again so the page cannot
+ * hold on to a price that belongs to somebody else.
+ */
+let quoteTimer = null;
+function requote() {
+  const mail = $("email").value.trim();
+  if (mail === quotedFor) return;
+  clearTimeout(quoteTimer);
+  quoteTimer = setTimeout(() => { void renderPackages(true); }, 600);
+}
+$("email").addEventListener("change", requote);
+$("email").addEventListener("blur", requote);
 
 // Paystack's own hosted pages come back with `?reference=` / `?trxref=` instead of the
 // `?check=` this page asks for, so a customer who paid that way still lands on a receipt.
