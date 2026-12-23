@@ -381,6 +381,12 @@
             <div style="flex:0 0 auto"><button id="packageBtn" style="margin-top:20px">Credit this package</button></div>
             <div class="muted" id="gPackageHint" style="flex:1 1 200px;margin-top:20px"></div>
           </div>
+          <div class="row" style="margin-top:12px;align-items:flex-end;border-top:1px solid #1d2733;padding-top:10px">
+            <div style="flex:0 0 190px"><label style="margin-top:0">Discount on his prices</label><input id="detDiscount" type="number" min="0" max="90" step="1" style="width:110px" /></div>
+            <div style="flex:0 0 auto"><button id="detSaveDiscount" style="margin-top:20px">Save discount</button></div>
+            <div class="muted" id="detDiscountNow" style="flex:1 1 300px;margin-top:20px"></div>
+          </div>
+          <div class="muted" style="margin-top:8px">This is the one number that changes what he is <b>quoted</b>, not what he is given: a package of 150 minutes still carries 150 minutes, and it still spends at his own rate. Type 10 and every package on the payment page reads ten per cent lower for this account alone — the card shows the reduced figure, the money taken is the reduced figure, and the ledger writes what actually arrived. Other accounts are untouched. Set it back to 0 and his prices return to the catalogue the moment he next opens the page. It never reaches a free trial, which carries no prices, and it never changes what you credit him by hand from the box above.</div>
           <div id="grantMsg"></div>
         </div>
 
@@ -2342,6 +2348,21 @@
     hasWebAllowedCol = true;
     return q.data?.web_allowed === true;
   }
+  // This account's own discount, off the column the box writes. Asked on its own for the same
+  // reason as the two above: a database that has not been given the column fails here, so the box
+  // learns it has nothing to save into and says so, instead of offering a number that would break
+  // the whole save. A row that exists with no discount yet answers 0 — which is what the till
+  // quotes him, so the panel and the payment page cannot disagree.
+  async function readDiscount(userId) {
+    const q = await sb.from("subscriptions").select("discount_percent").eq("user_id", userId).maybeSingle();
+    if (q.error) {
+      hasDiscountCol = false;
+      return null;
+    }
+    hasDiscountCol = true;
+    const pct = Number(q.data?.discount_percent ?? 0);
+    return Number.isFinite(pct) && pct >= 0 && pct <= 90 ? Math.round(pct) : 0;
+  }
   // What each position on the web-page line means on the customer's side, in one place, so the card
   // that sets it and the account that sits under it say the same thing. The names are the three
   // choices on the box; nothing here can be read as a tab.
@@ -2656,6 +2677,7 @@
   let hasWebAllowedCol = false;  // subscriptions.web_allowed exists on this database
   let hasCloneModeSub = false;   // subscriptions.cloning_mode exists on this database
   let hasAudioLockCol = false;   // subscriptions.audio_cloning_only exists on this database
+  let hasDiscountCol = false;    // subscriptions.discount_percent exists on this database
   let DEV_OF = {};
   let DEV_SEEN = {};
   let REG_BY_DEV = {};
@@ -3384,9 +3406,9 @@
     // his account, so opening it while the gateway is closed must not write "closed" into a line
     // he had left open. The gateway line comes along too, so the note under the box can say which
     // of the two is holding the door.
-    const [ownClone, globalClone, lock, webCall, globalWeb] = await Promise.all([
+    const [ownClone, globalClone, lock, webCall, globalWeb, discount] = await Promise.all([
       readAccountClone(userId), readGlobalClone(), readAudioLock(userId),
-      readWebAllowed(userId), readGlobalWeb(),
+      readWebAllowed(userId), readGlobalWeb(), readDiscount(userId),
     ]);
     // The computer this account was created on, and whoever drew that machine's one free
     // minute. Asked directly, because the account may have been opened from anywhere.
@@ -3438,6 +3460,7 @@
       joined_on: joinedOn, joined_at: joinedAt, came_from: cameFrom, machine: machine,
       took_here: tookHere, net: net, clone_own: ownClone, clone_global: globalClone,
       audio_lock: lock, web_allowed: webCall, web_global: globalWeb,
+      discount_own: discount,
       unl_pack: packRow || null,
     };
     $("acctDetail").classList.remove("hidden");
@@ -3601,6 +3624,16 @@
     // 1 is what a call start falls back to when an account has no subscription row - the
     // summary line above already says "of 1 allowed", so the box must not claim 2.
     $("detMaxConc").value = c.max_concurrent_sessions ?? 1;
+    // His own discount. Read off the column the box writes, and quoted in words rather than as a
+    // recomputed cedi figure: the reduced price on his till is the server's own arithmetic, and a
+    // number worked out here could disagree with it. This box only says what is stored.
+    $("detDiscount").disabled = !hasDiscountCol;
+    $("detDiscount").value = c.discount_own ?? 0;
+    $("detDiscountNow").innerHTML = !hasDiscountCol
+      ? "<b>This database has no discount column yet</b>, so this box cannot save. Nothing else on this card is affected."
+      : (c.discount_own > 0
+        ? `At <b>${c.discount_own}%</b>, ${PLAN_ROWS.filter((p) => p.active).length} package(s) on sale read ${c.discount_own}% lower for this account alone. The card he pays, the money asked from him and the ledger all use the reduced figure; his minutes and his rate do not change.`
+        : "0% — he is quoted the catalogue prices, the same as every other account.");
     $("noSub").classList.toggle("hidden", c.status !== "none");
     // Nothing is pre-selected any more. The first package in the list used to sit in this
     // box by itself, so pressing Create subscription stamped a plan nobody picked onto the
@@ -3809,6 +3842,26 @@
         : "(this database has no web-page door yet, so his account was left exactly as it was on that page)",
     ].join(", and ") + ".", "ok");
     await openAccount(CUR.user_id);
+  };
+
+  $("detSaveDiscount").onclick = async () => {
+    if (!CUR) return;
+    msg("detMsg", "");
+    if (!hasDiscountCol) return msg("detMsg", "This database has no discount column yet, so nothing was changed. Apply the discounts migration first.");
+    const raw = String($("detDiscount").value ?? "").trim();
+    const pct = raw === "" ? NaN : Math.round(Number(raw));
+    if (!Number.isFinite(pct) || pct < 0 || pct > 90) {
+      return msg("detMsg", "Type a whole number of per cent between 0 and 90. Nothing was changed.");
+    }
+    const { data: saved, error } = await sb.from("subscriptions").update({ discount_percent: pct })
+      .eq("user_id", CUR.user_id).select("discount_percent");
+    if (error) return msg("detMsg", error.message);
+    if (!saved || !saved.length) return msg("detMsg", "That account has no subscription row yet — create one below first, then the discount will stick.");
+    const landed = Number(saved[0]?.discount_percent ?? pct);
+    await openAccount(CUR.user_id);
+    msg("detMsg", landed > 0
+      ? `Saved: ${landed}%. Every package he is quoted now reads ${landed}% lower, on the payment page and in the money asked from him, and the ledger books what actually arrives. His minutes, his rate and his call doors are untouched, and no other account moved.`
+      : "Saved: back to 0%. He is quoted the catalogue prices again the next time he opens the payment page. Nothing else about his account moved.", "ok");
   };
 
   $("detSaveVideoModel").onclick = async () => {
