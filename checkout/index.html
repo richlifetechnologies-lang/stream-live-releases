@@ -241,8 +241,35 @@ let titleKey = "Stream Live — buy minutes";
 
 /** English in, the customer's words out. A `{hole}` is filled after the lookup, so a
  *  language can put the figure where its own grammar wants it. */
+/** A name with no entry of its own is asked of the entries that differ from it only by a figure: the
+ *  closest one is borrowed and the figure swapped into its value. Spacing and case are ignored, which
+ *  is what makes "@250" and "@ 350" the same wording. A page in English is never touched, and a name
+ *  with no figure, or with more than one, has nothing to borrow. */
+const SHAPE_NUM = /\d+(?:[.,]\d+)*/g;
+const shapeOf = (s) => String(s).toLowerCase().replace(SHAPE_NUM, "\u0000").replace(/\s+/g, "");
+let shapeMap = null;
+let shapeFrom = null;
+function byShape(s) {
+  const mine = String(s).match(SHAPE_NUM);
+  if (!mine || mine.length !== 1) return null;
+  if (shapeFrom !== dict) {
+    shapeFrom = dict;
+    shapeMap = {};
+    for (const key in dict) {
+      const nums = String(dict[key]).match(SHAPE_NUM);
+      const shape = shapeOf(key);
+      if (nums && nums.length === 1 && shape.indexOf("\u0000") >= 0 && !(shape in shapeMap)) {
+        shapeMap[shape] = key;
+      }
+    }
+  }
+  const hit = shapeMap[shapeOf(s)];
+  return hit ? String(dict[hit]).replace(SHAPE_NUM, mine[0]) : null;
+}
+
 function tr(s, vars) {
-  const words = (lang === "en" || !dict[s]) ? s : dict[s];
+  const found = lang === "en" ? null : (dict[s] || byShape(s));
+  const words = found || s;
   if (!vars) return words;
   return String(words).replace(/\{(\w+)\}/g, (hole, k) => (k in vars ? String(vars[k]) : hole));
 }
