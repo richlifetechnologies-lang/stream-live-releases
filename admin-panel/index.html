@@ -370,9 +370,9 @@
               </select></div>
             <div style="flex:0 0 120px"><label style="margin:0">Minutes per call</label><input id="gUnlimitedWindow" type="number" min="1" step="1" value="15" title="The length of ONE session, in minutes at the rate on the Burn rates tab - your Unlimited dial for a picture call, your Voice Clone Only rate for a voice call. At 1x the figure is the time itself; at 1.25x it buys four-fifths as much on screen. Used with Set unlimited, the total cap is read in blocks of this length: one block carries on across his Stop presses until it is used up, and a call never runs past the block it is on. Raising it makes fewer, longer sessions - it never adds minutes." /></div>
             <div style="flex:0 0 130px"><label style="margin:0">Total cap (minutes)</label><input id="gUnlimitedCap" type="number" min="1" step="1" placeholder="not set" title="Everything this account uses counts against this total, in minutes spent at that same rate. Leave it empty and the account runs on the per-call window alone, with every minute still counted, so the cap you type later is a total and the minutes already used come out of it. Type it and the line under this box tells you the sessions it makes before you save. On an account that already holds a pack this box stands with the pack's own total in it, and the press beside it writes from there: while his minutes are still running it makes the pack bigger and nothing else - no re-tick, no new grant, and every minute he used stays used. Once the pack is used up the same press restarts him on a fresh pack at the total you type, so the used-up one does not sit behind his bar. The line under this box names which of the two the press is about to do." /></div>
-            <div style="flex:0 0 150px" class="hidden" id="gUnlReleaseBox"><label style="margin:0">He has paid for (min)</label><input id="gUnlimitedRelease" type="number" min="1" step="1" placeholder="all of it" title="For a pack sold in instalments. Type the minutes he has paid for so far, and his calls stop at that figure while the total cap above stays what he bought: his card keeps showing every session the full total makes, and nothing on this box reaches him. Leave it empty when he has paid in full, and the pack runs to the total cap beside it. Changing the total does not move this figure. A payment that lands on this account from the payment page lifts it by itself." /></div>
-            <div style="flex:0 0 auto" class="hidden" id="gUnlSetBtnBox"><button id="gUnlSetBtn" style="margin-top:20px" title="For a pack this account already holds. It writes only the paid-for figure: his calls stop there, while the total cap, his sessions and the minutes he has used all stay as they are. He is told nothing about it.">Set the limit on this pack</button></div>
-            <div style="flex:0 0 auto" class="hidden" id="gUnlExtendBtnBox"><button id="gUnlExtendBtn" style="margin-top:20px" title="For a pack this account already holds, with Set unlimited left off. A pack still running is made bigger: his sessions grow, the minutes he used stay used and his clock is not restarted. A pack that is used up is restarted as a fresh pack at the total you type, exactly as a new purchase would. The sentence under the box, and this button's own name, say which of the two is about to happen.">Add minutes to this pack</button></div>
+            <div style="flex:0 0 150px" class="hidden" id="gUnlReleaseBox"><label style="margin:0">He has paid for (min)</label><input id="gUnlimitedRelease" type="number" min="1" step="1" placeholder="all of it" title="For a pack sold in instalments. Type the minutes he has paid for so far, and his calls stop at that figure while the total cap above stays what he bought: his card keeps showing every session the full total makes, and nothing on this box reaches him. Leave it empty when he has paid in full, and the pack runs to the total cap beside it. Changing the total does not move this figure, and the restart press beside it carries this figure onto the fresh pack. It stands open for a pack the account already holds with Set unlimited left off, so no re-tick is ever needed. A payment that lands on this account from the payment page lifts it by itself." /></div>
+            <div style="flex:0 0 auto" class="hidden" id="gUnlSetBtnBox"><button id="gUnlSetBtn" style="margin-top:20px" title="For a pack this account already holds, with Set unlimited left off. It writes only the paid-for figure: his calls stop there, while the total cap, his sessions and the minutes he has used all stay as they are. He is told nothing about it. On a pack that is used up nothing is running to hold, so this press keeps your figure in the box and points at Restart this pack fresh, which puts it on the new pack.">Set the limit on this pack</button></div>
+            <div style="flex:0 0 auto" class="hidden" id="gUnlExtendBtnBox"><button id="gUnlExtendBtn" style="margin-top:20px" title="For a pack this account already holds, with Set unlimited left off. A pack still running is made bigger: his sessions grow, the minutes he used stay used and his clock is not restarted. A pack that is used up is restarted as a fresh pack at the total you type, exactly as a new purchase would. The sentence under the box, and this button's own name, say which of the two is about to happen. A restart takes the paid-for figure off with the old pack, so if that box holds a figure this press puts it back on the fresh pack.">Add minutes to this pack</button></div>
             <div style="flex:0 0 auto" class="hidden" id="gUnlReleaseBtnBox"><button id="gReleaseBtn" style="margin-top:20px" title="The balance has arrived: hand him the rest of the pack. Nothing is re-counted and nothing on his side changes - the minutes he already used stay used, and his calls simply carry on to the total cap. If this account carries no limit, the press says so and writes nothing.">Release the rest</button></div>
             <div style="flex:0 0 auto"><label class="feat" style="margin:0"><input type="checkbox" id="gClearUnlimited" /> Clear unlimited</label></div>
             <div style="flex:0 0 auto"><button id="grantBtn" class="primary">Credit minutes</button></div>
@@ -3771,8 +3771,8 @@
     $("gUnlimited").checked = false; $("gClearUnlimited").checked = false;
     // An account already sharing a pack out in instalments opens with that figure in the box, so the
     // seller sees what is holding the customer instead of finding an empty box and a hidden control.
-    const heldPack = c.unl_pack && !c.unl_pack.finished_at ? c.unl_pack : null;
-    $("gUnlimitedRelease").value = heldPack && heldPack.released_minutes != null ? heldPack.released_minutes : "";
+    // A pack that ran out carries it too: that figure is what he is owed the moment the pack runs again.
+    $("gUnlimitedRelease").value = c.unl_pack && c.unl_pack.released_minutes != null ? c.unl_pack.released_minutes : "";
     // The pack's own total stands in the cap box, so an account already on the pack can be made bigger
     // without re-ticking the grant that opened it. It is copied from his row and never typed here: a pack
     // with no total written on it opens with an empty box, which is what the account really has.
@@ -4049,43 +4049,47 @@
     const scopeBox = $("gUnlScopeBox");
     if (scopeBox) scopeBox.classList.toggle("hidden", !($("gUnlimited") && $("gUnlimited").checked));
     // The tick is not the only road to an instalment figure. A pack the account already holds must be
-    // able to take a limit without re-pressing the grant that made it, so the box opens for the live
-    // pack on its own and gets a press of its own beside it.
+    // able to take a limit without re-pressing the grant that made it, so the box opens for the pack on
+    // its own - run out or not - and gets a press of its own beside it.
     const relBox = $("gUnlReleaseBox");
     const tickOn = !!($("gUnlimited") && $("gUnlimited").checked);
-    const livePack = !!(CUR && CUR.unl_pack && !CUR.unl_pack.finished_at);
-    if (relBox) relBox.classList.toggle("hidden", !(tickOn || livePack));
+    const hold = (CUR && CUR.unl_pack) || null;
+    const livePack = !!(hold && !hold.finished_at);
+    if (relBox) relBox.classList.toggle("hidden", !(tickOn || hold));
     // Only a box that can write nothing is cleared: with the tick off and a pack on the account the
     // figure typed belongs to the separate press below, so wiping it would be wiping his work.
-    if (!tickOn && !livePack) $("gUnlimitedRelease").value = "";
+    if (!tickOn && !hold) $("gUnlimitedRelease").value = "";
     const setBox = $("gUnlSetBtnBox");
-    if (setBox) setBox.classList.toggle("hidden", !(livePack && !tickOn));
+    if (setBox) setBox.classList.toggle("hidden", !(hold && !tickOn));
     // Making a pack bigger belongs to the pack, and to the pack only: with the tick off the cap box reads
     // as this account's own total, and with it on the grant press owns that box. One control, one meaning
     // - so this press appears exactly when the figure in front of it is his pack's.
     const extBox = $("gUnlExtendBtnBox");
     if (extBox) {
-      const hasPack = !!(CUR && CUR.unl_pack && !tickOn);
+      const hasPack = !!(hold && !tickOn);
       extBox.classList.toggle("hidden", !hasPack);
       // One press, two faces, and the pack chooses them - so the press is named for the face it is about to
       // run. Reading "Add minutes" above a pack that is used up would promise the wrong product.
       const unlRow = (UNL && (UNL.accounts || []).find((a) => a.user_id === (CUR && CUR.user_id))) || null;
-      const out = hasPack && unlPackOut(CUR.unl_pack, unlRow);
+      const out = hasPack && unlPackOut(hold, unlRow);
       const extBtn = $("gUnlExtendBtn");
       extBtn.textContent = out ? "Restart this pack fresh" : "Add minutes to this pack";
       extBtn.title = out
-        ? "His pack is used up, so this press does not extend it: it gives him a fresh Unlimited pack at the total in the box, the same as a new purchase. His clock moves to now, every minute he burned stops counting, and any total - bigger or smaller - is taken. His paid-for stage limit comes off with the restart, and the wallet mark goes back on. He is told nothing about the total."
+        ? "His pack is used up, so this press does not extend it: it gives him a fresh Unlimited pack at the total in the box, the same as a new purchase. His clock moves to now, every minute he burned stops counting, and any total - bigger or smaller - is taken. Whatever figure stands in the paid-for box goes onto the fresh pack with this press, and the wallet mark goes back on. He is told nothing about the total."
         : "For a pack this account already holds, with Set unlimited left off. It writes the total and nothing else: his sessions grow, the minutes he has already used stay used, and his clock is not restarted. A number at or below what the pack holds is refused, and his paid-for limit is not lifted by it. He is told nothing about the total.";
     }
     // The one press that finishes an instalment deal, and it has no business standing on screen
-    // when there is nothing held back. It reads the account's own row, so it appears the moment an
-    // account under a limit is opened and disappears again once the limit is gone.
+    // when there is nothing held back. It reads the pack's own row, so it appears the moment an
+    // account carries a limit and disappears again once the limit is gone - whether the pack is still
+    // running or used out, because a figure left on a closed pack is a deal he has to be able to cancel.
     const relBtn = $("gUnlReleaseBtnBox");
     if (relBtn) {
-      const held = livePack && CUR.unl_pack.released_minutes != null;
+      const held = !!hold && hold.released_minutes != null;
       relBtn.classList.toggle("hidden", !held);
       $("gReleaseBtn").title = held
-        ? "The balance has arrived: hand him the rest of the pack. Nothing is re-counted, and nothing on his side changes — the minutes he used stay used, and his calls carry on to the total cap."
+        ? (livePack
+          ? "The balance has arrived: hand him the rest of the pack. Nothing is re-counted, and nothing on his side changes — the minutes he used stay used, and his calls carry on to the total cap."
+          : "His pack is used up, so this press only takes the paid-for figure off the row. Nothing restarts and nothing is re-counted.")
         : "";
     }
     // With no account open there is no account to count this against, and a sentence that said
@@ -4110,7 +4114,7 @@
     // The account's own row travels with the window that opened it, so it answers even when the
     // Unlimited card has not been read on this visit. The card is the fallback, not the other way
     // round: it lists the page it loaded, and an account opened from the search box may not be on it.
-    const pack = (CUR && CUR.unl_pack) || null;
+    const pack = hold;
     const onVideo = pack ? !pack.finished_at && pack.scope !== "audio" : !!(row && row.active && row.scope !== "audio");
     const blocked = audio && onVideo && (!sessRow.sessions || N(sessRow.sessions_left) > 0);
     if (blocked) {
@@ -4122,11 +4126,14 @@
     }
     const capRaw = ($("gUnlimitedCap").value || "").trim();
     const cap = capRaw === "" ? null : Math.round(N(capRaw));
+    // The paid-for figure exactly as it stands in his box, read once: it is what the instalment
+    // sentences quote, what the limit press writes, and what a restart carries onto the fresh pack.
+    const relRawBox = ($("gUnlimitedRelease").value || "").trim();
+    const boxRel = relRawBox === "" ? null : Math.round(N(relRawBox, 0));
     let win = Math.max(1, Math.round(N($("gUnlimitedWindow").value, 15)));
     // The tick is off and a pack is on the account, so this sentence is about HIS pack and the length of
     // a session comes from his own row. The box beside is what a new grant would write, and the two are
     // not the same figure once he has typed in it.
-    const hold = (CUR && CUR.unl_pack) || null;
     const extendMode = !tickOn && !!hold;
     let dry = false;
     if (extendMode && N(hold.window_minutes, 0) > 0) win = Math.max(1, Math.round(N(hold.window_minutes)));
@@ -4176,10 +4183,23 @@
         parts.push(`<div>His sessions are <b>${win}</b> minutes on this pack. The box beside this press is the`
           + ` length a NEW grant would use, and this press leaves it alone.</div>`);
       }
-      if (N(hold.released_minutes, 0) > 0) {
-        parts.push(dry
-          ? `<div>His paid-for limit of <b>${mins1(N(hold.released_minutes))}</b> minutes comes off with the restart:`
-            + ` a fresh pack carries no stage figure, so he can use the whole ${cap.toLocaleString("en-US")}.</div>`
+      // The stage figure and the restart meet here, because a restart takes the figure off with the old
+      // pack. A figure in the box is not thrown away - this press carries it onto the fresh pack, so the
+      // seller never has to go back through the tick to put an instalment on a pack he is restarting.
+      if (dry) {
+        parts.push(boxRel > 0
+          ? `<div>The <b>${mins1(boxRel)}</b> minutes in the paid-for box go onto the fresh pack with this press:`
+            + ` he is held at that figure while his card keeps showing the whole ${cap.toLocaleString("en-US")}.`
+            + ` No re-tick and no second grant — one press does both.</div>`
+          : `<div>${N(hold.released_minutes, 0) > 0
+              ? `His paid-for limit of <b>${mins1(N(hold.released_minutes))}</b> minutes comes off with the restart,`
+                + ` and the box is empty, so nothing replaces it`
+              : "The paid-for box is empty"}: a fresh pack carries no stage figure, so he can use the whole`
+            + ` ${cap.toLocaleString("en-US")}</div>`);
+      } else if (N(hold.released_minutes, 0) > 0) {
+        parts.push(boxRel !== null && boxRel !== Math.round(N(hold.released_minutes))
+          ? `<div>He is held at <b>${mins1(N(hold.released_minutes))}</b> minutes now. This press leaves that figure`
+            + ` alone — <b>Set the limit on this pack</b> beside it is the press that changes it.</div>`
           : `<div>He is still held at the <b>${mins1(N(hold.released_minutes))}</b> minutes paid for.`
             + ` Making the total bigger does not lift that figure — <b>Release the rest</b> is the press that does.</div>`);
       }
@@ -4197,9 +4217,8 @@
     }
     // The instalment sentence, and it is said before he saves because it is the one figure on this
     // row that changes what a paying customer is allowed to do without changing what he bought.
-    const relTyped = ($("gUnlimitedRelease").value || "").trim();
     const inGrant = !extendMode;
-    const rel = relTyped === "" ? null : Math.round(N(relTyped));
+    const rel = boxRel;
     if (inGrant && rel !== null && rel > 0 && rel < cap) {
       const rs = sessOf(used, win, rel);
       parts.push(`<div style="color:#fbbf24">Sold in instalments: he has paid for <b>${mins1(rel)}</b> of the ${cap.toLocaleString("en-US")} you are selling — that is <b>${N(rs.session_total)}</b> of these ${total} sessions. His calls stop at that figure while his card keeps showing all ${total}, so nothing tells him part of the pack is held back. A payment that lands on this account lifts it by itself.</div>`);
@@ -4266,7 +4285,13 @@
   $("gUnlSetBtn").onclick = async () => {
     if (!CUR) return msg("grantMsg", "Open an account first.");
     const pack = CUR.unl_pack || {};
-    if (pack.finished_at) return msg("grantMsg", "This account's pack is finished, so there is nothing to hold back. Nothing was changed.");
+    // A closed pack is running nothing, so a limit written on it now would be a figure he cannot reach -
+    // and the fresh pack made by the restart press beside this one would clear it. The box keeps what he
+    // typed and points at the press that carries it, instead of sending him back through the tick.
+    if (pack.finished_at) {
+      return msg("grantMsg", "His pack is used up, so nothing is running to hold back. Leave the figure in this box and"
+        + " press Restart this pack fresh beside it — the new pack opens held at that figure. Nothing was changed.");
+    }
     const raw = ($("gUnlimitedRelease").value || "").trim();
     if (raw === "") return msg("grantMsg", "Type the minutes he has paid for. To take a limit off an account, use Release the rest.");
     const rel = Math.round(N(raw, 0));
@@ -4325,15 +4350,32 @@
     const was = cur === null ? null : sessOf(used, win, cur);
     const now = sessOf(dry ? 0 : used, win, cap);
     const extra = cur === null ? cap : cap - cur;
-    const held = N(hold.released_minutes, 0) > 0
-      ? `His paid-for limit of ${mins1(N(hold.released_minutes))} minutes` : "";
+    // A restart takes the paid-for figure off with the old pack, so the box is read here and written back
+    // by this same press. A seller restarting an instalment pack must never be sent back through the tick
+    // to put the limit on again - and a figure at or above the new total holds nothing back, so it is not
+    // written at all.
+    const relRaw = ($("gUnlimitedRelease").value || "").trim();
+    const relWant = relRaw === "" ? null : Math.round(N(relRaw, 0));
+    const carry = dry && relWant > 0 && relWant < cap ? relWant : null;
+    const held = dry
+      ? (carry
+          ? `The fresh pack opens held at the ${mins1(carry)} minutes in the paid-for box, while his card shows`
+            + ` all ${N(now.session_total)} sessions the ${cap.toLocaleString("en-US")} minutes make.\n`
+          : (N(hold.released_minutes, 0) > 0
+              ? `His paid-for limit of ${mins1(N(hold.released_minutes))} minutes comes off with the restart and the box`
+                + ` is empty, so nothing replaces it: a fresh pack carries no stage figure.\n`
+              : ""))
+      : N(hold.released_minutes, 0) > 0
+        ? `His paid-for limit of ${mins1(N(hold.released_minutes))} minutes stays exactly where it is — this press`
+          + ` does not lift it.\n`
+        : "";
     if (!confirm(dry
       ? `Restart ${CUR.email}'s Unlimited pack on a fresh ${cap.toLocaleString("en-US")} minutes?\n\n`
         + `His pack is used up${cur === null ? "" : ` - he spent ${mins1(used)} of its ${cur.toLocaleString("en-US")} minutes`}.`
         + ` This does not add to it: it gives him a brand-new pack of ${cap.toLocaleString("en-US")} minutes,`
         + ` which is ${N(now.session_total)} sessions with none of them used, the same as if he bought it again.`
         + ` The minutes he burned stop counting against him and the used-up pack does not sit behind his bar.\n`
-        + (held ? `${held} comes off with the restart - a fresh pack carries no stage figure.\n` : "")
+        + held
         + `His session stays ${win} minutes long, the pack opens the same tabs it always did, and his wallet`
         + ` mark goes back on so he can dial again.\n`
         + "\nNothing on his screen changes but the sessions on his card."
@@ -4344,16 +4386,30 @@
         + ` to spend.\n`
         + `He has used ${mins1(used)} minutes and nothing of that comes back: his clock is not restarted, so this`
         + ` is more to spend rather than a fresh allowance.\n`
-        + (held ? `${held} stays exactly where it is — this press does not lift it.\n` : "")
+        + held
         + `His session stays ${win} minutes long, and the pack opens the same tabs it always did.`
         + "\nNothing on his screen changes but the sessions on his card.")) return;
     try {
       const res = await api({ action: "unlimited_extend", userId: CUR.user_id, cap, reason: why });
       const a = res.sessions || {}, b = res.sessions_before || {};
+      // The restart clears the stage figure with the old pack, so the figure he left in the box is put
+      // back by this press, through the same door the limit button uses. If it does not land, the answer
+      // says so instead of reporting a pack held at a figure it is not held at.
+      let carrySay = "";
+      if (res.restarted && carry) {
+        try {
+          await api({ action: "unlimited_release", userId: CUR.user_id, released: carry, reason: why });
+          carrySay = ` His new pack is held at the ${mins1(carry)} minutes paid for, and his card still shows all`
+            + ` ${N(a.session_total)} sessions.`;
+        } catch (err2) {
+          carrySay = ` The pack restarted, but the ${mins1(carry)}-minute paid-for limit did not land`
+            + ` (${err2.message}) — press Set the limit on this pack to put it on.`;
+        }
+      }
       msg("grantMsg", res.restarted
         ? `Restarted. He has a fresh pack of ${N(res.cap_minutes).toLocaleString("en-US")} minutes —`
           + ` ${N(a.session_total)} sessions, none of them used — and the ${mins1(N(res.used_minutes))} minutes he had`
-          + ` burned no longer count against it. His used-up pack is off his bar.`
+          + ` burned no longer count against it. His used-up pack is off his bar.` + carrySay
         : `Added. His pack is ${N(res.cap_minutes).toLocaleString("en-US")} minutes — ${N(b.session_total) || "—"}`
           + ` sessions became ${N(a.session_total)} — and the ${mins1(N(res.used_minutes))} minutes he had used are`
           + ` still counted.`, "ok");
@@ -4371,10 +4427,20 @@
     if (why.length < 3) return msg("grantMsg", "Write why in the Reason box first — this goes in the audit trail like a credit.");
     const rel = mins1(pack.released_minutes);
     const cap = pack.cap_minutes == null ? "the per-call window alone, with no total" : `${mins1(pack.cap_minutes)} minutes`;
-    if (!confirm(`Release the whole pack to ${CUR.email}?\n\nHe was paid for ${rel} minutes and was held there. This lifts the hold, so his calls run to ${cap}. Nothing is re-counted, nothing he has used is given back, and nothing on his screen changes.`)) return;
+    // A used-up pack carries no running call to release, so this press on one only forgets the figure.
+    const dry = !!pack.finished_at;
+    if (!confirm(dry
+      ? `Take the ${rel}-minute paid-for figure off ${CUR.email}'s account?\n\nHis pack is used up, so this releases`
+        + ` nothing he can use yet: it only forgets the instalment figure written on the pack, so the next pack he`
+        + ` is given opens with nothing held back. Nothing else moves — no clock, no sessions, no minutes used.`
+      : `Release the whole pack to ${CUR.email}?\n\nHe was paid for ${rel} minutes and was held there. This lifts the`
+        + ` hold, so his calls run to ${cap}. Nothing is re-counted, nothing he has used is given back, and nothing`
+        + ` on his screen changes.`)) return;
     try {
       await api({ action: "unlimited_release", userId: CUR.user_id, released: null, reason: why });
-      msg("grantMsg", `Released. His calls now run to ${pack.cap_minutes == null ? "the per-call window alone" : mins1(pack.cap_minutes) + " minutes"}, and his card never changed.`, "ok");
+      msg("grantMsg", dry
+        ? `Taken off. The ${rel}-minute figure is gone from his pack; his pack itself is untouched.`
+        : `Released. His calls now run to ${pack.cap_minutes == null ? "the per-call window alone" : mins1(pack.cap_minutes) + " minutes"}, and his card never changed.`, "ok");
       await Promise.all([openAccount(CUR.user_id), loadUnlimited(), loadSessions()]);
     } catch (err) { msg("grantMsg", err.message); }
   };
