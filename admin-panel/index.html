@@ -371,6 +371,7 @@
             <div style="flex:0 0 120px"><label style="margin:0">Minutes per call</label><input id="gUnlimitedWindow" type="number" min="1" step="1" value="15" title="The length of ONE session, in minutes at the rate on the Burn rates tab - your Unlimited dial for a picture call, your Voice Clone Only rate for a voice call. At 1x the figure is the time itself; at 1.25x it buys four-fifths as much on screen. Used with Set unlimited, the total cap is read in blocks of this length: one block carries on across his Stop presses until it is used up, and a call never runs past the block it is on. Raising it makes fewer, longer sessions - it never adds minutes." /></div>
             <div style="flex:0 0 130px"><label style="margin:0">Total cap (minutes)</label><input id="gUnlimitedCap" type="number" min="1" step="1" placeholder="not set" title="Everything this account uses counts against this total, in minutes spent at that same rate. Leave it empty and the account runs on the per-call window alone, with every minute still counted, so the cap you type later is a total and the minutes already used come out of it. Type it and the line under this box tells you the sessions it makes before you save." /></div>
             <div style="flex:0 0 150px" class="hidden" id="gUnlReleaseBox"><label style="margin:0">He has paid for (min)</label><input id="gUnlimitedRelease" type="number" min="1" step="1" placeholder="all of it" title="For a pack sold in instalments. Type the minutes he has paid for so far, and his calls stop at that figure while the total cap above stays what he bought: his card keeps showing every session the full total makes, and nothing on this box reaches him. Leave it empty when he has paid in full, and the pack runs to the total cap beside it. Changing the total does not move this figure. A payment that lands on this account from the payment page lifts it by itself." /></div>
+            <div style="flex:0 0 auto" class="hidden" id="gUnlSetBtnBox"><button id="gUnlSetBtn" style="margin-top:20px" title="For a pack this account already holds. It writes only the paid-for figure: his calls stop there, while the total cap, his sessions and the minutes he has used all stay as they are. He is told nothing about it.">Set the limit on this pack</button></div>
             <div style="flex:0 0 auto" class="hidden" id="gUnlReleaseBtnBox"><button id="gReleaseBtn" style="margin-top:20px" title="The balance has arrived: hand him the rest of the pack. Nothing is re-counted and nothing on his side changes - the minutes he already used stay used, and his calls simply carry on to the total cap. If this account carries no limit, the press says so and writes nothing.">Release the rest</button></div>
             <div style="flex:0 0 auto"><label class="feat" style="margin:0"><input type="checkbox" id="gClearUnlimited" /> Clear unlimited</label></div>
             <div style="flex:0 0 auto"><button id="grantBtn" class="primary">Credit minutes</button></div>
@@ -3767,6 +3768,10 @@
     showPackageHint();
     $("gMinutes").value = ""; $("gReason").value = "";
     $("gUnlimited").checked = false; $("gClearUnlimited").checked = false;
+    // An account already sharing a pack out in instalments opens with that figure in the box, so the
+    // seller sees what is holding the customer instead of finding an empty box and a hidden control.
+    const heldPack = c.unl_pack && !c.unl_pack.finished_at ? c.unl_pack : null;
+    $("gUnlimitedRelease").value = heldPack && heldPack.released_minutes != null ? heldPack.released_minutes : "";
     // The tick opens on the pack this account already holds. Left on the picture pack it would make
     // a press meant only for top-up minutes move a voice-pack customer onto the picture tabs.
     $("gUnlimitedScope").value = c.unl_pack && c.unl_pack.scope === "audio" && !c.unl_pack.finished_at
@@ -4025,15 +4030,24 @@
     if (!box) return;
     const scopeBox = $("gUnlScopeBox");
     if (scopeBox) scopeBox.classList.toggle("hidden", !($("gUnlimited") && $("gUnlimited").checked));
+    // The tick is not the only road to an instalment figure. A pack the account already holds must be
+    // able to take a limit without re-pressing the grant that made it, so the box opens for the live
+    // pack on its own and gets a press of its own beside it.
     const relBox = $("gUnlReleaseBox");
-    if (relBox) relBox.classList.toggle("hidden", !($("gUnlimited") && $("gUnlimited").checked));
-    if (!$("gUnlimited") || !$("gUnlimited").checked) $("gUnlimitedRelease").value = "";
+    const tickOn = !!($("gUnlimited") && $("gUnlimited").checked);
+    const livePack = !!(CUR && CUR.unl_pack && !CUR.unl_pack.finished_at);
+    if (relBox) relBox.classList.toggle("hidden", !(tickOn || livePack));
+    // Only a box that can write nothing is cleared: with the tick off and a pack on the account the
+    // figure typed belongs to the separate press below, so wiping it would be wiping his work.
+    if (!tickOn && !livePack) $("gUnlimitedRelease").value = "";
+    const setBox = $("gUnlSetBtnBox");
+    if (setBox) setBox.classList.toggle("hidden", !(livePack && !tickOn));
     // The one press that finishes an instalment deal, and it has no business standing on screen
     // when there is nothing held back. It reads the account's own row, so it appears the moment an
     // account under a limit is opened and disappears again once the limit is gone.
     const relBtn = $("gUnlReleaseBtnBox");
     if (relBtn) {
-      const held = CUR && CUR.unl_pack && CUR.unl_pack.released_minutes != null && !CUR.unl_pack.finished_at;
+      const held = livePack && CUR.unl_pack.released_minutes != null;
       relBtn.classList.toggle("hidden", !held);
       $("gReleaseBtn").title = held
         ? "The balance has arrived: hand him the rest of the pack. Nothing is re-counted, and nothing on his side changes — the minutes he used stay used, and his calls carry on to the total cap."
@@ -4144,6 +4158,33 @@
   // writes one column and nothing else: no new grant, so the minutes he has already used stay used
   // and the sessions on his card keep counting from where they are. The till does the same thing on
   // its own the moment a payment lands, so this is for the money that never goes through the till.
+  // The same figure, on a pack that is already running: the money arrived in parts after the account
+  // was opened, and re-pressing the grant that made the pack would be the wrong way to say so. This
+  // press writes the paid-for column and nothing else — no cap, no session count, no fresh clock —
+  // which is exactly what the release door behind it does.
+  $("gUnlSetBtn").onclick = async () => {
+    if (!CUR) return msg("grantMsg", "Open an account first.");
+    const pack = CUR.unl_pack || {};
+    if (pack.finished_at) return msg("grantMsg", "This account's pack is finished, so there is nothing to hold back. Nothing was changed.");
+    const raw = ($("gUnlimitedRelease").value || "").trim();
+    if (raw === "") return msg("grantMsg", "Type the minutes he has paid for. To take a limit off an account, use Release the rest.");
+    const rel = Math.round(N(raw, 0));
+    if (!(rel > 0)) return msg("grantMsg", "The paid-for figure has to be at least 1 minute.");
+    if (pack.cap_minutes != null && rel >= N(pack.cap_minutes)) {
+      return msg("grantMsg", `${rel} minutes is the whole pack (${mins1(N(pack.cap_minutes))}), so nothing would be held back. Leave the box empty instead.`);
+    }
+    const why = ($("gReason").value || "").trim();
+    if (why.length < 3) return msg("grantMsg", "Write why in the Reason box first — this goes in the audit trail like a credit.");
+    const was = pack.released_minutes == null ? "no limit" : `${mins1(N(pack.released_minutes))} minutes`;
+    const capSay = pack.cap_minutes == null ? "the per-call window alone" : `${mins1(N(pack.cap_minutes))} minutes`;
+    if (!confirm(`Hold ${CUR.email} to ${rel} minutes of his pack?\n\nHe is on ${was} now, and the pack itself stays at ${capSay}. His calls stop at ${rel} while his card keeps showing every session the full total makes — nothing on his side says part of it is held back. Minutes he already used stay used.`)) return;
+    try {
+      await api({ action: "unlimited_release", userId: CUR.user_id, released: rel, reason: why });
+      msg("grantMsg", `Set. He can use ${rel} minutes of the ${capSay} pack, and nothing he has seen has changed.`, "ok");
+      await Promise.all([openAccount(CUR.user_id), loadUnlimited(), loadSessions()]);
+    } catch (err) { msg("grantMsg", err.message); }
+  };
+
   $("gReleaseBtn").onclick = async () => {
     if (!CUR) return msg("grantMsg", "Open an account first.");
     const pack = CUR.unl_pack || {};
