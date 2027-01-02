@@ -318,11 +318,11 @@
         <div id="unlAlert"></div>
         <div data-unlfold style="overflow:auto;margin-top:12px">
           <table id="unlTable">
-            <thead><tr><th>Account</th><th title="Which Unlimited this account is on. The picture pack keeps all three call tabs open; the Voice Clone Only pack opens that tab alone and keeps the two picture tabs grey until his last session is used up. A voice pack drains at your Voice Clone Only rate, so the minutes in the columns to the right are voice-call minutes spent at that rate.">Pack</th><th title="The sessions his total minutes group into, counted by the server from the minutes he has really spent: the number he is on now out of the total, and one segment per session. Nothing here is typed - it all comes from the cap above.">Sessions</th><th title="Sessions finished. The one he is on counts in neither column: it is the number in the Sessions cell.">Sessions used</th><th title="Sessions not finished yet, including the one he is standing in.">Sessions left</th><th>One call may spend</th><th>Total cap</th><th>Spent so far</th><th>Left of the cap</th><th>Right now</th><th title="The video lines this account is actually allowed to dial: every key ticked unlimited accounts on the Key pool tab, PLUS the key attached to this account on its own page. The first number is how many of those still have minutes today; zero of them is the fault the customer saw as not open for video calling yet. A Voice Clone Only pack makes no picture call, so this column says voice tab only and asks for no video line at all.">Video line</th><th>Calls 24h</th><th>On air 24h</th><th>Refused 24h</th></tr></thead>
+            <thead><tr><th>Account</th><th title="Which Unlimited this account is on. The picture pack keeps all three call tabs open; the Voice Clone Only pack opens that tab alone and keeps the two picture tabs grey until his last session is used up. A voice pack drains at your Voice Clone Only rate, so the minutes in the columns to the right are voice-call minutes spent at that rate.">Pack</th><th title="The sessions his total minutes group into, counted by the server from the minutes he has really spent: the number he is on now out of the total, and one segment per session. Nothing here is typed - it all comes from the cap above.">Sessions</th><th title="Sessions finished. The one he is on counts in neither column: it is the number in the Sessions cell.">Sessions used</th><th title="Sessions not finished yet, including the one he is standing in.">Sessions left</th><th>One call may spend</th><th>Total cap</th><th title="Only on a pack sold in instalments: the minutes he has paid for out of the total cap beside it. His calls stop at this figure even though his card shows every session the full total bought, and a payment that lands on this account from the payment page lifts it by itself. On a pack paid in full this column says all.">Paid for</th><th>Spent so far</th><th>Left of the cap</th><th>Right now</th><th title="The video lines this account is actually allowed to dial: every key ticked unlimited accounts on the Key pool tab, PLUS the key attached to this account on its own page. The first number is how many of those still have minutes today; zero of them is the fault the customer saw as not open for video calling yet. A Voice Clone Only pack makes no picture call, so this column says voice tab only and asks for no video line at all.">Video line</th><th>Calls 24h</th><th>On air 24h</th><th>Refused 24h</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
-        <p class="muted" data-unlfold style="margin:10px 0 0">The <b>Pack</b> column says which Unlimited this account holds: the picture pack keeps all three call tabs open, the Voice Clone Only pack opens that one tab and keeps the two picture tabs grey on his desktop until his last session is used up. An account carries one pack at a time, so a picture pack with sessions left cannot be sold a voice pack, and the till does not offer it one. What is spent is read off the calls that really happened, from the moment the package was granted — the same read that decides whether his next press is accepted. The minute columns are minutes <b>spent</b>, not minutes on screen: a minute of picture spends the figure on the <b>Unlimited dial</b> on the Burn rates tab, and a minute of voice spends your Voice Clone Only rate. So a window or a cap typed in minutes buys that much airtime at the rate in force, and a cap typed now comes down on everything he has already used, exactly as it should. <b>On air 24h</b> is the wall-clock time he really watched, before any rate, and on a voice pack it counts his voice calls only. The <b>Refused</b> column counts presses the gateway turned away in the last day: a package that ran out, an account with no video key attached to it, or a picture call pressed on a Voice Clone Only pack.</p>
+        <p class="muted" data-unlfold style="margin:10px 0 0">The <b>Pack</b> column says which Unlimited this account holds: the picture pack keeps all three call tabs open, the Voice Clone Only pack opens that one tab and keeps the two picture tabs grey on his desktop until his last session is used up. An account carries one pack at a time, so a picture pack with sessions left cannot be sold a voice pack, and the till does not offer it one. What is spent is read off the calls that really happened, from the moment the package was granted — the same read that decides whether his next press is accepted. The minute columns are minutes <b>spent</b>, not minutes on screen: a minute of picture spends the figure on the <b>Unlimited dial</b> on the Burn rates tab, and a minute of voice spends your Voice Clone Only rate. So a window or a cap typed in minutes buys that much airtime at the rate in force, and a cap typed now comes down on everything he has already used, exactly as it should. <b>On air 24h</b> is the wall-clock time he really watched, before any rate, and on a voice pack it counts his voice calls only. The <b>Refused</b> column counts presses the gateway turned away in the last day: a package that ran out, an account with no video key attached to it, a picture call pressed on a Voice Clone Only pack, or a pack sold in instalments that reached the part he has paid for.</p>
         <p class="muted" data-unlfold style="margin:8px 0 0"><b>Sessions.</b> A session is one allowance of the length in the <b>One call may spend</b> column — 15 minutes on your pack — and the total you type is read in blocks of that length, so 120 minutes is 8 sessions and 95 is 7, the last one of 5 minutes. It is <b>not</b> reset when he stops early: 6 minutes used, stop, and his next call carries on with the 9 left in that session. A call always ends at the end of the session it is on. On the picture pack that is the 15 minutes; on the Voice Clone Only pack the session is 15 minutes <b>spent</b> at your voice rate, so one call may run its full airtime — at 0.4x, 37½ minutes on the line. The counts come from the calls he has really made, so an account already calling has its used sessions the moment you type the cap — nothing is given back, and nothing you save changes what he has already spent. Only his desktop card shows the sessions; the sessions themselves are derived here, never typed.</p>
         <div id="unlMsg"></div>
       </div>
@@ -370,6 +370,8 @@
               </select></div>
             <div style="flex:0 0 120px"><label style="margin:0">Minutes per call</label><input id="gUnlimitedWindow" type="number" min="1" step="1" value="15" title="The length of ONE session, in minutes at the rate on the Burn rates tab - your Unlimited dial for a picture call, your Voice Clone Only rate for a voice call. At 1x the figure is the time itself; at 1.25x it buys four-fifths as much on screen. Used with Set unlimited, the total cap is read in blocks of this length: one block carries on across his Stop presses until it is used up, and a call never runs past the block it is on. Raising it makes fewer, longer sessions - it never adds minutes." /></div>
             <div style="flex:0 0 130px"><label style="margin:0">Total cap (minutes)</label><input id="gUnlimitedCap" type="number" min="1" step="1" placeholder="not set" title="Everything this account uses counts against this total, in minutes spent at that same rate. Leave it empty and the account runs on the per-call window alone, with every minute still counted, so the cap you type later is a total and the minutes already used come out of it. Type it and the line under this box tells you the sessions it makes before you save." /></div>
+            <div style="flex:0 0 150px" class="hidden" id="gUnlReleaseBox"><label style="margin:0">He has paid for (min)</label><input id="gUnlimitedRelease" type="number" min="1" step="1" placeholder="all of it" title="For a pack sold in instalments. Type the minutes he has paid for so far, and his calls stop at that figure while the total cap above stays what he bought: his card keeps showing every session the full total makes, and nothing on this box reaches him. Leave it empty when he has paid in full, and the pack runs to the total cap beside it. Changing the total does not move this figure. A payment that lands on this account from the payment page lifts it by itself." /></div>
+            <div style="flex:0 0 auto" class="hidden" id="gUnlReleaseBtnBox"><button id="gReleaseBtn" style="margin-top:20px" title="The balance has arrived: hand him the rest of the pack. Nothing is re-counted and nothing on his side changes - the minutes he already used stay used, and his calls simply carry on to the total cap. If this account carries no limit, the press says so and writes nothing.">Release the rest</button></div>
             <div style="flex:0 0 auto"><label class="feat" style="margin:0"><input type="checkbox" id="gClearUnlimited" /> Clear unlimited</label></div>
             <div style="flex:0 0 auto"><button id="grantBtn" class="primary">Credit minutes</button></div>
             <div style="flex:0 0 auto"><button id="deductBtn" class="danger">Deduct</button></div>
@@ -2612,9 +2614,16 @@
     if (row.finished_at) {
       return ' <span class="pill n" title="his Unlimited sessions are used up: the pack is finished, he is back on prepaid minutes and all three tabs are open again">used up</span>';
     }
-    return row.scope === "audio"
+    // A pack sold in instalments reads to him as the whole pack: the card shows every session the
+    // total bought, and this figure is the part he has paid for. It belongs on the seller's side
+    // only, and `sl_unlimited_display` — the read his desktop makes — carries no cap at all, so the
+    // number cannot reach him from here or from anywhere else on the server.
+    const rel = row.released_minutes == null ? null : Math.round(Number(row.released_minutes));
+    const relNote = rel === null ? ""
+      : ` <span class="pill warn" title="This pack is paid for in instalments: he has paid for ${rel} minutes of the ${row.cap_minutes == null ? "pack with no total typed" : Math.round(Number(row.cap_minutes)) + " minutes"} sold, so his calls stop at that figure. His own screen shows the whole pack, and nothing here tells him there is more. A payment that lands on this account lifts it by itself; until then, Release the rest below.">paid for ${rel}${row.cap_minutes == null ? "" : " of " + Math.round(Number(row.cap_minutes))}</span>`;
+    return relNote + (row.scope === "audio"
       ? ' <span class="pill yes" title="Voice Clone Only pack: only that tab is open to him, the two picture tabs are grey until his last session is used up, and his calls drain at the Voice Clone Only rate">Voice Clone Only tab</span>'
-      : ' <span class="pill yes" title="Picture pack: all three call tabs are open to him and his picture calls drain at your Unlimited dial">all three tabs</span>';
+      : ' <span class="pill yes" title="Picture pack: all three call tabs are open to him and his picture calls drain at your Unlimited dial">all three tabs</span>');
   }
   const shortId = (v) => (v ? String(v).slice(0, 8) : "—");
 
@@ -3486,7 +3495,7 @@
     // pack from a voice pack — and the Set unlimited tick would open on the picture pack every
     // time, which would move a voice customer onto picture tabs on a press meant only for minutes.
     // The scope column arrived with the voice pack, so a database that has not run it yet still answers.
-    const packCols = "plan_id, window_minutes, cap_minutes, granted_at, finished_at";
+    const packCols = "plan_id, window_minutes, cap_minutes, released_minutes, granted_at, finished_at";
     const packWith = await sb.from("unlimited_accounts")
       .select("scope, " + packCols).eq("user_id", userId).maybeSingle();
     const packRow = packWith.error
@@ -3974,6 +3983,12 @@
       // The tab this pack opens is the third thing the tick owns. Left behind it would be a video
       // pack every time, whatever the choice on screen said.
       grant.unlimitedScope = $("gUnlimitedScope") && $("gUnlimitedScope").value === "audio" ? "audio" : "video";
+      // The paid-for part travels with the tick too, and only when it is typed: an empty box means
+      // "say nothing about instalments", so a top-up on an account already under a limit cannot
+      // quietly lift it, and a pack paid in full never has a limit written on it.
+      const relRaw = ($("gUnlimitedRelease").value || "").trim();
+      const rel = relRaw === "" ? 0 : Math.round(N(relRaw, 0));
+      if (rel > 0) grant.unlimitedRelease = rel;
     }
     return grant;
   }
@@ -4010,6 +4025,20 @@
     if (!box) return;
     const scopeBox = $("gUnlScopeBox");
     if (scopeBox) scopeBox.classList.toggle("hidden", !($("gUnlimited") && $("gUnlimited").checked));
+    const relBox = $("gUnlReleaseBox");
+    if (relBox) relBox.classList.toggle("hidden", !($("gUnlimited") && $("gUnlimited").checked));
+    if (!$("gUnlimited") || !$("gUnlimited").checked) $("gUnlimitedRelease").value = "";
+    // The one press that finishes an instalment deal, and it has no business standing on screen
+    // when there is nothing held back. It reads the account's own row, so it appears the moment an
+    // account under a limit is opened and disappears again once the limit is gone.
+    const relBtn = $("gUnlReleaseBtnBox");
+    if (relBtn) {
+      const held = CUR && CUR.unl_pack && CUR.unl_pack.released_minutes != null && !CUR.unl_pack.finished_at;
+      relBtn.classList.toggle("hidden", !held);
+      $("gReleaseBtn").title = held
+        ? "The balance has arrived: hand him the rest of the pack. Nothing is re-counted, and nothing on his side changes — the minutes he used stay used, and his calls carry on to the total cap."
+        : "";
+    }
     // With no account open there is no account to count this against, and a sentence that said
     // "on this account" about nobody would be a lie waiting to be read.
     if (!CUR) { box.classList.add("hidden"); box.innerHTML = ""; return; }
@@ -4059,6 +4088,21 @@
     } else {
       parts.push(`That is <b>${total} sessions</b> — ${total - 1} of ${win} minutes and a last one of <b>${lastLen} minutes</b>, so no minute you sold goes missing`);
     }
+    // The instalment sentence, and it is said before he saves because it is the one figure on this
+    // row that changes what a paying customer is allowed to do without changing what he bought.
+    const relTyped = ($("gUnlimitedRelease").value || "").trim();
+    const rel = relTyped === "" ? null : Math.round(N(relTyped));
+    if (rel !== null && rel > 0 && rel < cap) {
+      const rs = sessOf(used, win, rel);
+      parts.push(`<div style="color:#fbbf24">Sold in instalments: he has paid for <b>${mins1(rel)}</b> of the ${cap.toLocaleString("en-US")} you are selling — that is <b>${N(rs.session_total)}</b> of these ${total} sessions. His calls stop at that figure while his card keeps showing all ${total}, so nothing tells him part of the pack is held back. A payment that lands on this account lifts it by itself.</div>`);
+      if (used >= rel) {
+        parts.push(`<div>He is <b>at</b> that figure now (${mins1(used)} used): his next press is refused with the ordinary out-of-minutes card and nothing is billed for it.</div>`);
+      }
+    } else if (rel !== null && rel >= cap) {
+      parts.push(`<div>${mins1(rel)} is the whole pack or more, so nothing is held back — the same as leaving that box empty.</div>`);
+    } else if (rel === null && pack && pack.released_minutes != null) {
+      parts.push(`<div>This account already carries a paid-for limit of <b>${mins1(pack.released_minutes)}</b> minutes. The box is empty, so saving leaves it exactly where it is.</div>`);
+    }
     // The sentence he asked for: the same figure in minutes SPENT is a longer stretch of airtime, and
     // on the voice pack a long stretch — the rate is below 1x, so a session buys more time than it says.
     if (Math.abs(burn - 1) > 1e-9) {
@@ -4092,8 +4136,31 @@
   }
   $("gUnlimitedCap").oninput = paintUnlAuto;
   $("gUnlimitedWindow").oninput = paintUnlAuto;
+  $("gUnlimitedRelease").oninput = paintUnlAuto;
   $("gUnlimited").onchange = paintUnlAuto;
   $("gUnlimitedScope").onchange = paintUnlAuto;
+
+  // The end of an instalment deal, and the only press that lifts a paid-for limit by hand. It
+  // writes one column and nothing else: no new grant, so the minutes he has already used stay used
+  // and the sessions on his card keep counting from where they are. The till does the same thing on
+  // its own the moment a payment lands, so this is for the money that never goes through the till.
+  $("gReleaseBtn").onclick = async () => {
+    if (!CUR) return msg("grantMsg", "Open an account first.");
+    const pack = CUR.unl_pack || {};
+    if (pack.released_minutes == null) {
+      return msg("grantMsg", "This account carries no paid-for limit, so there is nothing to release. Nothing was changed.");
+    }
+    const why = ($("gReason").value || "").trim();
+    if (why.length < 3) return msg("grantMsg", "Write why in the Reason box first — this goes in the audit trail like a credit.");
+    const rel = mins1(pack.released_minutes);
+    const cap = pack.cap_minutes == null ? "the per-call window alone, with no total" : `${mins1(pack.cap_minutes)} minutes`;
+    if (!confirm(`Release the whole pack to ${CUR.email}?\n\nHe was paid for ${rel} minutes and was held there. This lifts the hold, so his calls run to ${cap}. Nothing is re-counted, nothing he has used is given back, and nothing on his screen changes.`)) return;
+    try {
+      await api({ action: "unlimited_release", userId: CUR.user_id, released: null, reason: why });
+      msg("grantMsg", `Released. His calls now run to ${pack.cap_minutes == null ? "the per-call window alone" : mins1(pack.cap_minutes) + " minutes"}, and his card never changed.`, "ok");
+      await Promise.all([openAccount(CUR.user_id), loadUnlimited(), loadSessions()]);
+    } catch (err) { msg("grantMsg", err.message); }
+  };
 
   $("grantBtn").onclick = async () => {
     if (!CUR) return msg("grantMsg", "Open an account first.");
@@ -5685,8 +5752,11 @@
     const keys = p.keys || {};
     const leaks = N(p.fence_leaks);
     const refused = list.reduce((s, a) => s + N(a.refused_used_up_24h) + N(a.refused_no_key_24h)
-      + N(a.refused_key_spent_24h) + N(a.refused_picture_on_audio_pack_24h), 0);
+      + N(a.refused_key_spent_24h) + N(a.refused_picture_on_audio_pack_24h) + N(a.refused_held_24h), 0);
     const onAir = act.reduce((s, a) => s + N(a.airtime_24h), 0);
+    // A pack sold in instalments is a promise with part of it held back, and the seller needs to see
+    // how many are standing like that — and how many have now run into the held part.
+    const staged = act.filter((a) => a.released_minutes != null);
     // His two new questions, answered without arithmetic of its own: how much of what he sold
     // has gone, and how much is still sitting there. Both read the server's session figures, so
     // the totals agree with the column beside each account rather than being re-derived.
@@ -5699,6 +5769,8 @@
       [list.length - act.length, "packages finished"],
       [sessUsed || 0, "sessions used across them"],
       [sessLeft || 0, "sessions still unused"],
+      [staged.length ? `<span style="color:#fbbf24">${staged.length}</span>` : 0, "packs paid for in instalments"],
+      [staged.reduce((s, a) => s + (a.held ? 1 : 0), 0), "of them reached the paid-for part"],
       [clock(onAir), "h:mm on air today"],
       [refused ? `<span style="color:#fbbf24">${refused}</span>` : refused, "presses refused in 24h"],
     ].map(([v, l]) => `<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
@@ -5737,9 +5809,10 @@
       const left = noCap ? null : N(a.remaining_minutes);
       const s = unlSess(a);
       const n = N(a.refused_used_up_24h) + N(a.refused_no_key_24h) + N(a.refused_key_spent_24h)
-        + N(a.refused_picture_on_audio_pack_24h);
+        + N(a.refused_picture_on_audio_pack_24h) + N(a.refused_held_24h);
       const rows = [];
       if (N(a.refused_used_up_24h)) rows.push(`${a.refused_used_up_24h} package finished`);
+      if (N(a.refused_held_24h)) rows.push(`${a.refused_held_24h} reached the paid-for part of the pack`);
       if (N(a.refused_no_key_24h)) rows.push(`${a.refused_no_key_24h} no video line pointed at this account`);
       if (N(a.refused_key_spent_24h)) rows.push(`${a.refused_key_spent_24h} every line attached was spent for today`);
       if (N(a.refused_picture_on_audio_pack_24h)) rows.push(`${a.refused_picture_on_audio_pack_24h} picture call on a voice-only pack`);
@@ -5771,7 +5844,7 @@
             ? `<span style="color:#fbbf24">0 of ${N(a.lines_attached)}</span> <span class="muted">— every line attached has used its minutes for today</span>`
             : '<span style="color:#f87171">none</span> <span class="muted">— no ticked key and no key attached to this account</span>')
           + (a.attached_key ? `<div class="muted" style="font-size:11px">${esc(a.attached_key)}</div>` : "");
-      return `<tr${a.over_cap ? ' style="background:#2a1215"' : (a.near_cap ? ' style="background:#241f0d"' : "")}>
+      return `<tr${a.over_cap ? ' style="background:#2a1215"' : (a.held || a.near_cap ? ' style="background:#241f0d"' : "")}>
         <td><b>${esc(a.email || shortId(a.user_id))}</b>${a.active ? "" : ' <span class="pill no">finished</span>'}${a.calling_now ? ' <span class="pill yes">on air</span>' : ""}<div class="muted">since ${when(a.granted_at)}</div></td>
         <td class="muted">${a.scope === "audio"
           ? '<span title="Voice Clone Only pack: only that tab is open to him, the two picture tabs are grey on his desktop until his last session is used up, and his calls drain at the Voice Clone Only rate">Voice Clone Only</span>'
@@ -5783,6 +5856,9 @@
           : '<span class="muted">—</span>'}</td>
         <td class="mono">${N(a.window_minutes, 15)} min${airHint(N(a.window_minutes, 15))}</td>
         <td class="mono">${noCap ? '<span class="muted" title="no total typed yet: this buyer calls on the per-call window alone, and every minute he uses comes off the cap the moment you type one">not set</span>' : mins(a.cap_minutes) + airHint(N(a.cap_minutes))}</td>
+        <td class="mono">${a.released_minutes == null
+          ? '<span class="muted" title="he paid for the whole pack, so nothing is held back from him">all</span>'
+          : `<span${a.held ? ' style="color:#fbbf24"' : ""}>${mins1(a.released_minutes)}</span> <span class="muted">of ${noCap ? "no total" : mins1(a.cap_minutes)}</span>${a.held ? ' <span class="pill warn" title="he has used what you released, so his next press is refused with the ordinary out-of-minutes card. His screen still shows the whole pack. Release the rest on his account page, or let a payment on the payment page do it.">limit reached</span>' : ""}`}</td>
         <td class="mono">${mins1(a.used_minutes)}${a.over_cap ? ' <span class="pill fail">over cap</span>' : (a.near_cap ? ' <span class="pill warn">near cap</span>' : "")}</td>
         <td class="mono">${left == null ? '<span class="muted">—</span>' : `<span${a.near_cap ? ' style="color:#fbbf24"' : ""}>${mins1(left)}</span>`}</td>
         <td class="muted">${a.calling_now
@@ -5793,7 +5869,7 @@
         <td class="mono">${clock(a.airtime_24h)}</td>
         <td class="mono">${n ? `<span class="pill fail" title="${esc(rows.join(", "))}">${n}</span>` : '<span class="pill ok">0</span>'}</td>
       </tr>`;
-    }).join("") || '<tr><td colspan="14" class="muted">Nobody is on the Unlimited package yet. Sell one from the Plans tab, or tick <b>Set unlimited</b> when you credit an account.</td></tr>';
+    }).join("") || '<tr><td colspan="15" class="muted">Nobody is on the Unlimited package yet. Sell one from the Plans tab, or tick <b>Set unlimited</b> when you credit an account.</td></tr>';
 
     stamp("unlWhen");
     paintFoldUnl();
